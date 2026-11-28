@@ -955,11 +955,11 @@ const RCC_UNIVERSAL_CONTENT_NOTICE = 'Consulta las instrucciones del contenido a
 
 function cleanScriptDescription(value) {
   return String(value || '')
-    .replace(/(?:^|\\s)(?:fuente|source)\\s*:\\s*(?:https?:\\/\\/)?[^\\s<]+/gi, ' ')
-    .replace(/\\bCódigo no ejecutado por RCC[^.!?\\n]*(?:[.!?]|$)/gi, ' ')
-    .replace(/\\bAPIs? de executor\\/red detectadas?:[^.!?\\n]*(?:[.!?]|$)/gi, ' ')
-    .replace(/\\bRevisión manual obligatoria[^.!?\\n]*(?:[.!?]|$)/gi, ' ')
-    .replace(/\\s{2,}/g, ' ')
+    .replace(/(?:^|\s)(?:fuente|source)\s*:\s*(?:https?:\/\/)?[^\s<]+/gi, ' ')
+    .replace(/\bCódigo no ejecutado por RCC[^.!?\n]*(?:[.!?]|$)/gi, ' ')
+    .replace(/\bAPIs? de executor\/red detectadas?:[^.!?\n]*(?:[.!?]|$)/gi, ' ')
+    .replace(/\bRevisión manual obligatoria[^.!?\n]*(?:[.!?]|$)/gi, ' ')
+    .replace(/\s{2,}/g, ' ')
     .trim();
 }
 
