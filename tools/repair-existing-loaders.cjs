@@ -88,6 +88,7 @@ function stripVisibleSourceReferences(value) {
     .replace(/https?:\/\/[^\s"'<>]+/gi, '')
     .replace(/\bwww\.[^\s"'<>]+/gi, '')
     .replace(/\b(?:Fuente|Source)\s*:\s*(?:ScriptBlox|RobloxScripts\.com|Rscripts\.net)\s*\.?/gi, '')
+    .replace(ALLOWED_SOURCE_LABELS, '')
     .replace(/\b(?:scriptblox\.com|robloxscripts\.com|rscripts\.net)\b/gi, '')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\s+([,.!?;:])/g, '$1')
