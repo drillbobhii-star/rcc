@@ -72,6 +72,14 @@ function clampInt(value, min, max, fallback) {
 function clean(value, max = 260) {
   return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
+function visibleCopy(value, max = 260) {
+  return clean(
+    String(value ?? '')
+      .replace(/https?:\/\/[^\s"'<>]+/gi, '')
+      .replace(/\bwww\.[^\s"'<>]+/gi, ''),
+    max
+  );
+}
 function sha256(value) {
   return crypto.createHash('sha256').update(String(value)).digest('hex');
 }
@@ -450,9 +458,9 @@ async function downloadThumbnail(value, provider, id) {
   return '';
 }
 function makeEntry({ id, title, description, source, rawUrl, code, provider, game, author, tags, risk, loaderResolution }) {
-  title = clean(title, 180);
-  // URLs from remote descriptions are metadata, not user-facing copy.
-  description = clean(String(description ?? '').replace(/https?:\/\/[^\s"'<>]+/gi, ''), 500);
+  // External metadata is user-facing copy; never print source URLs in titles or descriptions.
+  title = visibleCopy(title, 180);
+  description = visibleCopy(description, 500);
 
   if (!id) { recordRejection(provider, 'missing_id'); return null; }
 
@@ -489,7 +497,7 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
   const safeTags = [...new Set([
     'RCC', 'Roblox', 'Luau', provider,
     ...(executorApis.length ? ['Executor API', 'Revisión manual'] : []),
-    ...((tags || []).map(x => clean(x, 36)).filter(Boolean))
+    ...((tags || []).map(x => visibleCopy(x, 36)).filter(Boolean))
   ])].slice(0, 14);
   return {
     id: 'bulk_' + provider.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + sha256(String(id)).slice(0, 18),
@@ -509,7 +517,7 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
     version: 'Fuente externa',
     created_at: checkedAt,
     code: acceptedCode,
-    game: clean(game || 'Roblox', 120),
+    game: visibleCopy(game || 'Roblox', 120),
     game_id: '0',
     catalog_section: 'games',
     review: {
@@ -521,7 +529,7 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
         ? 'Código no ejecutado por RCC. APIs de executor/red detectadas: ' + executorApis.join(', ') + '. Revisión manual obligatoria antes de ejecutarlo.'
         : 'Código importado sin ejecutar; requiere revisión de permisos y compatibilidad.',
       riskFlags: executorApis,
-      author: clean(author || 'No indicado', 80)
+      author: visibleCopy(author || 'No indicado', 80)
     },
     compatibility: {
       environment: 'external',
