@@ -192,6 +192,29 @@ async function main() {
     }
   }
 
+  // Existing owner-entered raw URLs without a file extension remain supported.
+  {
+    const noExtensionUrl = 'https://raw.githubusercontent.com/example/public-scripts/main/roblox/raw-script';
+    const result = await importConfiguredPublicSources({
+      rows: [],
+      urls: [noExtensionUrl],
+      allowedHosts: new Set([CODE_HOST]),
+      apply: false,
+      delayMs: 0,
+      sleepImpl: async () => {},
+      fetchImpl: async url => {
+        assert.equal(url, noExtensionUrl);
+        return new Response(LUA_SOURCE, {
+          status: 200,
+          headers: { 'content-type': 'text/plain' }
+        });
+      }
+    });
+    assert.equal(result.summary.validatedUrls, 1);
+    assert.equal(result.summary.added, 1);
+    assert.equal(result.summary.rejectedByFormat, 0);
+  }
+
   // Multiple indexes are capped, and index failures are visible in the summary.
   {
     let calls = 0;
