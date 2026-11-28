@@ -12,12 +12,12 @@ on:
       rscripts_target:
         description: Maximum number of new free low-risk RScripts listings to import
         required: true
-        default: "3000"
+        default: "5000"
         type: string
       fivem_target:
         description: Maximum number of public FiveM resource cards to index from Cfx.re
         required: true
-        default: "1200"
+        default: "4000"
         type: string
       robloxscripts_target:
         description: Maximum number of free public RobloxScripts.com listings to index
@@ -27,7 +27,7 @@ on:
       greasyfork_target:
         description: Maximum number of JavaScript userscript metadata cards to index from Greasy Fork
         required: true
-        default: "2500"
+        default: "5000"
         type: string
   push:
     branches: [main]
@@ -57,7 +57,7 @@ jobs:
   expand:
     name: Import, validate and propose catalog growth
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 360
     steps:
       - name: Check out RCC
         uses: actions/checkout@v7
@@ -143,21 +143,21 @@ jobs:
       - name: Import public FiveM resource cards from Cfx.re
         env:
           TARGET: ${{ inputs.fivem_target || '1200' }}
-          RCC_FIVEM_MAX_PAGES: "120"
+          RCC_FIVEM_MAX_PAGES: "300"
         run: node tools/import-fivem.cjs "$TARGET"
 
-      - name: Index source files across seven RCC catalogs
+      - name: Index source files across eight RCC catalogs
         env:
           GH_TOKEN: ${{ github.token }}
-          RCC_GITHUB_FILES_PER_REPO: "25"
-          RCC_GITHUB_CODE_FETCH_LIMIT: "1800"
+          RCC_GITHUB_FILES_PER_REPO: "50"
+          RCC_GITHUB_CODE_FETCH_LIMIT: "2500"
         run: node tools/import-github-resources.cjs
 
       - name: Import public Greasy Fork JavaScript userscript metadata
         env:
           TARGET: ${{ inputs.greasyfork_target || '2500' }}
           RCC_GREASYFORK_TARGET: ${{ inputs.greasyfork_target || '2500' }}
-          RCC_GREASYFORK_MAX_PAGES: "50"
+          RCC_GREASYFORK_MAX_PAGES: "100"
         run: node tools/import-greasyfork.cjs "$TARGET"
 
       - name: Apply RCC tag to every catalog entry
@@ -183,7 +183,7 @@ jobs:
           body: |
             ## RCC catalog growth
 
-            This automated proposal imports recent public free listings from ScriptBlox and RobloxScripts.com, optional low-risk RScripts metadata, Cfx.re FiveM release cards, reviewed original Java examples, source-linked files discovered across seven platform repositories, and read-only Greasy Fork metadata for JavaScript userscripts.
+            This automated proposal imports recent public free listings from ScriptBlox and RobloxScripts.com, optional low-risk RScripts metadata, Cfx.re FiveM release cards, source-linked Minecraft mods, plugins and datapacks, reviewed original Java examples, source-linked files discovered across eight platform categories, and read-only Greasy Fork metadata for JavaScript userscripts.
 
             - ScriptBlox and RobloxScripts.com listings are deduplicated by source ID and canonical URL; paid and suspicious-title entries are skipped. RobloxScripts.com is credited visibly and rate-limited according to its public API documentation.
             - RScripts listings require the configured RSCRIPTS_API_KEY secret; only public, free, non-patched entries marked Safe or Low Risk, with a numeric score from 1 to 4 and no detected obfuscation, are considered.
