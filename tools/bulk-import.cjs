@@ -330,7 +330,7 @@ function scriptBloxRows(payload) {
   const rows = payload?.result?.scripts || payload?.result?.data || payload?.scripts || [];
   return Array.isArray(rows) ? rows : [];
 }
-async function importScriptBlox(existing) {
+async function importScriptBlox(existing, target = TARGET) {
   const added = [];
   const stats = metricsFor('ScriptBlox');
   for (let page = 1; page <= MAX_PAGES && added.length < target; page++) {
@@ -386,7 +386,7 @@ async function importScriptBlox(existing) {
   }
   return added;
 }
-async function importRobloxScripts(existing) {
+async function importRobloxScripts(existing, target = TARGET) {
   const added = [];
   const stats = metricsFor('RobloxScripts.com');
   for (let page = 1; page <= MAX_PAGES && added.length < target; page++) {
@@ -431,7 +431,7 @@ async function importRobloxScripts(existing) {
   }
   return added;
 }
-async function importRScripts(existing) {
+async function importRScripts(existing, target = TARGET) {
   const key = process.env.RSCRIPTS_API_KEY || process.env.RSCRIPT_API_KEY;
   const stats = metricsFor('Rscripts.net');
   if (!key) { console.warn('[Rscripts.net] Omitido: falta RSCRIPTS_API_KEY.'); return []; }
@@ -487,7 +487,7 @@ function extractCodeFromHtml(html) {
   const candidates = matches.map(match => htmlDecode(match[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')));
   return candidates.sort((a, b) => b.length - a.length)[0] || '';
 }
-async function importAllowlistedPages(existing) {
+async function importAllowlistedPages(existing, target = TARGET) {
   const stats = metricsFor('Web allowlist');
   const urls = String(process.env.RCC_BULK_SOURCE_URLS || '').split(/\s*,\s*/).filter(Boolean);
   const added = [];
