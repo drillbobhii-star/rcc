@@ -1,0 +1,91 @@
+name: RCC Configured Public Source Import
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Save validated entries into the RCC catalog (false = preview only)
+        required: true
+        type: boolean
+        default: false
+      max_urls:
+        description: Maximum configured source URLs to inspect (stage 1 default 20)
+        required: true
+        default: "20"
+      target:
+        description: Maximum new catalog entries for this run (stage 1 default 100)
+        required: true
+        default: "100"
+      delay_ms:
+        description: Minimum pause between source requests in milliseconds
+        required: true
+        default: "1200"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rcc-bulk-catalog-import
+  cancel-in-progress: false
+
+jobs:
+  import-configured-public-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate catalog before import
+        run: node -e "const s=require('./tools/catalog-store.cjs'); const rows=s.readCatalog(); console.log('Catalog valid:', rows.length, 'entries');"
+
+      - name: Import configured public Lua/Luau sources
+        env:
+          RCC_BULK_IMPORT_INCLUDE_CODE: "1"
+          RCC_PUBLIC_SOURCE_URLS: ${{ vars.RCC_PUBLIC_SOURCE_URLS }}
+          RCC_PUBLIC_SOURCE_ALLOWED_HOSTS: ${{ vars.RCC_PUBLIC_SOURCE_ALLOWED_HOSTS }}
+          RCC_PUBLIC_SOURCE_MAX_URLS: ${{ inputs.max_urls || '20' }}
+          RCC_PUBLIC_SOURCE_TARGET: ${{ inputs.target || '100' }}
+          RCC_PUBLIC_SOURCE_DELAY_MS: ${{ inputs.delay_ms || '1200' }}
+          RCC_PUBLIC_SOURCE_APPLY: ${{ inputs.apply == true && '1' || '0' }}
+        run: node tools/import-configured-public-sources.cjs
+
+      - name: Verify catalog integrity and 2 MB partitions
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const store = require('./tools/catalog-store.cjs');
+          const rows = store.readCatalog();
+          const manifest = JSON.parse(fs.readFileSync('scripts.json', 'utf8'));
+          if (manifest.total !== rows.length) throw new Error('Manifest total mismatch');
+          if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Duplicate catalog IDs');
+          for (const part of manifest.parts) {
+            const fullPath = path.join(process.cwd(), part.file);
+            const size = fs.statSync(fullPath).size;
+            if (size > store.MAX_PART_BYTES) throw new Error(part.file + ' exceeds 2 MB');
+            if (size !== part.bytes) throw new Error(part.file + ' byte count mismatch');
+          }
+          console.log('Catalog verified:', rows.length, 'entries;', manifest.parts.length, 'parts.');
+          NODE
+
+      - name: Commit validated catalog additions
+        if: inputs.apply == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts.json catalog/ netlify/functions/lib/catalog-ids.json
+          if git diff --cached --quiet; then
+            echo "No accepted new public sources to commit."
+            exit 0
+          fi
+          git commit -m "chore(catalog): import configured public Lua sources"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
