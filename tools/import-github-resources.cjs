@@ -32,6 +32,26 @@ const CATEGORIES = [
     denyRepo: /\b(stealer|backdoor|malware|rat|token.?logger|credential.?theft)\b/i
   },
   {
+    key: 'minecraft', platform: 'minecraft', section: 'games', game: 'Minecraft',
+    label: 'Minecraft', runtime: 'Minecraft · Java / Kotlin / datapacks',
+    queries: [
+      'topic:minecraft-mod language:Java fork:false archived:false',
+      'topic:minecraft-plugin language:Java fork:false archived:false',
+      'topic:paper-plugin language:Java fork:false archived:false',
+      'topic:spigot-plugin language:Java fork:false archived:false',
+      'topic:bukkit-plugin language:Java fork:false archived:false',
+      'topic:fabric-mod language:Java fork:false archived:false',
+      'topic:forge-mod language:Java fork:false archived:false',
+      'topic:neoforge language:Java fork:false archived:false',
+      'topic:minecraft-datapack fork:false archived:false',
+      'Minecraft datapack mcfunction commands scripts fork:false archived:false',
+      'Minecraft server plugins mods open source Java Kotlin fork:false archived:false'
+    ],
+    extensions: ['.java', '.kt', '.kts', '.mcfunction'], maxRepos: 180, maxEntries: 4000,
+    allowRepo: /minecraft|paper|spigot|bukkit|purpur|fabric|forge|neoforge|datapack|mcfunction|mod.?loader/i,
+    denyRepo: /\b(stealer|keylogger|credential.?theft|token.?logger|backdoor|malware|ransomware|server.?crasher|crash.?exploit)\b/i
+  },
+  {
     key: 'gameguardian', platform: 'gameguardian', section: 'games', game: 'GameGuardian',
     label: 'GameGuardian · plantillas y aprendizaje', runtime: 'GameGuardian · Lua',
     queries: ['topic:gameguardian language:Lua fork:false archived:false', 'GameGuardian Lua tutorial fork:false archived:false', 'GameGuardian Lua example fork:false archived:false', 'GameGuardian script template language:Lua fork:false archived:false', 'GameGuardian Lua API reference sample fork:false archived:false'],
@@ -110,7 +130,7 @@ async function fetchBlobText(repo, sha, label) {
 }
 function commentPrefix(extension) {
   return ['.lua','.luau'].includes(extension) ? '-- '
-    : ['.py','.sh','.ps1','.bat'].includes(extension) ? '# ' : '// ';
+    : ['.py','.sh','.ps1','.bat','.mcfunction'].includes(extension) ? '# ' : '// ';
 }
 function attachAttribution(content, extension, licenseText, spdx, sourceUrl) {
   const prefix = commentPrefix(extension);
@@ -165,10 +185,11 @@ function makeEntry(category, repo, file, checkedAt = new Date().toISOString(), o
   const id = 'gh_' + category.key + '_' + idHash;
   const basename = file.path.split('/').pop();
   const language = ext === '.luau' || ext === '.lua' ? (category.key === 'roblox' ? 'Luau' : 'Lua')
-    : ext === '.java' ? 'Java' : ext === '.py' ? 'Python'
+    : ext === '.java' ? 'Java' : ext === '.kt' || ext === '.kts' ? 'Kotlin' : ext === '.mcfunction' ? 'Minecraft Function' : ext === '.py' ? 'Python'
     : ext === '.ps1' ? 'PowerShell' : ext === '.sh' || ext === '.bat' ? 'Shell'
     : ext === '.cs' ? 'C#' : 'JavaScript';
   const roblox = category.key === 'roblox';
+  const minecraft = category.key === 'minecraft';
   const license = options.spdx || null;
   const sourceOnly = !options.content || !license || !options.licenseText;
   const tags = roblox
@@ -180,7 +201,9 @@ function makeEntry(category, repo, file, checkedAt = new Date().toISOString(), o
   }
   const description = roblox
     ? 'Módulo Luau para Roblox Studio. Revisa sus dependencias, permisos y compatibilidad antes de integrarlo en tu propia experiencia.'
-    : sourceOnly
+    : minecraft
+      ? 'Código, plugin, mod o función de Minecraft. Comprueba la edición (Java o Bedrock), el cargador, la versión y las dependencias en la fuente original.'
+      : sourceOnly
       ? 'Archivo público de referencia. No se encontró una licencia reutilizable o no se importó el contenido; abre la fuente original para consultar sus condiciones.'
       : 'Código fuente con licencia ' + license + '. Revisa dependencias, versiones y requisitos del entorno; RCC no ha ejecutado este archivo.';
   const code = sourceOnly
@@ -197,9 +220,9 @@ function makeEntry(category, repo, file, checkedAt = new Date().toISOString(), o
     code, game: category.game, game_id: category.key, catalog_section: category.section,
     review: { provider: 'RCC Source Index', source: sourceUrl, checkedAt: checkedAt.slice(0, 10), status: 'unverified', riskAssessment: 'Sin auditoría de ejecución RCC' },
     compatibility: {
-      environment: category.key === 'fivem' ? 'server' : category.key === 'java' ? 'java' : 'source',
+      environment: category.key === 'fivem' ? 'server' : category.key === 'java' ? 'java' : minecraft ? 'minecraft' : 'source',
       runtime: category.runtime,
-      context: roblox ? 'Recurso para Roblox Studio y experiencias propias.' : 'Enlace a un archivo de código público; RCC no copia ni ejecuta el contenido.',
+      context: roblox ? 'Recurso para Roblox Studio y experiencias propias.' : minecraft ? 'Código de referencia para plugins, mods o datapacks de Minecraft; revisa la edición y el cargador requerido.' : 'Enlace a un archivo de código público; RCC no copia ni ejecuta el contenido.',
       requirements: 'Consulta la página original, su licencia, dependencias, versión y requisitos del entorno.',
       verification: 'source-linked', executor_status: 'not-applicable',
       mobile_status: 'No probado por RCC.', test_details: 'Solo se revisaron metadatos y la ruta del archivo; no se descargó ni ejecutó el código.',
