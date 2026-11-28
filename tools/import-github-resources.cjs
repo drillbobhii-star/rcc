@@ -19,7 +19,7 @@ const CATEGORIES = [
     key: 'roblox', platform: 'roblox', section: 'studio', game: 'Roblox Studio',
     label: 'Roblox / Luau', runtime: 'Luau · Roblox Studio',
     queries: ['topic:roblox topic:luau fork:false archived:false', 'topic:roblox-scripts fork:false archived:false', 'topic:roblox-studio fork:false archived:false', 'topic:roblox-game fork:false archived:false', 'topic:luau fork:false archived:false', 'org:Roblox language:Luau fork:false archived:false', 'topic:roblox language:Lua fork:false archived:false', 'Roblox Luau modules libraries examples fork:false archived:false'],
-    extensions: ['.lua', '.luau'], maxRepos: 160, maxEntries: 4000,
+    extensions: ['.lua', '.luau'], maxRepos: 250, maxEntries: 4000,
     allowRepo: /roblox|luau|studio|game.?dev|fusion|module|library/i,
     denyRepo: /\b(exploit|executor|deobfuscat|decompil|saveinstance|cheat|hack|bypass|stealer)\b/i
   },
