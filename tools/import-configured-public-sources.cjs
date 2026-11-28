@@ -12,6 +12,7 @@ const {
   normalizedCode,
   parseLoadstringHttpGetLoader
 } = require('./bulk-import.cjs');
+const { discoverConfiguredSourceUrls } = require('./discover-configured-public-sources.cjs');
 
 const MAX_BYTES = 150000;
 const MAX_REDIRECTS = 3;
@@ -230,6 +231,79 @@ async function downloadAllowedSource(sourceUrl, options = {}) {
   return { ok: false, reason: 'too_many_redirects' };
 }
 
+
+async function downloadAllowedIndex(indexUrl, options = {}) {
+  const allowedHosts = options.allowedHosts instanceof Set ? options.allowedHosts : parseAllowedHosts(options.allowedHosts);
+  if (!isPublicHttpsUrl(indexUrl, allowedHosts)) {
+    return { ok: false, reason: 'index_source_not_allowlisted' };
+  }
+
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const maxBytes = Math.min(clampInt(options.maxBytes, 1, MAX_BYTES, MAX_BYTES), MAX_BYTES);
+  const maxRedirects = Math.min(clampInt(options.maxRedirects, 0, MAX_REDIRECTS, MAX_REDIRECTS), MAX_REDIRECTS);
+  const timeoutMs = clampInt(options.timeoutMs, 1000, 20000, 12000);
+  const acceptedTypes = new Set([
+    '', 'text/plain', 'text/csv', 'text/markdown',
+    'application/json', 'text/json',
+    'application/rss+xml', 'application/atom+xml',
+    'application/xml', 'text/xml'
+  ]);
+  let current = new URL(indexUrl);
+
+  for (let redirects = 0; redirects <= maxRedirects; redirects++) {
+    let response;
+    try {
+      response = await fetchImpl(current.href, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: {
+          'User-Agent': 'RCC-PublicSourceDiscovery/1.0 (+https://github.com/drillbobhii-star/rcc)',
+          Accept: 'application/json, application/rss+xml, application/atom+xml, application/xml, text/xml, text/plain, text/csv;q=0.9'
+        },
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+    } catch {
+      return { ok: false, reason: 'index_network_error', host: current.hostname };
+    }
+
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers?.get?.('location');
+      if (!location) return { ok: false, reason: 'index_redirect_without_location', host: current.hostname };
+      if (redirects === maxRedirects) return { ok: false, reason: 'index_too_many_redirects', host: current.hostname };
+      let next;
+      try { next = new URL(location, current); } catch {
+        return { ok: false, reason: 'index_invalid_redirect', host: current.hostname };
+      }
+      if (!isPublicHttpsUrl(next.href, allowedHosts)) {
+        return { ok: false, reason: 'index_redirect_target_not_allowlisted', host: next.hostname };
+      }
+      current = next;
+      continue;
+    }
+
+    if (!response.ok) return { ok: false, reason: 'index_http_' + response.status, host: current.hostname };
+    const contentType = String(response.headers?.get?.('content-type') || '')
+      .split(';')[0].trim().toLowerCase();
+    if (contentType === 'text/html' || contentType === 'application/xhtml+xml') {
+      return { ok: false, reason: 'index_html', host: current.hostname };
+    }
+    if (!acceptedTypes.has(contentType)) {
+      return { ok: false, reason: 'index_unsupported_content_type', host: current.hostname };
+    }
+
+    const loaded = await readLimitedText(response, maxBytes);
+    if (!loaded.ok) return { ok: false, reason: 'index_' + loaded.reason, host: current.hostname };
+    const text = loaded.text.replace(/^\uFEFF/, '').trim();
+    if (!text) return { ok: false, reason: 'index_empty', host: current.hostname };
+    if (/^\s*(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(text)) {
+      return { ok: false, reason: 'index_html', host: current.hostname };
+    }
+    return { ok: true, text, contentType, host: current.hostname, redirects };
+  }
+
+  return { ok: false, reason: 'index_too_many_redirects' };
+}
+
 function titleFromUrl(value, hash) {
   try {
     const url = new URL(value);
@@ -245,11 +319,17 @@ async function importConfiguredPublicSources(options = {}) {
   const rows = options.rows;
   if (!Array.isArray(rows)) throw new TypeError('El catálogo debe ser un array.');
   const configuredUrls = options.urls ?? process.env.RCC_PUBLIC_SOURCE_URLS;
+  const configuredIndexUrls = options.indexUrls ?? process.env.RCC_PUBLIC_SOURCE_INDEX_URLS;
   const allowedHosts = options.allowedHosts instanceof Set
     ? options.allowedHosts
     : parseAllowedHosts(options.allowedHosts ?? process.env.RCC_PUBLIC_SOURCE_ALLOWED_HOSTS);
+  const indexAllowedHosts = options.indexAllowedHosts instanceof Set
+    ? options.indexAllowedHosts
+    : parseAllowedHosts(options.indexAllowedHosts ?? process.env.RCC_PUBLIC_SOURCE_INDEX_ALLOWED_HOSTS);
   const urls = parseList(configuredUrls);
+  const indexUrls = parseList(configuredIndexUrls);
   const maxUrls = clampInt(options.maxUrls, 1, 100, DEFAULT_MAX_URLS);
+  const maxIndexes = clampInt(options.maxIndexes, 1, 20, 5);
   const target = clampInt(options.target, 1, 500, DEFAULT_TARGET);
   const delayMs = clampInt(options.delayMs, 0, 10000, DEFAULT_DELAY_MS);
   const apply = options.apply === true;
@@ -259,18 +339,38 @@ async function importConfiguredPublicSources(options = {}) {
   const batch = [];
   const stats = {
     configured: urls.length,
+    indexesConfigured: indexUrls.length,
+    indexesInspected: 0,
+    indexesFetched: 0,
+    feedDiscoveredUrls: 0,
+    discoveredUrls: 0,
+    uniqueDiscoveredUrls: 0,
     inspected: 0,
     downloaded: 0,
+    validatedUrls: 0,
     added: 0,
     duplicates: 0,
     rejected: Object.create(null),
+    rejectedByDomain: 0,
+    rejectedByFormat: 0,
+    rejectedOther: 0,
+    indexRejectedByDomain: 0,
+    indexRejectedByFormat: 0,
+    indexRejected: Object.create(null),
     byHost: Object.create(null),
     retryCount: 0
   };
   const configurationWarnings = [];
-  if (!urls.length) configurationWarnings.push('RCC_PUBLIC_SOURCE_URLS no contiene URLs configuradas.');
-  if (!allowedHosts.size) configurationWarnings.push('RCC_PUBLIC_SOURCE_ALLOWED_HOSTS está vacío; todas las URLs serán rechazadas.');
-  const cappedUrls = urls.slice(0, maxUrls);
+  if (!urls.length && !indexUrls.length) {
+    configurationWarnings.push('Configura RCC_PUBLIC_SOURCE_URLS o RCC_PUBLIC_SOURCE_INDEX_URLS para descubrir fuentes.');
+  }
+  if (!allowedHosts.size) {
+    configurationWarnings.push('RCC_PUBLIC_SOURCE_ALLOWED_HOSTS está vacío; todas las URLs de código serán rechazadas.');
+  }
+  if (indexUrls.length && !indexAllowedHosts.size) {
+    configurationWarnings.push('RCC_PUBLIC_SOURCE_INDEX_ALLOWED_HOSTS está vacío; todos los índices remotos serán rechazados.');
+  }
+
   const pacedFetch = createPacedFetch({
     fetchImpl: options.fetchImpl,
     sleepImpl,
@@ -279,34 +379,117 @@ async function importConfiguredPublicSources(options = {}) {
     baseRetryMs: options.baseRetryMs ?? 1200
   });
 
-  for (const sourceUrl of cappedUrls) {
+  const discovery = await discoverConfiguredSourceUrls({
+    indexUrls,
+    maxIndexes,
+    isAllowedUrl: url => isPublicHttpsUrl(url, indexAllowedHosts),
+    fetchIndex: indexUrl => downloadAllowedIndex(indexUrl, {
+      allowedHosts: indexAllowedHosts,
+      fetchImpl: pacedFetch,
+      maxBytes: MAX_BYTES,
+      maxRedirects: MAX_REDIRECTS,
+      timeoutMs: options.timeoutMs
+    })
+  });
+  stats.indexesInspected = discovery.summary.indexesInspected;
+  stats.indexesFetched = discovery.summary.indexesFetched;
+  stats.feedDiscoveredUrls = discovery.summary.feedDiscoveredUrls;
+  stats.indexRejectedByDomain = discovery.summary.indexesRejectedByDomain;
+  stats.indexRejectedByFormat = discovery.summary.indexesRejectedByFormat;
+  stats.indexRejected = discovery.summary.indexRejected;
+
+  const allCandidates = urls.map(url => ({ url, discovered: false }))
+    .concat(discovery.candidates.map(url => ({ url, discovered: true })));
+  stats.discoveredUrls = allCandidates.length;
+  const seenCandidates = new Set();
+  const uniqueCandidates = [];
+  for (const candidate of allCandidates) {
+    let key = String(candidate.url).trim();
+    try { key = new URL(key).href; } catch {}
+    if (seenCandidates.has(key)) continue;
+    seenCandidates.add(key);
+    uniqueCandidates.push(candidate);
+  }
+  stats.uniqueDiscoveredUrls = uniqueCandidates.length;
+  const cappedUrls = uniqueCandidates.slice(0, maxUrls);
+
+  const formatRejections = new Set([
+    'candidate_format_not_supported',
+    'response_too_large',
+    'invalid_utf8',
+    'html_response',
+    'html_payload',
+    'json_response',
+    'json_payload',
+    'unsupported_content_type',
+    'empty_response',
+    'error_payload',
+    'not_lua_luau',
+    'nested_loader_not_supported_in_stage_one',
+    'blocked_code_keyword',
+    'null_byte'
+  ]);
+  const domainRejections = new Set([
+    'source_url_not_allowlisted',
+    'redirect_target_not_allowlisted',
+    'invalid_redirect',
+    'too_many_redirects'
+  ]);
+
+  for (const candidate of cappedUrls) {
+    const sourceUrl = candidate.url;
     if (batch.length >= target) break;
     stats.inspected++;
     let host = 'invalid';
-    try { host = new URL(sourceUrl).hostname.toLowerCase(); } catch {}
-    const hostStats = stats.byHost[host] ||= { inspected: 0, downloaded: 0, added: 0, duplicates: 0, rejected: 0 };
+    let parsedUrl = null;
+    try {
+      parsedUrl = new URL(sourceUrl);
+      host = parsedUrl.hostname.toLowerCase();
+    } catch {}
+    const hostStats = stats.byHost[host] ||= {
+      inspected: 0, downloaded: 0, added: 0, duplicates: 0, rejected: 0
+    };
     hostStats.inspected++;
 
-    let downloaded;
-    try {
-      downloaded = await downloadAllowedSource(sourceUrl, {
-        allowedHosts,
-        fetchImpl: pacedFetch,
-        maxBytes: MAX_BYTES,
-        maxRedirects: MAX_REDIRECTS,
-        timeoutMs: options.timeoutMs
-      });
-    } catch {
-      downloaded = { ok: false, reason: 'request_failed' };
+    let rejectionReason = null;
+    if (!isPublicHttpsUrl(sourceUrl, allowedHosts)) {
+      rejectionReason = 'source_url_not_allowlisted';
+    } else if (candidate.discovered && (!parsedUrl || !/\.(?:lua|luau|txt)$/i.test(parsedUrl.pathname))) {
+      rejectionReason = 'candidate_format_not_supported';
     }
-    if (!downloaded.ok) {
-      stats.rejected[downloaded.reason] = (stats.rejected[downloaded.reason] || 0) + 1;
+
+    let downloaded = null;
+    if (!rejectionReason) {
+      try {
+        downloaded = await downloadAllowedSource(sourceUrl, {
+          allowedHosts,
+          fetchImpl: pacedFetch,
+          maxBytes: MAX_BYTES,
+          maxRedirects: MAX_REDIRECTS,
+          timeoutMs: options.timeoutMs
+        });
+      } catch {
+        downloaded = { ok: false, reason: 'request_failed' };
+      }
+      if (!downloaded.ok) rejectionReason = downloaded.reason;
+    }
+
+    if (rejectionReason) {
+      stats.rejected[rejectionReason] = (stats.rejected[rejectionReason] || 0) + 1;
       hostStats.rejected++;
+      if (domainRejections.has(rejectionReason) || /not_allowlisted/i.test(rejectionReason)) {
+        stats.rejectedByDomain++;
+      } else if (formatRejections.has(rejectionReason) || /content_type|html|json|empty|not_lua|utf8|too_large/i.test(rejectionReason)) {
+        stats.rejectedByFormat++;
+      } else {
+        stats.rejectedOther++;
+      }
       if (delayMs > 0) await sleepImpl(delayMs);
       continue;
     }
 
     stats.downloaded++;
+    stats.validatedUrls++;
     hostStats.downloaded++;
     const codeHash = crypto.createHash('sha256').update(downloaded.code).digest('hex');
     const sourceId = 'public_source_' + crypto.createHash('sha256').update(sourceUrl).digest('hex').slice(0, 24);
@@ -325,6 +508,7 @@ async function importConfiguredPublicSources(options = {}) {
 
     if (!entry) {
       stats.rejected.entry_validation = (stats.rejected.entry_validation || 0) + 1;
+      stats.rejectedOther++;
       hostStats.rejected++;
     } else if (
       index.ids.has(entry.id) ||
@@ -368,15 +552,16 @@ async function importConfiguredPublicSources(options = {}) {
       ...stats,
       catalogBefore: rows.length,
       catalogAfter: resultRows.length,
-      urlsSkippedByCap: Math.max(0, urls.length - cappedUrls.length),
+      urlsSkippedByCap: Math.max(0, uniqueCandidates.length - cappedUrls.length),
       urlsNotInspectedByTarget: Math.max(0, cappedUrls.length - stats.inspected),
       configurationWarnings,
       maxBytesPerSource: MAX_BYTES,
+      maxBytesPerIndex: MAX_BYTES,
       maxRedirects: MAX_REDIRECTS,
       maxPartBytes: MAX_PART_BYTES,
       newIds: batch.map(row => row.id),
       partCountAfter: apply && batch.length > 0
-        ? require('./catalog-store.cjs').readCatalog(options.root) && JSON.parse(fs.readFileSync(path.join(options.root || path.resolve(__dirname, '..'), 'scripts.json'), 'utf8')).parts.length
+        ? JSON.parse(fs.readFileSync(path.join(options.root || path.resolve(__dirname, '..'), 'scripts.json'), 'utf8')).parts.length
         : null
     },
     rows: apply ? resultRows : rows
@@ -419,5 +604,6 @@ module.exports = {
   createPacedFetch,
   readLimitedText,
   downloadAllowedSource,
+  downloadAllowedIndex,
   importConfiguredPublicSources
 };
