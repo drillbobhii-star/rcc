@@ -4,6 +4,7 @@ process.env.RCC_BULK_IMPORT_INCLUDE_CODE = '1';
 
 const assert = require('node:assert/strict');
 const { makeEntry, detectExecutorApis } = require('./bulk-import.cjs');
+const { getSourceBudget } = require('./bulk-import.cjs');
 
 const executorCode = `local env = getgenv()
 local player = game:GetService("Players").LocalPlayer
@@ -11,6 +12,13 @@ print(player.Name)
 `;
 
 assert.deepEqual(detectExecutorApis(executorCode), ['getgenv']);
+// The run-level target is a single shared cap, divided between remaining providers.
+assert.equal(getSourceBudget(3000, 0, 3), 1000);
+assert.equal(getSourceBudget(3000, 367, 2), 1317);
+assert.equal(getSourceBudget(3000, 1700, 1), 1300);
+assert.equal(getSourceBudget(3000, 3000, 1), 0);
+assert.equal(getSourceBudget(3000, 3001, 2), 0);
+
 
 const flaggedEntry = makeEntry({
   id: 'executor-sample-1',
