@@ -31,6 +31,14 @@ const EXECUTOR_API_PATTERNS = [
   ['game:HttpGet', /game\s*:\s*HttpGet/i],
   ['request({Url})', /request\s*\(\s*\{\s*Url/i]
 ];
+const MAX_LOADER_BYTES = 150000;
+const MAX_LOADER_REDIRECTS = 3;
+const LOADER_ALLOWED_HOSTS = new Set([
+  'robloxscripts.com', 'www.robloxscripts.com',
+  'scriptblox.com', 'www.scriptblox.com',
+  'rscripts.net', 'www.rscripts.net'
+]);
+const LOADSTRING_HTTPGET_PATTERN = /^\s*loadstring\s*\(\s*game\s*:\s*HttpGet\s*\(\s*(["'])([^"'\\\s]+)\1\s*\)\s*\)\s*\(\s*\)\s*;?\s*$/i;
 const SOURCES = {
   scriptblox: 'https://scriptblox.com',
   robloxscripts: 'https://robloxscripts.com',
@@ -43,7 +51,10 @@ function metricsFor(provider) {
     listings: 0, codeFound: 0, missingCode: 0, rejected: 0,
     added: 0, duplicateCandidates: 0, imagesDownloaded: 0,
     imagesUnavailable: 0, rawFetchErrors: 0, detailFetchErrors: 0,
-    rejectionReasons: Object.create(null)
+    rejectionReasons: Object.create(null),
+    loadersDetected: 0,
+    loadersResolved: 0,
+    loaderResolutionFailures: 0
   };
 }
 function recordRejection(provider, reason) {
@@ -169,6 +180,210 @@ async function fetchText(url) {
   const response = await fetchResponse(url, { accept: 'text/plain,text/html;q=0.9,*/*;q=0.8' });
   return response.text();
 }
+
+async function readResponseTextLimited(response, maxBytes = MAX_LOADER_BYTES) {
+  const declaredBytes = Number(response.headers?.get?.('content-length') || 0);
+  if (Number.isFinite(declaredBytes) && declaredBytes > maxBytes) {
+    const error = new Error('loader_response_too_large');
+    error.code = 'loader_response_too_large';
+    throw error;
+  }
+
+  const reader = response.body?.getReader?.();
+  let bytes;
+  if (!reader) {
+    bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length > maxBytes) {
+      const error = new Error('loader_response_too_large');
+      error.code = 'loader_response_too_large';
+      throw error;
+    }
+  } else {
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      const chunk = Buffer.from(part.value);
+      total += chunk.length;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        const error = new Error('loader_response_too_large');
+        error.code = 'loader_response_too_large';
+        throw error;
+      }
+      chunks.push(chunk);
+    }
+    bytes = Buffer.concat(chunks, total);
+  }
+
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    const error = new Error('loader_invalid_utf8');
+    error.code = 'loader_invalid_utf8';
+    throw error;
+  }
+}
+
+function parseLoadstringHttpGetLoader(value) {
+  const source = normalizedCode(value);
+  const match = source.match(LOADSTRING_HTTPGET_PATTERN);
+  if (match) return { kind: 'loadstring_httpget', url: match[2], original: source };
+  if (/\\bloadstring\\s*\\(\\s*game\\s*:\\s*HttpGet\\s*\\(/i.test(source)) {
+    return { kind: 'malformed', original: source };
+  }
+  return null;
+}
+
+function isAllowedLoaderUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:'
+      && !url.username
+      && !url.password
+      && !url.hash
+      && !url.port
+      && LOADER_ALLOWED_HOSTS.has(url.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+function looksLikeLuaSource(value) {
+  const source = normalizedCode(value).replace(/^\\uFEFF/, '');
+  if (Buffer.byteLength(source, 'utf8') < 8 || Buffer.byteLength(source, 'utf8') > MAX_LOADER_BYTES) return false;
+  if (/^\\s*(?:<!doctype\\s+html|<html\\b|<head\\b|<body\\b|<\\?xml|<div\\b)/i.test(source)) return false;
+  if (/^\\s*(?:not found|404\\b|403\\b|forbidden\\b|unauthorized\\b|error\\b|access denied\\b|rate limit\\b|cloudflare\\b)/i.test(source)) return false;
+  if (/^\\s*[\\[{]/.test(source)) {
+    try { JSON.parse(source); return false; } catch {}
+  }
+
+  const luaSignal = /\\b(?:local|function|return|if|then|elseif|else|end|for|while|repeat|until|do|break|continue|game|workspace|script|Instance|Vector[234]|CFrame|UDim2|Color3|Enum|task|print|warn|require|pairs|ipairs|tonumber|tostring|getgenv|loadstring|syn|http_request|request)\\b/i;
+  return luaSignal.test(source) && (/[=(){}]/.test(source) || /\\breturn\\b/i.test(source));
+}
+
+async function resolveLoaderHttpGet(loaderSource, options = {}) {
+  const loader = parseLoadstringHttpGetLoader(loaderSource);
+  if (!loader) return { status: 'not-loader', code: normalizedCode(loaderSource) };
+  if (loader.kind === 'malformed') return { status: 'rejected', reason: 'malformed_loader' };
+
+  let current;
+  try { current = new URL(loader.url); } catch {
+    return { status: 'rejected', reason: 'invalid_loader_url' };
+  }
+  if (!isAllowedLoaderUrl(current.href)) {
+    return { status: 'rejected', reason: 'loader_domain_not_allowed' };
+  }
+
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const maxBytes = Number.isSafeInteger(options.maxBytes) && options.maxBytes > 0
+    ? Math.min(options.maxBytes, MAX_LOADER_BYTES)
+    : MAX_LOADER_BYTES;
+  const maxRedirects = Number.isSafeInteger(options.maxRedirects) && options.maxRedirects >= 0
+    ? Math.min(options.maxRedirects, MAX_LOADER_REDIRECTS)
+    : MAX_LOADER_REDIRECTS;
+  const timeoutMs = Number.isSafeInteger(options.timeoutMs) && options.timeoutMs > 0
+    ? Math.min(options.timeoutMs, 20000)
+    : 12000;
+
+  for (let redirects = 0; redirects <= maxRedirects; redirects++) {
+    let response;
+    try {
+      response = await fetchImpl(current.href, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: {
+          'User-Agent': USER_AGENT,
+          Accept: 'text/plain, text/x-lua, text/x-luau, application/x-lua, application/octet-stream;q=0.9'
+        },
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+    } catch {
+      return { status: 'rejected', reason: 'loader_network_error', host: current.hostname };
+    }
+
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers?.get?.('location');
+      if (!location) return { status: 'rejected', reason: 'loader_redirect_without_location', host: current.hostname };
+      if (redirects === maxRedirects) return { status: 'rejected', reason: 'loader_too_many_redirects', host: current.hostname };
+      let next;
+      try { next = new URL(location, current); } catch {
+        return { status: 'rejected', reason: 'loader_invalid_redirect', host: current.hostname };
+      }
+      if (!isAllowedLoaderUrl(next.href)) {
+        return { status: 'rejected', reason: 'loader_redirect_domain_not_allowed', host: next.hostname };
+      }
+      current = next;
+      continue;
+    }
+
+    if (!response.ok) return { status: 'rejected', reason: 'loader_http_' + response.status, host: current.hostname };
+
+    const contentType = String(response.headers?.get?.('content-type') || '')
+      .split(';')[0].trim().toLowerCase();
+    if (contentType && ![
+      'text/plain', 'text/x-lua', 'text/x-luau',
+      'application/x-lua', 'application/x-luau',
+      'application/lua', 'application/octet-stream'
+    ].includes(contentType)) {
+      return { status: 'rejected', reason: contentType === 'text/html' ? 'loader_html_response' : 'loader_unsupported_content_type', host: current.hostname };
+    }
+
+    let code;
+    try {
+      code = normalizedCode(await readResponseTextLimited(response, maxBytes)).replace(/^\\uFEFF/, '');
+    } catch (error) {
+      return { status: 'rejected', reason: error.code || 'loader_read_error', host: current.hostname };
+    }
+
+    if (!looksLikeLuaSource(code)) {
+      return { status: 'rejected', reason: code ? 'loader_response_not_lua' : 'loader_empty_response', host: current.hostname };
+    }
+
+    return {
+      status: 'resolved',
+      code,
+      host: current.hostname,
+      redirects,
+      resolvedUrl: current.href,
+      originalLoaderHash: sha256(loader.original)
+    };
+  }
+
+  return { status: 'rejected', reason: 'loader_too_many_redirects' };
+}
+
+async function prepareImportedCode(value, provider, options = {}) {
+  const source = normalizedCode(value);
+  const loader = parseLoadstringHttpGetLoader(source);
+  if (!loader) {
+    return { ok: true, code: extractCode(value), loaderResolution: null };
+  }
+
+  const metrics = metricsFor(provider);
+  metrics.loadersDetected++;
+  const resolved = await resolveLoaderHttpGet(source, options);
+  if (resolved.status !== 'resolved') {
+    metrics.loaderResolutionFailures++;
+    recordRejection(provider, resolved.reason || 'loader_resolution_failed');
+    return { ok: false, code: '', reason: resolved.reason || 'loader_resolution_failed' };
+  }
+
+  metrics.loadersResolved++;
+  return {
+    ok: true,
+    code: resolved.code,
+    loaderResolution: {
+      kind: 'loadstring_game_httpget',
+      status: 'resolved',
+      resolvedHost: resolved.host,
+      redirects: resolved.redirects,
+      originalLoaderHash: resolved.originalLoaderHash
+    }
+  };
+}
+
 function extractImageUrl(...values) {
   const keys = ['imageUrl', 'image_url', 'thumbnailUrl', 'thumbnail_url', 'thumbnail', 'image', 'coverImage', 'cover', 'icon'];
   const visit = (value, depth = 0) => {
