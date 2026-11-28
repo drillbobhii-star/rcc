@@ -951,6 +951,18 @@ document.querySelectorAll('[data-platform-shortcut]').forEach(button => {
   });
 });
 
+const RCC_UNIVERSAL_CONTENT_NOTICE = 'Consulta las instrucciones del contenido antes de utilizarlo. Comprueba sus requisitos, dependencias y compatibilidad con tu plataforma o entorno. RCC no ejecuta ni garantiza el funcionamiento del código publicado. Revisa su contenido y permisos antes de usarlo.';
+
+function cleanScriptDescription(value) {
+  return String(value || '')
+    .replace(/(?:^|\\s)(?:fuente|source)\\s*:\\s*(?:https?:\\/\\/)?[^\\s<]+/gi, ' ')
+    .replace(/\\bCódigo no ejecutado por RCC[^.!?\\n]*(?:[.!?]|$)/gi, ' ')
+    .replace(/\\bAPIs? de executor\\/red detectadas?:[^.!?\\n]*(?:[.!?]|$)/gi, ' ')
+    .replace(/\\bRevisión manual obligatoria[^.!?\\n]*(?:[.!?]|$)/gi, ' ')
+    .replace(/\\s{2,}/g, ' ')
+    .trim();
+}
+
 function render(reset = true){
   if(catalogStatus!=='ready'){
     document.getElementById('loadMore').hidden=true;
@@ -1071,7 +1083,7 @@ function render(reset = true){
       </div>
       <button type="button" class="btn btn-ghost favorite-button" aria-label="Guardar favorito" aria-pressed="${favoriteIds.has(s.id)}" ${favoritePending.has(s.id)?'disabled':''}>${favoriteIds.has(s.id)?'❤️':'♡'}</button>
       <h3>${escapeHTML(s.name)}</h3>
-      <p class="desc">${escapeHTML(s.description || '')}</p>
+      <p class="desc">${escapeHTML(cleanScriptDescription(s.description))}</p>
       <p class="compat-status">${escapeHTML(verificationLabel(s))}</p>
       ${executorWarning(s)}
       <div class="tags">
@@ -1123,7 +1135,11 @@ function openScript(s){
       ${isLoadstring ? '<span class="badge loadstring">🔗 LOADSTRING</span>' : ''}
       ${plat?`<span class="badge" style="background:rgba(255,255,255,.1);color:#fff; border:1px solid rgba(255,255,255,.2)">${plat.icon} ${plat.name}</span>`:''}
     </div>
-    <p style="color:var(--muted);margin-bottom:20px;font-size:.92rem; line-height: 1.6;">${escapeHTML(s.description||'')}</p>
+    <p style="color:var(--muted);margin-bottom:20px;font-size:.92rem; line-height: 1.6;">${escapeHTML(cleanScriptDescription(s.description))}</p>
+    <aside class="compat-note" aria-label="Aviso de uso">
+      <strong>Aviso de uso</strong>
+      <p>${RCC_UNIVERSAL_CONTENT_NOTICE}</p>
+    </aside>
     <div style="margin-bottom:16px">
       <div style="font-size:.75rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px; font-weight: 700;">Entornos declarados · ejecutores externos sin verificar</div>
       <div class="tags">${(s.executors||[]).map(e=>`<span class="tag exec">⚡ ${escapeHTML(e)}</span>`).join('')}</div>
