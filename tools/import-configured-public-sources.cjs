@@ -398,12 +398,13 @@ async function importConfiguredPublicSources(options = {}) {
   stats.indexRejectedByFormat = discovery.summary.indexesRejectedByFormat;
   stats.indexRejected = discovery.summary.indexRejected;
 
-  const allCandidates = urls.concat(discovery.candidates);
+  const allCandidates = urls.map(url => ({ url, discovered: false }))
+    .concat(discovery.candidates.map(url => ({ url, discovered: true })));
   stats.discoveredUrls = allCandidates.length;
   const seenCandidates = new Set();
   const uniqueCandidates = [];
   for (const candidate of allCandidates) {
-    let key = String(candidate).trim();
+    let key = String(candidate.url).trim();
     try { key = new URL(key).href; } catch {}
     if (seenCandidates.has(key)) continue;
     seenCandidates.add(key);
@@ -435,7 +436,8 @@ async function importConfiguredPublicSources(options = {}) {
     'too_many_redirects'
   ]);
 
-  for (const sourceUrl of cappedUrls) {
+  for (const candidate of cappedUrls) {
+    const sourceUrl = candidate.url;
     if (batch.length >= target) break;
     stats.inspected++;
     let host = 'invalid';
@@ -452,7 +454,7 @@ async function importConfiguredPublicSources(options = {}) {
     let rejectionReason = null;
     if (!isPublicHttpsUrl(sourceUrl, allowedHosts)) {
       rejectionReason = 'source_url_not_allowlisted';
-    } else if (!parsedUrl || !/\.(?:lua|luau|txt)$/i.test(parsedUrl.pathname)) {
+    } else if (candidate.discovered && (!parsedUrl || !/\.(?:lua|luau|txt)$/i.test(parsedUrl.pathname))) {
       rejectionReason = 'candidate_format_not_supported';
     }
 
