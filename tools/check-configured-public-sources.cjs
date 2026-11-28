@@ -100,7 +100,7 @@ async function main() {
         }
       });
 
-      assert.equal(result.summary.added, 1);
+      assert.equal(result.summary.added, 1, JSON.stringify(result.summary));
       assert.equal(result.summary.catalogBefore, 1);
       assert.equal(result.summary.catalogAfter, 2);
       assert.equal(result.summary.byHost[HOST].added, 1);
