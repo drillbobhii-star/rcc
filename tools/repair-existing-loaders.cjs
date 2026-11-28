@@ -266,7 +266,7 @@ function commitStagedCatalog(stagedRoot, root, beforeRows, expectedRows) {
 
   const idsFile = path.join(root, 'netlify', 'functions', 'lib', 'catalog-ids.json');
   if (fs.existsSync(path.dirname(idsFile))) {
-    atomicWrite(idsFile, Buffer.from(JSON.stringify(verified.map(row => row.id)) + '\n'));
+    try { atomicWrite(idsFile, Buffer.from(JSON.stringify(verified.map(row => row.id)) + '\n')); } catch {}
   }
 
   return {
