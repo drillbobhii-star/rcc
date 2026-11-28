@@ -3,7 +3,7 @@
 process.env.RCC_BULK_IMPORT_INCLUDE_CODE = '1';
 
 const assert = require('node:assert/strict');
-const { makeEntry, detectExecutorApis } = require('./bulk-import.cjs');
+const { makeEntry, detectExecutorApis, parseTarget } = require('./bulk-import.cjs');
 
 const executorCode = `local env = getgenv()
 local player = game:GetService("Players").LocalPlayer
@@ -11,6 +11,9 @@ print(player.Name)
 `;
 
 assert.deepEqual(detectExecutorApis(executorCode), ['getgenv']);
+assert.equal(parseTarget('0'), 0, 'Zero means no fixed entry-count cap.');
+assert.equal(parseTarget('3000'), 3000);
+assert.equal(parseTarget('10001', 3000), 3000, 'Out-of-range values retain a safe fallback.');
 
 const flaggedEntry = makeEntry({
   id: 'executor-sample-1',
