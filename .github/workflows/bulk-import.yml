@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       max_pages:
-        description: Maximum pages to request from each source
+        description: Maximum pages to request from each source (default 50)
         required: false
-        default: "25"
+        default: "50"
       target:
-        description: Maximum new catalog entries per run
+        description: Global maximum of new catalog entries across all sources (default 3000)
         required: false
-        default: "1500"
+        default: "3000"
       include_code:
         description: Attempt to import source code (filtered; never executed)
         required: false
