@@ -19,7 +19,7 @@ const CATEGORIES = [
     key: 'roblox', platform: 'roblox', section: 'studio', game: 'Roblox Studio',
     label: 'Roblox / Luau', runtime: 'Luau · Roblox Studio',
     queries: ['topic:roblox topic:luau fork:false archived:false', 'topic:roblox-scripts fork:false archived:false', 'topic:roblox-studio fork:false archived:false', 'topic:roblox-game fork:false archived:false', 'topic:luau fork:false archived:false', 'org:Roblox language:Luau fork:false archived:false', 'topic:roblox language:Lua fork:false archived:false', 'Roblox Luau modules libraries examples fork:false archived:false'],
-    extensions: ['.lua', '.luau'], maxRepos: 250, maxEntries: 4000,
+    extensions: ['.lua', '.luau'], maxRepos: 200, maxEntries: 4000,
     allowRepo: /roblox|luau|studio|game.?dev|fusion|module|library/i,
     denyRepo: /\b(exploit|executor|deobfuscat|decompil|saveinstance|cheat|hack|bypass|stealer)\b/i
   },
@@ -27,7 +27,7 @@ const CATEGORIES = [
     key: 'fivem', platform: 'fivem', section: 'fivem', game: 'FiveM',
     label: 'FiveM', runtime: 'FiveM / FXServer',
     queries: ['topic:fivem fork:false archived:false', 'topic:qbcore fork:false archived:false', 'topic:esx-framework fork:false archived:false', 'topic:qbox fork:false archived:false', 'topic:oxlib fork:false archived:false', 'topic:redm fork:false archived:false', 'topic:fxserver fork:false archived:false', 'topic:gtav-mods fork:false archived:false', 'language:Lua topic:fivem fork:false archived:false', 'language:JavaScript topic:fivem fork:false archived:false', 'language:C# topic:fivem fork:false archived:false', 'FiveM ESX QBCore Qbox resource scripts fork:false archived:false'],
-    extensions: ['.lua', '.js', '.mjs', '.cs'], maxRepos: 250, maxEntries: 4000,
+    extensions: ['.lua', '.js', '.mjs', '.cs'], maxRepos: 200, maxEntries: 4000,
     allowRepo: /fivem|fxserver|qbcore|qbox|esx|redm|gta.?v|resource/i,
     denyRepo: /\b(stealer|backdoor|malware|rat|token.?logger|credential.?theft)\b/i
   },
@@ -47,7 +47,7 @@ const CATEGORIES = [
       'Minecraft datapack mcfunction commands scripts fork:false archived:false',
       'Minecraft server plugins mods open source Java Kotlin fork:false archived:false'
     ],
-    extensions: ['.java', '.kt', '.kts', '.mcfunction'], maxRepos: 250, maxEntries: 4000,
+    extensions: ['.java', '.kt', '.kts', '.mcfunction'], maxRepos: 200, maxEntries: 4000,
     allowRepo: /minecraft|paper|spigot|bukkit|purpur|fabric|forge|neoforge|datapack|mcfunction|mod.?loader/i,
     denyRepo: /\b(stealer|keylogger|credential.?theft|token.?logger|backdoor|malware|ransomware|server.?crasher|crash.?exploit)\b/i
   },
@@ -71,7 +71,7 @@ const CATEGORIES = [
     key: 'web', platform: 'web', section: 'web', game: 'JavaScript / Web',
     label: 'JavaScript / Web', runtime: 'JavaScript · navegador / Node.js',
     queries: ['topic:userscript language:JavaScript fork:false archived:false', 'topic:userscripts language:JavaScript fork:false archived:false', 'topic:javascript-snippets language:JavaScript fork:false archived:false', 'topic:violentmonkey language:JavaScript fork:false archived:false', 'topic:tampermonkey language:JavaScript fork:false archived:false', 'topic:scriptcat language:JavaScript fork:false archived:false', 'topic:openuserjs language:JavaScript fork:false archived:false', 'topic:greasemonkey language:JavaScript fork:false archived:false', 'browser userscripts collection javascript fork:false archived:false'],
-    extensions: ['.js', '.mjs', '.user.js', '.ts'], maxRepos: 250, maxEntries: 4000,
+    extensions: ['.js', '.mjs', '.user.js', '.ts'], maxRepos: 200, maxEntries: 4000,
     allowRepo: /userscript|javascript|typescript|browser|web|extension|snippet|frontend|automation/i,
     denyRepo: /\b(stealer|keylogger|credential.?theft|cookie.?steal|token.?logger|phishing|backdoor|malware|paywall.?bypass)\b/i
   },
@@ -79,7 +79,7 @@ const CATEGORIES = [
     key: 'java', platform: 'java', section: 'java', game: 'Java · JDK 17+',
     label: 'Java · JDK 17+', runtime: 'Java · JDK 17 o posterior',
     queries: ['language:Java topic:examples fork:false archived:false', 'topic:java-examples language:Java fork:false archived:false', 'topic:java-snippets language:Java fork:false archived:false', 'topic:java-library language:Java fork:false archived:false', 'Java code recipes examples utilities fork:false archived:false', 'Java programming exercises samples fork:false archived:false'],
-    extensions: ['.java'], maxRepos: 250, maxEntries: 4000,
+    extensions: ['.java'], maxRepos: 200, maxEntries: 4000,
     allowRepo: /java|examples|samples|tutorial|cookbook|learning|guide/i,
     denyRepo: /\b(stealer|keylogger|credential.?theft|token.?logger|backdoor|malware)\b/i
   },
@@ -87,7 +87,7 @@ const CATEGORIES = [
     key: 'universal', platform: 'universal', section: 'all', game: 'Universal',
     label: 'Universal', runtime: 'Lua / Python / Shell / PowerShell',
     queries: ['language:Lua topic:lua fork:false archived:false', 'language:Python topic:python-scripts fork:false archived:false', 'language:Python topic:automation fork:false archived:false', 'language:Python topic:python-tools fork:false archived:false', 'language:Shell topic:shell-scripts fork:false archived:false', 'language:Shell topic:bash fork:false archived:false', 'language:PowerShell topic:powershell fork:false archived:false', 'language:PowerShell topic:automation fork:false archived:false', 'topic:autohotkey language:AutoHotkey fork:false archived:false', 'topic:ahk language:AutoHotkey fork:false archived:false', 'Lua Python shell automation snippets utilities fork:false archived:false'],
-    extensions: ['.lua', '.py', '.sh', '.ps1', '.bat', '.ahk'], maxRepos: 250, maxEntries: 4000,
+    extensions: ['.lua', '.py', '.sh', '.ps1', '.bat', '.ahk'], maxRepos: 200, maxEntries: 4000,
     allowRepo: /script|automation|utility|tool|example|sample|cli|library|lua|python|shell|powershell/i,
     denyRepo: /\b(stealer|keylogger|credential.?theft|cookie.?steal|token.?logger|phishing|backdoor|malware|ransomware)\b/i
   }
