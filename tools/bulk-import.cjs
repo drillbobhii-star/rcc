@@ -26,8 +26,13 @@ function metricsFor(provider) {
   return SOURCE_METRICS[provider] ||= {
     listings: 0, codeFound: 0, missingCode: 0, rejected: 0,
     added: 0, duplicateCandidates: 0, imagesDownloaded: 0,
-    imagesUnavailable: 0, rawFetchErrors: 0, detailFetchErrors: 0
+    imagesUnavailable: 0, rawFetchErrors: 0, detailFetchErrors: 0,
+    rejectionReasons: Object.create(null)
   };
+}
+function recordRejection(provider, reason) {
+  const counts = metricsFor(provider || 'unknown').rejectionReasons;
+  counts[reason] = (counts[reason] || 0) + 1;
 }
 function clampInt(value, min, max, fallback) {
   const n = Number(value);
@@ -212,16 +217,36 @@ async function downloadThumbnail(value, provider, id) {
 function makeEntry({ id, title, description, source, rawUrl, code, provider, game, author, tags, risk }) {
   title = clean(title, 180);
   description = clean(description, 500);
-  source = safeUrl(source, [new URL(source).hostname]);
-  if (!id || !source || !safeRobloxTitle(title, description)) return null;
+
+  if (!id) { recordRejection(provider, 'missing_id'); return null; }
+
+  let sourceHost = '';
+  try { sourceHost = new URL(source).hostname; } catch {
+    recordRejection(provider, 'invalid_source_url');
+    return null;
+  }
+  source = safeUrl(source, [sourceHost]);
+  if (!source) { recordRejection(provider, 'invalid_source_url'); return null; }
+
+  if (!title) { recordRejection(provider, 'missing_title'); return null; }
+  if (DENIED.test(title + ' ' + description)) {
+    recordRejection(provider, 'blocked_metadata_keyword');
+    return null;
+  }
+
   const raw = rawUrl ? safeUrl(rawUrl, [new URL(source).hostname]) : null;
   const checkedAt = new Date().toISOString();
   const body = extractCode(code);
   // A listing/source URL is not a usable script. Reject it before creating any catalog row.
-  if (!INCLUDE_CODE || !looksLikeCode(body)) return null;
+  if (!INCLUDE_CODE) { recordRejection(provider, 'code_import_disabled'); return null; }
+  if (!looksLikeCode(body)) { recordRejection(provider, 'code_not_recognizable'); return null; }
+
+  if (DENIED.test(body)) { recordRejection(provider, 'blocked_code_keyword'); return null; }
+  if (DANGEROUS_CODE.test(body)) { recordRejection(provider, 'blocked_executor_or_network_api'); return null; }
+  if (body.length > 150000) { recordRejection(provider, 'code_over_150kb'); return null; }
+  if (body.includes(String.fromCharCode(0))) { recordRejection(provider, 'code_contains_null_byte'); return null; }
+
   const codeHash = sha256(body);
-  const suspicious = DENIED.test(body) || DANGEROUS_CODE.test(body) || body.length > 150000 || body.includes('\0');
-  if (suspicious) return null;
   const acceptedCode = body;
   const safeTags = [...new Set(['RCC', 'Roblox', 'Luau', provider, ...((tags || []).map(x => clean(x, 36)).filter(Boolean))])].slice(0, 14);
   return {
@@ -286,7 +311,11 @@ async function importScriptBlox(existing) {
     for (const row of rows) {
       if (added.length >= TARGET) break;
       const slug = String(row.slug || row._id || row.id || '');
-      if (!slug) { stats.rejected++; pageRejected++; continue; }
+      if (!slug) {
+        stats.rejected++; pageRejected++;
+        recordRejection('ScriptBlox', 'missing_listing_id');
+        continue;
+      }
       const detailUrl = new URL('/api/script/' + encodeURIComponent(slug), SOURCES.scriptblox).href;
       const rawUrl = new URL('/api/script/raw/' + encodeURIComponent(slug), SOURCES.scriptblox).href;
       let detail = row;
@@ -339,7 +368,11 @@ async function importRobloxScripts(existing) {
       if (added.length >= TARGET) break;
       const source = safeUrl(row.scriptPageUrl, ['robloxscripts.com', 'www.robloxscripts.com']);
       const rawUrl = safeUrl(row.rawScriptUrl, ['robloxscripts.com', 'www.robloxscripts.com']);
-      if (!source || !rawUrl) { stats.rejected++; pageRejected++; continue; }
+      if (!source || !rawUrl) {
+        stats.rejected++; pageRejected++;
+        recordRejection('RobloxScripts.com', 'invalid_listing_source_or_raw_url');
+        continue;
+      }
       let code = extractCode(row);
       if (!code) code = await fetchRawCode(rawUrl, 'RobloxScripts.com');
       if (looksLikeCode(code)) { stats.codeFound++; pageCode++; }
@@ -379,7 +412,16 @@ async function importRScripts(existing) {
       const source = 'https://rscripts.net/script/' + encodeURIComponent(String(row.slug || ''));
       const rawUrl = safeUrl(row.rawScript, ['rscripts.net', 'www.rscripts.net']);
       const risk = row.risk?.score;
-      if ((Number.isFinite(risk) && risk > 3) || row.risk?.isObfuscated === true) { stats.rejected++; pageRejected++; continue; }
+      if (Number.isFinite(risk) && risk > 3) {
+        stats.rejected++; pageRejected++;
+        recordRejection('Rscripts.net', 'risk_score_above_3');
+        continue;
+      }
+      if (row.risk?.isObfuscated === true) {
+        stats.rejected++; pageRejected++;
+        recordRejection('Rscripts.net', 'obfuscated_script');
+        continue;
+      }
       const code = extractCode(row) || await fetchRawCode(rawUrl, 'Rscripts.net');
       if (looksLikeCode(code)) { stats.codeFound++; pageCode++; }
       else { stats.missingCode++; pageMissing++; }
