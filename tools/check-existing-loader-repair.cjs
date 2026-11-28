@@ -27,7 +27,7 @@ function sha256(value) {
 function makeRecord(overrides = {}) {
   return {
     id: 'rcc-existing-loader-001',
-    name: 'TidalWave https://robloxscripts.com/raw/title',
+    name: 'TidalWave ScriptBlox https://robloxscripts.com/raw/title',
     description: 'Fuente: RobloxScripts.com. Original source https://robloxscripts.com/raw/private.',
     code: loader,
     code_hash: sha256(loader),
@@ -128,6 +128,7 @@ async function main() {
       assert.deepEqual(repaired.review, original.review);
       assert.equal(repaired.source_url, original.source_url);
       assert(!/https?:\/\//i.test(repaired.name));
+      assert(!/ScriptBlox|RobloxScripts\.com|Rscripts\.net/i.test(repaired.name));
       assert(!/https?:\/\//i.test(repaired.description));
       assert(!/Fuente:\s*RobloxScripts\.com/i.test(repaired.description));
       assert.equal(repaired.loader_resolution.status, 'resolved');
