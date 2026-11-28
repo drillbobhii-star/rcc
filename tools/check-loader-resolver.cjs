@@ -44,7 +44,7 @@ async function main() {
   assert.equal(prepared.ok, true);
   const entry = makeEntry({
     id: 'loader-test-valid',
-    title: 'TidalWave test',
+    title: 'TidalWave test https://robloxscripts.com/raw/private-title',
     description: 'Loader example https://robloxscripts.com/raw/private-source',
     source: 'https://robloxscripts.com/script/tidalwave-test',
     rawUrl: 'https://robloxscripts.com/raw/tidalwave-test',
@@ -55,6 +55,7 @@ async function main() {
   });
   assert(entry);
   assert.equal(entry.code, luaSource);
+  assert(!/https?:\/\//i.test(entry.name), 'Source URLs must not appear in visible titles.');
   assert.equal(entry.loader_resolution.resolvedHost, 'robloxscripts.com');
   assert(!/https?:\/\//i.test(entry.description), 'Source URLs must not appear in visible copy.');
 
