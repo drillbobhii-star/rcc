@@ -10,7 +10,7 @@ const USER_AGENT = 'RCC-Catalog-BulkImporter/1.0 (+https://github.com/drillbobhi
 const PAGE_SIZE = 20;
 const MAX_PAGES = clampInt(process.env.RCC_BULK_MAX_PAGES, 1, 200, 200);
 // A target of zero means: continue through all available provider pages, within job limits.
-const TARGET = parseTarget(process.env.RCC_BULK_TARGET, 0);
+const TARGET = parseTarget(process.env.RCC_BULK_TARGET, 3000);
 const TARGET_LIMIT = TARGET === 0 ? Number.POSITIVE_INFINITY : TARGET;
 const INCLUDE_CODE = process.env.RCC_BULK_IMPORT_INCLUDE_CODE === '1';
 const DRY_RUN = process.argv.includes('--dry-run');
