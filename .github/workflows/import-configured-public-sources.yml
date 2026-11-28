@@ -9,17 +9,17 @@ on:
         type: boolean
         default: false
       max_urls:
-        description: Maximum discovered code URLs to validate (source cap 100)
+        description: Maximum discovered code URLs to validate (source cap 2000)
         required: true
-        default: "100"
+        default: "2000"
       target:
-        description: Maximum new catalog entries for this run (source cap 500)
+        description: Maximum new catalog entries for this run (source cap 2000)
         required: true
-        default: "500"
+        default: "2000"
       max_indexes:
-        description: Maximum public index/feed URLs to inspect (source cap 20)
+        description: Maximum public index/feed URLs to inspect (source cap 50)
         required: true
-        default: "20"
+        default: "50"
       delay_ms:
         description: Minimum pause between source requests in milliseconds
         required: true
@@ -58,9 +58,9 @@ jobs:
           RCC_PUBLIC_SOURCE_ALLOWED_HOSTS: ${{ vars.RCC_PUBLIC_SOURCE_ALLOWED_HOSTS }}
           RCC_PUBLIC_SOURCE_INDEX_URLS: ${{ vars.RCC_PUBLIC_SOURCE_INDEX_URLS }}
           RCC_PUBLIC_SOURCE_INDEX_ALLOWED_HOSTS: ${{ vars.RCC_PUBLIC_SOURCE_INDEX_ALLOWED_HOSTS }}
-          RCC_PUBLIC_SOURCE_MAX_INDEXES: ${{ inputs.max_indexes || '20' }}
-          RCC_PUBLIC_SOURCE_MAX_URLS: ${{ inputs.max_urls || '100' }}
-          RCC_PUBLIC_SOURCE_TARGET: ${{ inputs.target || '500' }}
+          RCC_PUBLIC_SOURCE_MAX_INDEXES: ${{ inputs.max_indexes || '50' }}
+          RCC_PUBLIC_SOURCE_MAX_URLS: ${{ inputs.max_urls || '2000' }}
+          RCC_PUBLIC_SOURCE_TARGET: ${{ inputs.target || '2000' }}
           RCC_PUBLIC_SOURCE_DELAY_MS: ${{ inputs.delay_ms || '1200' }}
           RCC_PUBLIC_SOURCE_APPLY: ${{ inputs.apply == true && '1' || '0' }}
         run: node tools/import-configured-public-sources.cjs
