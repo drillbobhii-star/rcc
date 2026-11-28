@@ -293,9 +293,9 @@ async function downloadAllowedIndex(indexUrl, options = {}) {
 
     const loaded = await readLimitedText(response, maxBytes);
     if (!loaded.ok) return { ok: false, reason: 'index_' + loaded.reason, host: current.hostname };
-    const text = loaded.text.replace(/^\\uFEFF/, '').trim();
+    const text = loaded.text.replace(/^\uFEFF/, '').trim();
     if (!text) return { ok: false, reason: 'index_empty', host: current.hostname };
-    if (/^\\s*(?:<!doctype\\s+html|<html\\b|<head\\b|<body\\b)/i.test(text)) {
+    if (/^\s*(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(text)) {
       return { ok: false, reason: 'index_html', host: current.hostname };
     }
     return { ok: true, text, contentType, host: current.hostname, redirects };
@@ -452,7 +452,7 @@ async function importConfiguredPublicSources(options = {}) {
     let rejectionReason = null;
     if (!isPublicHttpsUrl(sourceUrl, allowedHosts)) {
       rejectionReason = 'source_url_not_allowlisted';
-    } else if (!parsedUrl || !/\\.(?:lua|luau|txt)$/i.test(parsedUrl.pathname)) {
+    } else if (!parsedUrl || !/\.(?:lua|luau|txt)$/i.test(parsedUrl.pathname)) {
       rejectionReason = 'candidate_format_not_supported';
     }
 
