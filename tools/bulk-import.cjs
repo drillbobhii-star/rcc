@@ -269,6 +269,7 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
 
   const executorApis = detectExecutorApis(body);
   const codeHash = sha256(body);
+  const acceptedCode = body;
   const safeTags = [...new Set([
     'RCC', 'Roblox', 'Luau', provider,
     ...(executorApis.length ? ['Executor API', 'Revisión manual'] : []),
