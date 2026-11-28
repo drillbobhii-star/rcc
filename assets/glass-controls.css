@@ -19,13 +19,3 @@ body.ios-glass button:active:not(:disabled){transform:scale(.96)}
 .language-picker :focus-visible{outline:2px solid #d1eee6;outline-offset:3px}
 @media(max-width:600px){.language-panel{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){body.ios-glass button,body.ios-glass .card-action,body.ios-glass .discord-panel a{transition:none}body.ios-glass button:hover,body.ios-glass button:active{transform:none}}
-
-/* Language control lives in RCC settings beside appearance preferences. */
-.settings-language-section{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:0 0 26px;padding:18px;border:1px solid var(--border-glass);border-radius:18px;background:var(--card-glass)}
-.settings-language-copy{flex:1;min-width:180px}
-.settings-language-copy strong{display:block;color:var(--text);font-size:14px;font-weight:800}
-.settings-language-copy p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
-.settings-language-section .language-picker{flex:0 1 320px;width:100%;max-width:320px;margin:0}
-.settings-language-section .language-trigger{width:100%}
-.settings-language-section .language-panel{background:var(--card-glass);border-color:var(--border-glass);color:var(--text)}
-@media(max-width:600px){.settings-language-section{flex-direction:column;gap:12px;padding:14px}.settings-language-section .language-picker{max-width:none}}

@@ -492,10 +492,19 @@ window.rccSupabaseReady.catch(() => {});
     <h1><a href="index.html" id="logoHome" aria-label="RCC · Volver al panel principal"><span class="brand-symbol rcc-prism" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path class="rcc-orbit" d="M32 3a29 29 0 1 1-29 29"/><path class="rcc-frame" d="m32 9 20 12v22L32 55 12 43V21Z"/><path class="rcc-monogram" d="M22 42V23h9c10 0 10 11 0 11h-9m9 0 9 9m5-19a11 11 0 1 0 0 17"/><circle class="rcc-beacon" cx="32" cy="3" r="3"/></svg></span> RCC<span class="brand-dot">.</span></a></h1>
 
     <small>LUA SCRIPTS</small>
-
+    <div class="language-picker notranslate" translate="no">
+      <button id="languageTrigger" class="language-trigger" type="button" aria-expanded="false" aria-controls="languagePanel" aria-label="Seleccionar idioma">🇪🇸 Español</button>
+      <section id="languagePanel" class="language-panel" aria-labelledby="languageHeading" hidden>
+        <h2 id="languageHeading">Idioma / Language</h2>
+        <p>Selecciona una bandera. Traducción automática con Google Translate; el código conserva su idioma original.</p>
+        <div id="languageList" class="language-list" role="group" aria-label="Idiomas disponibles"></div>
+        <p id="languageStatus" role="status" aria-live="polite"></p>
+        <div id="translationProvider"></div>
+      </section>
+    </div>
   </div>
   <button class="appearance-toggle" id="appearanceToggle" type="button" aria-controls="personalization" aria-expanded="false">
-    <span>⚙️ Ajustes</span><span class="appearance-switch" aria-hidden="true"></span>
+    <span>🎨 Personalizar fondo y pantalla</span><span class="appearance-switch" aria-hidden="true"></span>
   </button>
   <div class="device-toggle">
     <button class="dev-btn active" data-dev="all"><span class="ico">🌐</span>Todos</button>
@@ -608,25 +617,8 @@ window.rccSupabaseReady.catch(() => {});
     </section>
 
 <details id="personalization" class="personalization">
-      <summary><span><small>AJUSTES DE RCC</small>Idioma y apariencia</span><span aria-hidden="true">＋</span></summary>
+      <summary><span><small>ESTUDIO VISUAL</small>Tu RCC, a tu estilo</span><span aria-hidden="true">＋</span></summary>
       <div class="personalization-body">
-        <section class="settings-language-section" aria-labelledby="settingsLanguageHeading">
-          <div class="settings-language-copy">
-            <strong id="settingsLanguageHeading">Idioma y traducción</strong>
-            <p>Elige el idioma de la interfaz. La traducción es automática y el código de los scripts conserva su contenido original.</p>
-          </div>
-          <div class="language-picker notranslate" translate="no">
-            <button id="languageTrigger" class="language-trigger" type="button" aria-expanded="false" aria-controls="languagePanel" aria-label="Seleccionar idioma">🇪🇸 Español</button>
-            <section id="languagePanel" class="language-panel" aria-labelledby="languageHeading" hidden>
-              <h2 id="languageHeading">Idioma / Language</h2>
-              <p>Selecciona una bandera. Traducción automática con Google Translate; el código conserva su idioma original.</p>
-              <div id="languageList" class="language-list" role="group" aria-label="Idiomas disponibles"></div>
-              <p id="languageStatus" role="status" aria-live="polite"></p>
-              <div id="translationProvider"></div>
-            </section>
-          </div>
-        </section>
-
         <div class="personalization-intro"><h2>Una interfaz que se siente tuya.</h2><p>Negro glass con textura de grafito y detalles azul claro; también Naranja y blanco, Cielo, Azul glass, iOS, Android, HyperOS y Nothing. Ajusta el cristal, las formas, el texto y los sonidos. Vista previa instantánea; preferencias guardadas en este navegador.</p></div>
         <div class="theme-options" role="group" aria-label="Estilo de interfaz"><button type="button" data-theme="sky" aria-pressed="false"><span class="theme-art art-sky" aria-hidden="true">RCC</span><strong>Cielo</strong><small>Blanco, azul claro y tinta</small></button><button type="button" data-theme="blue" aria-pressed="false"><span class="theme-art art-blue" aria-hidden="true">RCC</span><strong>Azul glass</strong><small>Cristal azul profundo</small></button><button type="button" data-theme="black" aria-pressed="true"><span class="theme-art art-black" aria-hidden="true">RCC</span><strong>Negro glass</strong><small>Grafito, textura y azul claro</small></button>
           <button type="button" data-theme="orange" aria-pressed="false"><span class="theme-art art-orange" aria-hidden="true">RCC</span><strong>Naranja y blanco</strong><small>Papel cálido y naranja terracota</small></button>
