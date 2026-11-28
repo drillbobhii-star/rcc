@@ -109,7 +109,17 @@ for (const s of scripts) {
     assert.equal(s.device, 'unknown');
     assert.equal(s.compatibility.verification, 'unverified');
     assert(s.game && s.compatibility.sources.length, `${s.id}: missing game or source`);
-    assert(s.code.includes('loadstring') && s.code.includes('https://'), s.id);
+    const repairedLoader = s.loader_resolution?.kind === 'catalog_loader_repair' &&
+      s.loader_resolution?.status === 'resolved';
+    if (repairedLoader) {
+      const crypto = require('node:crypto');
+      const codeHash = crypto.createHash('sha256').update(s.code).digest('hex');
+      assert.equal(s.code_hash, codeHash, `${s.id}: repaired code hash`);
+      assert.equal(s.compatibility.code_hash, codeHash, `${s.id}: compatibility code hash`);
+      assert(!/loadstring\\s*\\(\\s*game\\s*:\\s*HttpGet\\s*\\(/i.test(s.code), `${s.id}: unresolved loader remains`);
+    } else {
+      assert(s.code.includes('loadstring') && s.code.includes('https://'), s.id);
+    }
     for (const source of s.compatibility.sources) assert.equal(new URL(source).protocol, 'https:');
     continue;
   }
