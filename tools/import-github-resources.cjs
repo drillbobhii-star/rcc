@@ -207,7 +207,7 @@ function makeEntry(category, repo, file, checkedAt = new Date().toISOString(), o
       ? 'Archivo público de referencia. No se encontró una licencia reutilizable o no se importó el contenido; abre la fuente original para consultar sus condiciones.'
       : 'Código fuente con licencia ' + license + '. Revisa dependencias, versiones y requisitos del entorno; RCC no ha ejecutado este archivo.';
   const code = sourceOnly
-    ? (['.lua','.luau'].includes(ext) ? '-- ' : ['.py','.sh','.ps1','.bat'].includes(ext) ? '# ' : '// ')
+    ? (['.lua','.luau'].includes(ext) ? '-- ' : ['.py','.sh','.ps1','.bat','.mcfunction'].includes(ext) ? '# ' : '// ')
       + 'RCC: ficha de referencia. Este registro apunta al archivo original; usa «Abrir código original» para consultarlo.'
     : attachAttribution(options.content, ext, options.licenseText, license, sourceUrl);
 
