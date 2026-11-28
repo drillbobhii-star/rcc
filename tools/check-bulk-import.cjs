@@ -3,7 +3,7 @@
 process.env.RCC_BULK_IMPORT_INCLUDE_CODE = '1';
 
 const assert = require('node:assert/strict');
-const { makeEntry, detectExecutorApis } = require('./bulk-import.cjs');
+const { makeEntry, detectExecutorApis, parseTarget } = require('./bulk-import.cjs');
 const { getSourceBudget } = require('./bulk-import.cjs');
 
 const executorCode = `local env = getgenv()
@@ -12,6 +12,9 @@ print(player.Name)
 `;
 
 assert.deepEqual(detectExecutorApis(executorCode), ['getgenv']);
+assert.equal(parseTarget('0'), 0, 'Zero means no arbitrary entry-count cap.');
+assert.equal(parseTarget('3000'), 3000);
+assert.equal(parseTarget('10001', 3000), 3000, 'Invalid target values fall back to the safe default.');
 // The run-level target is a single shared cap, divided between remaining providers.
 assert.equal(getSourceBudget(3000, 0, 3), 1000);
 assert.equal(getSourceBudget(3000, 367, 2), 1317);
