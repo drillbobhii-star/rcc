@@ -116,7 +116,7 @@ for (const s of scripts) {
       const codeHash = crypto.createHash('sha256').update(s.code).digest('hex');
       assert.equal(s.code_hash, codeHash, `${s.id}: repaired code hash`);
       assert.equal(s.compatibility.code_hash, codeHash, `${s.id}: compatibility code hash`);
-      assert(!/loadstring\\s*\\(\\s*game\\s*:\\s*HttpGet\\s*\\(/i.test(s.code), `${s.id}: unresolved loader remains`);
+      assert(!/loadstring\s*\(\s*game\s*:\s*HttpGet\s*\(/i.test(s.code), `${s.id}: unresolved loader remains`);
     } else {
       assert(s.code.includes('loadstring') && s.code.includes('https://'), s.id);
     }
