@@ -1,0 +1,85 @@
+name: Repair existing RCC loader-only records
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Write successful repairs to the catalog (false = safe preview only)
+        required: true
+        type: boolean
+        default: false
+      max_records:
+        description: Maximum loader-only records to inspect in this run
+        required: false
+        default: "500"
+      delay_ms:
+        description: Minimum pause between loader candidates and requests
+        required: false
+        default: "1200"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rcc-bulk-catalog-import
+  cancel-in-progress: false
+
+jobs:
+  repair-existing-loaders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate catalog before repair
+        run: node -e "const s=require('./tools/catalog-store.cjs'); const rows=s.readCatalog(); console.log('Catalog valid:', rows.length, 'entries');"
+
+      - name: Resolve existing loader-only entries
+        env:
+          RCC_BULK_IMPORT_INCLUDE_CODE: "1"
+          RCC_LOADER_REPAIR_APPLY: ${{ inputs.apply == true && '1' || '0' }}
+          RCC_LOADER_REPAIR_MAX_RECORDS: ${{ inputs.max_records || '500' }}
+          RCC_LOADER_REPAIR_DELAY_MS: ${{ inputs.delay_ms || '1200' }}
+        run: node tools/repair-existing-loaders.cjs
+
+      - name: Verify catalog integrity and preserved record count
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const store = require('./tools/catalog-store.cjs');
+          const rows = store.readCatalog();
+          const manifest = JSON.parse(fs.readFileSync('scripts.json', 'utf8'));
+          if (manifest.total !== rows.length) throw new Error('Manifest total mismatch');
+          const ids = rows.map(row => row.id);
+          if (new Set(ids).size !== ids.length) throw new Error('Catalog IDs are not unique');
+          for (const part of manifest.parts) {
+            const fullPath = path.join(process.cwd(), part.file);
+            const size = fs.statSync(fullPath).size;
+            if (size > store.MAX_PART_BYTES) throw new Error(part.file + ' exceeds 2 MB');
+            if (size !== part.bytes) throw new Error(part.file + ' byte count mismatch');
+          }
+          console.log('Catalog verified:', rows.length, 'entries;', manifest.parts.length, 'parts.');
+          NODE
+
+      - name: Commit successful repairs
+        if: inputs.apply == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts.json catalog/ netlify/functions/lib/catalog-ids.json
+          if git diff --cached --quiet; then
+            echo "No successful loader repairs to commit."
+            exit 0
+          fi
+          git commit -m "chore(catalog): repair existing loader-only scripts"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
