@@ -244,34 +244,36 @@ function commitStagedCatalog(stagedRoot, root, beforeRows, expectedRows) {
     fs.renameSync(temporary, target);
   }
 
+  let verified;
   try {
     atomicWrite(oldManifestPath, fs.readFileSync(stagedManifestPath));
-    const verified = readCatalog(root);
+    verified = readCatalog(root);
     assertCatalogIdentity(beforeRows, verified);
     if (verified.length !== expectedRows.length) throw new Error('El catálogo verificado tiene un total inesperado.');
-
-    const keep = new Set(newFiles.map(file => path.basename(file)));
-    for (const file of fs.readdirSync(targetCatalogDir)) {
-      if (allowedPart.test(file) && !keep.has(file)) {
-        fs.unlinkSync(path.join(targetCatalogDir, file));
-      }
-    }
-
-    const idsFile = path.join(root, 'netlify', 'functions', 'lib', 'catalog-ids.json');
-    if (fs.existsSync(path.dirname(idsFile))) {
-      atomicWrite(idsFile, Buffer.from(JSON.stringify(verified.map(row => row.id)) + '\n'));
-    }
-
-    return {
-      total: verified.length,
-      parts: stagedManifest.parts.length,
-      maxPartBytes: MAX_PART_BYTES
-    };
   } catch (error) {
-    // Restore the original manifest; the old referenced parts have not been deleted yet.
+    // Restore the original manifest; old part files are deliberately retained until validation succeeds.
     atomicWrite(oldManifestPath, oldManifestBytes);
     throw error;
   }
+
+  // Cleanup happens only after the replacement manifest and all hashes/counts validate.
+  const keep = new Set(newFiles.map(file => path.basename(file)));
+  for (const file of fs.readdirSync(targetCatalogDir)) {
+    if (allowedPart.test(file) && !keep.has(file)) {
+      try { fs.unlinkSync(path.join(targetCatalogDir, file)); } catch {}
+    }
+  }
+
+  const idsFile = path.join(root, 'netlify', 'functions', 'lib', 'catalog-ids.json');
+  if (fs.existsSync(path.dirname(idsFile))) {
+    atomicWrite(idsFile, Buffer.from(JSON.stringify(verified.map(row => row.id)) + '\n'));
+  }
+
+  return {
+    total: verified.length,
+    parts: stagedManifest.parts.length,
+    maxPartBytes: MAX_PART_BYTES
+  };
 }
 
 async function runRepair(options = {}) {
