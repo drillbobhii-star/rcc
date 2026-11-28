@@ -8,8 +8,10 @@ const { readCatalog, writeCatalog, MAX_PART_BYTES } = require('./catalog-store.c
 
 const USER_AGENT = 'RCC-Catalog-BulkImporter/1.0 (+https://github.com/drillbobhii-star/rcc)';
 const PAGE_SIZE = 20;
-const MAX_PAGES = clampInt(process.env.RCC_BULK_MAX_PAGES, 1, 200, 50);
-const TARGET = clampInt(process.env.RCC_BULK_TARGET, 1, 10000, 3000);
+const MAX_PAGES = clampInt(process.env.RCC_BULK_MAX_PAGES, 1, 200, 200);
+// RCC_BULK_TARGET=0 means import every available item within the source/page and job limits.
+const TARGET = parseTarget(process.env.RCC_BULK_TARGET, 0);
+const TARGET_LIMIT = TARGET === 0 ? Number.POSITIVE_INFINITY : TARGET;
 const INCLUDE_CODE = process.env.RCC_BULK_IMPORT_INCLUDE_CODE === '1';
 const DRY_RUN = process.argv.includes('--dry-run');
 const WAIT_MS = clampInt(process.env.RCC_BULK_DELAY_MS, 250, 10000, 900);
@@ -63,6 +65,10 @@ function getSourceBudget(target, collectedCount, sourcesRemaining) {
 function clampInt(value, min, max, fallback) {
   const n = Number(value);
   return Number.isSafeInteger(n) && n >= min && n <= max ? n : fallback;
+}
+function parseTarget(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n >= 0 && n <= 10000 ? n : fallback;
 }
 function clean(value, max = 260) {
   return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -330,7 +336,7 @@ function scriptBloxRows(payload) {
   const rows = payload?.result?.scripts || payload?.result?.data || payload?.scripts || [];
   return Array.isArray(rows) ? rows : [];
 }
-async function importScriptBlox(existing, target = TARGET) {
+async function importScriptBlox(existing, target = TARGET_LIMIT) {
   const added = [];
   const stats = metricsFor('ScriptBlox');
   for (let page = 1; page <= MAX_PAGES && added.length < target; page++) {
@@ -386,7 +392,7 @@ async function importScriptBlox(existing, target = TARGET) {
   }
   return added;
 }
-async function importRobloxScripts(existing, target = TARGET) {
+async function importRobloxScripts(existing, target = TARGET_LIMIT) {
   const added = [];
   const stats = metricsFor('RobloxScripts.com');
   for (let page = 1; page <= MAX_PAGES && added.length < target; page++) {
@@ -431,7 +437,7 @@ async function importRobloxScripts(existing, target = TARGET) {
   }
   return added;
 }
-async function importRScripts(existing, target = TARGET) {
+async function importRScripts(existing, target = TARGET_LIMIT) {
   const key = process.env.RSCRIPTS_API_KEY || process.env.RSCRIPT_API_KEY;
   const stats = metricsFor('Rscripts.net');
   if (!key) { console.warn('[Rscripts.net] Omitido: falta RSCRIPTS_API_KEY.'); return []; }
@@ -487,7 +493,7 @@ function extractCodeFromHtml(html) {
   const candidates = matches.map(match => htmlDecode(match[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')));
   return candidates.sort((a, b) => b.length - a.length)[0] || '';
 }
-async function importAllowlistedPages(existing, target = TARGET) {
+async function importAllowlistedPages(existing, target = TARGET_LIMIT) {
   const stats = metricsFor('Web allowlist');
   const urls = String(process.env.RCC_BULK_SOURCE_URLS || '').split(/\s*,\s*/).filter(Boolean);
   const added = [];
@@ -572,7 +578,9 @@ async function main() {
   // su cuota, la capacidad sobrante pasa a la siguiente fuente.
   for (let index = 0; index < apiSources.length; index++) {
     const [name, importer] = apiSources[index];
-    const sourceBudget = getSourceBudget(TARGET, collected.length, apiSources.length - index);
+    const sourceBudget = TARGET_LIMIT === Number.POSITIVE_INFINITY
+      ? Number.POSITIVE_INFINITY
+      : getSourceBudget(TARGET_LIMIT, collected.length, apiSources.length - index);
     if (!sourceBudget) break;
     const before = collected.length;
     try {
@@ -583,19 +591,21 @@ async function main() {
       }
       reports.push({
         source: name,
-        budget: sourceBudget,
+        budget: Number.isFinite(sourceBudget) ? sourceBudget : 'all_available',
         returned: entries.length,
         addedToRun: collected.length - before,
         status: 'ok',
         metrics: metricsFor(name)
       });
     } catch (error) {
-      reports.push({ source: name, budget: sourceBudget, addedToRun: 0, status: 'error', error: error.message });
+      reports.push({ source: name, budget: Number.isFinite(sourceBudget) ? sourceBudget : 'all_available', addedToRun: 0, status: 'error', error: error.message });
       console.warn(name + ': ' + error.message);
     }
   }
 
-  const remainingBudget = Math.max(0, TARGET - collected.length);
+  const remainingBudget = TARGET_LIMIT === Number.POSITIVE_INFINITY
+    ? Number.POSITIVE_INFINITY
+    : Math.max(0, TARGET_LIMIT - collected.length);
   if (remainingBudget > 0) {
     const before = collected.length;
     try {
@@ -606,19 +616,19 @@ async function main() {
       }
       reports.push({
         source: 'Web allowlist',
-        budget: remainingBudget,
+        budget: Number.isFinite(remainingBudget) ? remainingBudget : 'all_available',
         returned: entries.length,
         addedToRun: collected.length - before,
         status: 'ok',
         metrics: metricsFor('Web allowlist')
       });
     } catch (error) {
-      reports.push({ source: 'Web allowlist', budget: remainingBudget, addedToRun: 0, status: 'error', error: error.message });
+      reports.push({ source: 'Web allowlist', budget: Number.isFinite(remainingBudget) ? remainingBudget : 'all_available', addedToRun: 0, status: 'error', error: error.message });
       console.warn('Web allowlist: ' + error.message);
     }
   }
 
-  if ((process.env.SERPER_API_KEY || process.env.TAVILY_API_KEY) && collected.length < TARGET) {
+  if ((process.env.SERPER_API_KEY || process.env.TAVILY_API_KEY) && collected.length < TARGET_LIMIT) {
     try {
       const urls = await searchWebUrls();
       console.log('Búsqueda web: ' + urls.length + ' URLs de repositorios/proyectos permitidos encontradas; no se importan binarios ni código sin licencia.');
@@ -628,7 +638,7 @@ async function main() {
     }
   }
 
-  const unique = collected.filter((entry, index, all) => all.findIndex(other => other.id === entry.id) === index).slice(0, TARGET);
+  const unique = collected.filter((entry, index, all) => all.findIndex(other => other.id === entry.id) === index).slice(0, TARGET_LIMIT);
   const next = catalog.concat(unique);
   const manifestBytes = Buffer.byteLength(JSON.stringify({ format: 'rcc-catalog-v1', total: next.length, parts: [] }));
   if (!DRY_RUN && unique.length) {
@@ -640,7 +650,7 @@ async function main() {
   console.log(JSON.stringify({
     dryRun: DRY_RUN,
     includeCode: INCLUDE_CODE,
-    target: TARGET,
+    target: TARGET === 0 ? 'all_available' : TARGET,
     maxPagesPerSource: MAX_PAGES,
     catalogBefore: catalog.length,
     discovered: collected.length,
@@ -653,4 +663,4 @@ async function main() {
   }, null, 2));
 }
 if (require.main === module) main().catch(error => { console.error(error.stack || error.message); process.exitCode = 1; });
-module.exports = { makeEntry, safeUrl, extractCode, looksLikeCode, extractCodeFromHtml, normalizedCode, buildIndex, detectExecutorApis, getSourceBudget };
+module.exports = { makeEntry, safeUrl, extractCode, looksLikeCode, extractCodeFromHtml, normalizedCode, buildIndex, detectExecutorApis, getSourceBudget, parseTarget };
