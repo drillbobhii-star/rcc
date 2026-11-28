@@ -1,7 +1,7 @@
 // Controlled discovery from owner-configured public indexes, feeds, and repository listings.
 // This module parses index documents only. Network access and all URL safety checks are
 // injected by the importer so discovery cannot bypass its HTTPS/allowlist/redirect/size rules.
-const URL_PATTERN = /https?:\\/\\/[^\\s<>"'`]+/gi;
+const URL_PATTERN = /https?:\/\/[^\s<>"']+/gi;
 const INDEX_CONTENT_TYPES = new Set([
   '', 'text/plain', 'text/csv', 'text/markdown',
   'application/json', 'text/json',
@@ -16,7 +16,7 @@ function cleanCandidateUrl(value) {
     .replace(/&amp;/gi, '&')
     .replace(/\\u0026/gi, '&')
     .trim()
-    .replace(/^[("'\[<{]+/, '')
+    .replace(/^[("'[<{]+/, '')
     .replace(/[)"'\]}>.,;]+$/, '');
 }
 
@@ -55,7 +55,7 @@ function parseIndexDocument(text, contentType = '') {
   const mime = String(contentType || '').split(';')[0].trim().toLowerCase();
   if (!body) return { ok: false, reason: 'index_empty' };
   if (mime === 'text/html' || mime === 'application/xhtml+xml' ||
-      /^\\s*(?:<!doctype\\s+html|<html\\b|<head\\b|<body\\b)/i.test(body)) {
+      /^\s*(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(body)) {
     return { ok: false, reason: 'index_html' };
   }
   if (!INDEX_CONTENT_TYPES.has(mime)) {
@@ -63,7 +63,7 @@ function parseIndexDocument(text, contentType = '') {
   }
 
   const candidates = [];
-  const looksJson = mime === 'application/json' || mime === 'text/json' || /^[\\[{]/.test(body);
+  const looksJson = mime === 'application/json' || mime === 'text/json' || /^[\[{]/.test(body);
   if (looksJson) {
     let parsed;
     try {
