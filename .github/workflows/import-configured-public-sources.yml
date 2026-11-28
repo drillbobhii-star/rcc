@@ -49,6 +49,7 @@ jobs:
 
       - name: Import configured public Lua/Luau sources
         env:
+          RCC_BULK_IMPORT_INCLUDE_CODE: "1"
           RCC_PUBLIC_SOURCE_URLS: ${{ vars.RCC_PUBLIC_SOURCE_URLS }}
           RCC_PUBLIC_SOURCE_ALLOWED_HOSTS: ${{ vars.RCC_PUBLIC_SOURCE_ALLOWED_HOSTS }}
           RCC_PUBLIC_SOURCE_MAX_URLS: ${{ inputs.max_urls || '20' }}
