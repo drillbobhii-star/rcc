@@ -1,6 +1,6 @@
 {
   "format": "rcc-catalog-v1",
-  "total": 31416,
+  "total": 33026,
   "parts": [
     {
       "file": "catalog/part-001-2c7b68c0a0569547.json",
@@ -318,9 +318,19 @@
       "bytes": 2039870
     },
     {
-      "file": "catalog/part-064-122436ca2413eefc.json",
-      "count": 40,
-      "bytes": 1955617
+      "file": "catalog/part-064-4d55c565231b4998.json",
+      "count": 100,
+      "bytes": 2094733
+    },
+    {
+      "file": "catalog/part-065-baeae9959fcae81a.json",
+      "count": 931,
+      "bytes": 2095334
+    },
+    {
+      "file": "catalog/part-066-a94b3f670423f75d.json",
+      "count": 619,
+      "bytes": 1406513
     }
   ]
 }
