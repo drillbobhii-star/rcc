@@ -49,7 +49,7 @@ const CATEGORIES = [
     ],
     extensions: ['.java', '.kt', '.kts', '.mcfunction'], maxRepos: 200, maxEntries: 4000,
     allowRepo: /minecraft|paper|spigot|bukkit|purpur|fabric|forge|neoforge|datapack|mcfunction|mod.?loader/i,
-    denyRepo: /\\b(stealer|keylogger|credential.?theft|token.?logger|backdoor|malware|ransomware|server.?crasher|crash.?exploit)\\b/i
+    denyRepo: /\b(stealer|keylogger|credential.?theft|token.?logger|backdoor|malware|ransomware|server.?crasher|crash.?exploit)\b/i
   },
   {
     key: 'gameguardian', platform: 'gameguardian', section: 'games', game: 'GameGuardian',
