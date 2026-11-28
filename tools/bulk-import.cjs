@@ -14,7 +14,23 @@ const INCLUDE_CODE = process.env.RCC_BULK_IMPORT_INCLUDE_CODE === '1';
 const DRY_RUN = process.argv.includes('--dry-run');
 const WAIT_MS = clampInt(process.env.RCC_BULK_DELAY_MS, 250, 10000, 900);
 const DENIED = /\b(keylogger|stealer|credential.?theft|cookie.?steal|token.?steal|password.?steal|phishing|ransomware|malware|backdoor|rat\b|grabber|free.?robux|account.?takeover)\b/i;
-const DANGEROUS_CODE = /\b(getgenv|syn\.request|http_request|hookmetamethod|getrawmetatable|identifyexecutor|queue_on_teleport|setclipboard|writefile|readfile|delfile|makefolder|loadstring)\b|game\s*:\s*HttpGet|request\s*\(\s*\{\s*Url/i;
+const EXECUTOR_API_PATTERNS = [
+  ['getgenv', /\bgetgenv\b/i],
+  ['syn.request', /\bsyn\.request\b/i],
+  ['http_request', /\bhttp_request\b/i],
+  ['hookmetamethod', /\bhookmetamethod\b/i],
+  ['getrawmetatable', /\bgetrawmetatable\b/i],
+  ['identifyexecutor', /\bidentifyexecutor\b/i],
+  ['queue_on_teleport', /\bqueue_on_teleport\b/i],
+  ['setclipboard', /\bsetclipboard\b/i],
+  ['writefile', /\bwritefile\b/i],
+  ['readfile', /\breadfile\b/i],
+  ['delfile', /\bdelfile\b/i],
+  ['makefolder', /\bmakefolder\b/i],
+  ['loadstring', /\bloadstring\b/i],
+  ['game:HttpGet', /game\s*:\s*HttpGet/i],
+  ['request({Url})', /request\s*\(\s*\{\s*Url/i]
+];
 const SOURCES = {
   scriptblox: 'https://scriptblox.com',
   robloxscripts: 'https://robloxscripts.com',
@@ -33,6 +49,10 @@ function metricsFor(provider) {
 function recordRejection(provider, reason) {
   const counts = metricsFor(provider || 'unknown').rejectionReasons;
   counts[reason] = (counts[reason] || 0) + 1;
+}
+function detectExecutorApis(value) {
+  const code = String(value ?? '');
+  return EXECUTOR_API_PATTERNS.filter(([, pattern]) => pattern.test(code)).map(([name]) => name);
 }
 function clampInt(value, min, max, fallback) {
   const n = Number(value);
@@ -241,18 +261,25 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
   if (!INCLUDE_CODE) { recordRejection(provider, 'code_import_disabled'); return null; }
   if (!looksLikeCode(body)) { recordRejection(provider, 'code_not_recognizable'); return null; }
 
+  // Keep hard blocks for explicit scam/malware indicators. Executor APIs are recorded as
+  // review flags instead of being treated as proof of malware; RCC never executes this code.
   if (DENIED.test(body)) { recordRejection(provider, 'blocked_code_keyword'); return null; }
-  if (DANGEROUS_CODE.test(body)) { recordRejection(provider, 'blocked_executor_or_network_api'); return null; }
   if (body.length > 150000) { recordRejection(provider, 'code_over_150kb'); return null; }
   if (body.includes(String.fromCharCode(0))) { recordRejection(provider, 'code_contains_null_byte'); return null; }
 
+  const executorApis = detectExecutorApis(body);
   const codeHash = sha256(body);
   const acceptedCode = body;
-  const safeTags = [...new Set(['RCC', 'Roblox', 'Luau', provider, ...((tags || []).map(x => clean(x, 36)).filter(Boolean))])].slice(0, 14);
+  const safeTags = [...new Set([
+    'RCC', 'Roblox', 'Luau', provider,
+    ...(executorApis.length ? ['Executor API', 'Revisión manual'] : []),
+    ...((tags || []).map(x => clean(x, 36)).filter(Boolean))
+  ])].slice(0, 14);
   return {
     id: 'bulk_' + provider.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + sha256(String(id)).slice(0, 18),
     name: title,
-    description: (description || 'Publicación externa de Roblox.') + ' Fuente: ' + provider + '. Código no ejecutado por RCC; verifica permisos, dependencias y compatibilidad.',
+    description: (description || 'Publicación externa de Roblox.') + ' Fuente: ' + provider + '. Código no ejecutado por RCC; verifica permisos, dependencias y compatibilidad.' +
+      (executorApis.length ? ' APIs de executor/red detectadas: ' + executorApis.join(', ') + '. Revisión manual obligatoria antes de ejecutarlo.' : ''),
     level: 'external',
     device: 'unknown',
     platform: 'roblox',
@@ -273,7 +300,10 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
       source,
       checkedAt: checkedAt.slice(0, 10),
       status: 'unverified',
-      riskAssessment: 'Código importado sin ejecutar; requiere revisión de permisos y compatibilidad.',
+      riskAssessment: executorApis.length
+        ? 'Código no ejecutado por RCC. APIs de executor/red detectadas: ' + executorApis.join(', ') + '. Revisión manual obligatoria antes de ejecutarlo.'
+        : 'Código importado sin ejecutar; requiere revisión de permisos y compatibilidad.',
+      riskFlags: executorApis,
       author: clean(author || 'No indicado', 80)
     },
     compatibility: {
@@ -577,4 +607,4 @@ async function main() {
   }, null, 2));
 }
 if (require.main === module) main().catch(error => { console.error(error.stack || error.message); process.exitCode = 1; });
-module.exports = { makeEntry, safeUrl, extractCode, looksLikeCode, extractCodeFromHtml, normalizedCode, buildIndex };
+module.exports = { makeEntry, safeUrl, extractCode, looksLikeCode, extractCodeFromHtml, normalizedCode, buildIndex, detectExecutorApis };
