@@ -10,7 +10,7 @@ const USER_AGENT = 'RCC-Catalog-BulkImporter/1.0 (+https://github.com/drillbobhi
 const PAGE_SIZE = 20;
 const MAX_PAGES = clampInt(process.env.RCC_BULK_MAX_PAGES, 1, 200, 200);
 // RCC_BULK_TARGET=0 means import every available item within the source/page and job limits.
-const TARGET = parseTarget(process.env.RCC_BULK_TARGET, 0);
+const TARGET = parseTarget(process.env.RCC_BULK_TARGET, 3000);
 const TARGET_LIMIT = TARGET === 0 ? Number.POSITIVE_INFINITY : TARGET;
 const INCLUDE_CODE = process.env.RCC_BULK_IMPORT_INCLUDE_CODE === '1';
 const DRY_RUN = process.argv.includes('--dry-run');
@@ -586,7 +586,7 @@ async function main() {
     try {
       const entries = await importer(existing, sourceBudget);
       for (const entry of entries) {
-        if (collected.length >= TARGET) break;
+        if (collected.length >= TARGET_LIMIT) break;
         if (!isDuplicate(entry, existing, collected)) collected.push(entry);
       }
       reports.push({
@@ -611,7 +611,7 @@ async function main() {
     try {
       const entries = await importAllowlistedPages(existing, remainingBudget);
       for (const entry of entries) {
-        if (collected.length >= TARGET) break;
+        if (collected.length >= TARGET_LIMIT) break;
         if (!isDuplicate(entry, existing, collected)) collected.push(entry);
       }
       reports.push({
