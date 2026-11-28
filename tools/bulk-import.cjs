@@ -230,7 +230,7 @@ function parseLoadstringHttpGetLoader(value) {
   const source = normalizedCode(value);
   const match = source.match(LOADSTRING_HTTPGET_PATTERN);
   if (match) return { kind: 'loadstring_httpget', url: match[2], original: source };
-  if (/\\bloadstring\\s*\\(\\s*game\\s*:\\s*HttpGet\\s*\\(/i.test(source)) {
+  if (/\bloadstring\s*\(\s*game\s*:\s*HttpGet\s*\(/i.test(source)) {
     return { kind: 'malformed', original: source };
   }
   return null;
@@ -251,16 +251,16 @@ function isAllowedLoaderUrl(value) {
 }
 
 function looksLikeLuaSource(value) {
-  const source = normalizedCode(value).replace(/^\\uFEFF/, '');
+  const source = normalizedCode(value).replace(/^\uFEFF/, '');
   if (Buffer.byteLength(source, 'utf8') < 8 || Buffer.byteLength(source, 'utf8') > MAX_LOADER_BYTES) return false;
-  if (/^\\s*(?:<!doctype\\s+html|<html\\b|<head\\b|<body\\b|<\\?xml|<div\\b)/i.test(source)) return false;
-  if (/^\\s*(?:not found|404\\b|403\\b|forbidden\\b|unauthorized\\b|error\\b|access denied\\b|rate limit\\b|cloudflare\\b)/i.test(source)) return false;
-  if (/^\\s*[\\[{]/.test(source)) {
+  if (/^\s*(?:<!doctype\s+html|<html\b|<head\b|<body\b|<\?xml|<div\b)/i.test(source)) return false;
+  if (/^\s*(?:not found|404\b|403\b|forbidden\b|unauthorized\b|error\b|access denied\b|rate limit\b|cloudflare\b)/i.test(source)) return false;
+  if (/^\s*[\[{]/.test(source)) {
     try { JSON.parse(source); return false; } catch {}
   }
 
-  const luaSignal = /\\b(?:local|function|return|if|then|elseif|else|end|for|while|repeat|until|do|break|continue|game|workspace|script|Instance|Vector[234]|CFrame|UDim2|Color3|Enum|task|print|warn|require|pairs|ipairs|tonumber|tostring|getgenv|loadstring|syn|http_request|request)\\b/i;
-  return luaSignal.test(source) && (/[=(){}]/.test(source) || /\\breturn\\b/i.test(source));
+  const luaSignal = /\b(?:local|function|return|if|then|elseif|else|end|for|while|repeat|until|do|break|continue|game|workspace|script|Instance|Vector[234]|CFrame|UDim2|Color3|Enum|task|print|warn|require|pairs|ipairs|tonumber|tostring|getgenv|loadstring|syn|http_request|request)\b/i;
+  return luaSignal.test(source) && (/[=(){}]/.test(source) || /\breturn\b/i.test(source));
 }
 
 async function resolveLoaderHttpGet(loaderSource, options = {}) {
@@ -332,7 +332,7 @@ async function resolveLoaderHttpGet(loaderSource, options = {}) {
 
     let code;
     try {
-      code = normalizedCode(await readResponseTextLimited(response, maxBytes)).replace(/^\\uFEFF/, '');
+      code = normalizedCode(await readResponseTextLimited(response, maxBytes)).replace(/^\uFEFF/, '');
     } catch (error) {
       return { status: 'rejected', reason: error.code || 'loader_read_error', host: current.hostname };
     }
@@ -449,9 +449,10 @@ async function downloadThumbnail(value, provider, id) {
   }
   return '';
 }
-function makeEntry({ id, title, description, source, rawUrl, code, provider, game, author, tags, risk }) {
+function makeEntry({ id, title, description, source, rawUrl, code, provider, game, author, tags, risk, loaderResolution }) {
   title = clean(title, 180);
-  description = clean(description, 500);
+  // URLs from remote descriptions are metadata, not user-facing copy.
+  description = clean(String(description ?? '').replace(/https?:\/\/[^\s"'<>]+/gi, ''), 500);
 
   if (!id) { recordRejection(provider, 'missing_id'); return null; }
 
@@ -502,6 +503,7 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
     source_only: false,
     source_url: source,
     code_hash: codeHash,
+    ...(loaderResolution ? { loader_resolution: loaderResolution } : {}),
     executors: ['Roblox Studio / entorno externo sin verificar'],
     tags: safeTags,
     version: 'Fuente externa',
@@ -574,6 +576,12 @@ async function importScriptBlox(existing) {
         console.warn('[ScriptBlox] Error en detalle ' + slug + ': ' + error.message);
       }
       if (!code) code = await fetchRawCode(rawUrl, 'ScriptBlox');
+      const prepared = await prepareImportedCode(code, 'ScriptBlox');
+      if (!prepared.ok) {
+        stats.rejected++; pageRejected++; stats.missingCode++; pageMissing++;
+        continue;
+      }
+      code = prepared.code;
       if (looksLikeCode(code)) { stats.codeFound++; pageCode++; }
       else { stats.missingCode++; pageMissing++; }
       const source = new URL('/script/' + encodeURIComponent(slug), SOURCES.scriptblox).href;
@@ -581,7 +589,7 @@ async function importScriptBlox(existing) {
         id: slug, title: detail.title || row.title, description: detail.features || detail.description || row.description,
         source, rawUrl, code, provider: 'ScriptBlox', game: detail.game?.name || row.game?.name,
         author: detail.owner?.username || detail.creator?.username || row.owner?.username,
-        tags: detail.tags || row.tags
+        tags: detail.tags || row.tags, loaderResolution: prepared.loaderResolution
       });
       if (!entry) { stats.rejected++; pageRejected++; continue; }
       entry.image = await downloadThumbnail(extractImageUrl(detail, row), 'ScriptBlox', slug);
@@ -620,13 +628,20 @@ async function importRobloxScripts(existing) {
       }
       let code = extractCode(row);
       if (!code) code = await fetchRawCode(rawUrl, 'RobloxScripts.com');
+      const prepared = await prepareImportedCode(code, 'RobloxScripts.com');
+      if (!prepared.ok) {
+        stats.rejected++; pageRejected++; stats.missingCode++; pageMissing++;
+        continue;
+      }
+      code = prepared.code;
       if (looksLikeCode(code)) { stats.codeFound++; pageCode++; }
       else { stats.missingCode++; pageMissing++; }
       const entry = makeEntry({
         id: row.id, title: row.title, description: row.description,
         source, rawUrl, code, provider: 'RobloxScripts.com',
         game: row.game?.name || (row.isUniversal ? 'Universal' : 'Roblox'),
-        author: row.author?.username, tags: row.tags
+        author: row.author?.username, tags: row.tags,
+        loaderResolution: prepared.loaderResolution
       });
       if (!entry) { stats.rejected++; pageRejected++; continue; }
       entry.image = await downloadThumbnail(extractImageUrl(row), 'RobloxScripts.com', row.id);
@@ -667,14 +682,21 @@ async function importRScripts(existing) {
         recordRejection('Rscripts.net', 'obfuscated_script');
         continue;
       }
-      const code = extractCode(row) || await fetchRawCode(rawUrl, 'Rscripts.net');
+      let code = extractCode(row) || await fetchRawCode(rawUrl, 'Rscripts.net');
+      const prepared = await prepareImportedCode(code, 'Rscripts.net');
+      if (!prepared.ok) {
+        stats.rejected++; pageRejected++; stats.missingCode++; pageMissing++;
+        continue;
+      }
+      code = prepared.code;
       if (looksLikeCode(code)) { stats.codeFound++; pageCode++; }
       else { stats.missingCode++; pageMissing++; }
       const entry = makeEntry({
         id: row.id || row.slug, title: row.title, description: row.description,
         source, rawUrl, code, provider: 'Rscripts.net',
         game: row.game?.title || 'Roblox', author: row.creator?.username,
-        tags: row.tags, risk: row.risk || null
+        tags: row.tags, risk: row.risk || null,
+        loaderResolution: prepared.loaderResolution
       });
       if (!entry) { stats.rejected++; pageRejected++; continue; }
       entry.image = await downloadThumbnail(extractImageUrl(row), 'Rscripts.net', row.id || row.slug);
@@ -822,4 +844,8 @@ async function main() {
   }, null, 2));
 }
 if (require.main === module) main().catch(error => { console.error(error.stack || error.message); process.exitCode = 1; });
-module.exports = { makeEntry, safeUrl, extractCode, looksLikeCode, extractCodeFromHtml, normalizedCode, buildIndex, detectExecutorApis };
+module.exports = {
+  makeEntry, safeUrl, extractCode, looksLikeCode, extractCodeFromHtml,
+  normalizedCode, buildIndex, detectExecutorApis, parseLoadstringHttpGetLoader,
+  isAllowedLoaderUrl, looksLikeLuaSource, resolveLoaderHttpGet, prepareImportedCode
+};
