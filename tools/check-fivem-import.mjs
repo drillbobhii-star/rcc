@@ -38,7 +38,7 @@ assert(workflow.includes('default: "10000"'));
 assert(workflow.includes('default: "4000"'));
 assert(workflow.includes('timeout-minutes: 360'));
 assert(workflow.includes('RCC_FIVEM_MAX_PAGES: "300"'));
-assert(workflow.includes('RCC_GITHUB_CODE_FETCH_LIMIT: "2500"'));
+assert(workflow.includes('RCC_GITHUB_CODE_FETCH_LIMIT: "1800"'));
 assert(workflow.includes('across eight RCC catalogs'));
 assert(workflow.includes("inputs.scriptblox_target || '10000'"));
 assert(workflow.includes('tools/import-fivem.cjs'));
