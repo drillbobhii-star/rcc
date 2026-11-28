@@ -57,6 +57,13 @@ assert.equal(minecraftEntry.catalog_section, 'games');
 assert.equal(minecraftEntry.game, 'Minecraft');
 assert.match(minecraftEntry.code, /# SPDX-License-Identifier: MIT/);
 assert.equal(minecraftEntry.compatibility.environment, 'minecraft');
+const minecraftReference = makeEntry(
+  minecraft,
+  repo('demo/datapack', 'Minecraft datapack functions', ['minecraft','datapack']),
+  file('data/demo/functions/load.mcfunction')
+);
+assert.equal(minecraftReference.source_only, true);
+assert.match(minecraftReference.code, /^# RCC:/);
 
 const licensed = makeEntry(
   roblox,
