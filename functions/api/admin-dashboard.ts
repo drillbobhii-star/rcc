@@ -101,7 +101,18 @@ async function collectorStatus(env: Env) {
   const collectors = await Promise.all(Object.entries(COLLECTORS).map(async ([id, config]) => {
     const payload = await githubRequest(env, "/actions/workflows/" + config.workflow + "/runs?branch=main&per_page=5") as { workflow_runs?: Array<Record<string, unknown>> };
     const runs = Array.isArray(payload.workflow_runs) ? payload.workflow_runs : [];
-    return { id, label: config.label, workflow: config.workflow, runs: runs.map(run => ({
+    const latestId = runs[0]?.id;
+    let latestJobs: Array<Record<string, unknown>> = [];
+    if (typeof latestId === "number") {
+      const jobPayload = await githubRequest(env, "/actions/runs/" + latestId + "/jobs?per_page=30") as { jobs?: Array<Record<string, unknown>> };
+      latestJobs = Array.isArray(jobPayload.jobs) ? jobPayload.jobs.map(job => ({
+        name: job.name, status: job.status, conclusion: job.conclusion,
+        steps: Array.isArray(job.steps) ? (job.steps as Array<Record<string, unknown>>).map(step => ({
+          name: step.name, status: step.status, conclusion: step.conclusion,
+        })) : [],
+      })) : [];
+    }
+    return { id, label: config.label, workflow: config.workflow, latestJobs, runs: runs.map(run => ({
       id: run.id, run_number: run.run_number, status: run.status, conclusion: run.conclusion,
       event: run.event, created_at: run.created_at, updated_at: run.updated_at, html_url: run.html_url,
     })) };
