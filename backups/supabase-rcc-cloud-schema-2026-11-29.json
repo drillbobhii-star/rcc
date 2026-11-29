@@ -1,0 +1,1299 @@
+{
+  "tables": [
+    {
+      "name": "chat_messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "sender",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "file_url",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "is_read",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX chat_messages_pkey ON public.chat_messages USING btree (id)"
+      ],
+      "policies": [
+        {
+          "name": "Users can insert own messages",
+          "roles": [
+            "public"
+          ],
+          "command": "INSERT"
+        },
+        {
+          "name": "Users can read own messages",
+          "roles": [
+            "public"
+          ],
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "chat_messages_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "chat_messages_sender_check",
+          "type": "c",
+          "definition": "CHECK (sender = ANY (ARRAY['creator'::text, 'user'::text]))"
+        },
+        {
+          "name": "chat_messages_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "comment_likes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "comment_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX comment_likes_comment_id_user_id_key ON public.comment_likes USING btree (comment_id, user_id)",
+        "CREATE UNIQUE INDEX comment_likes_pkey ON public.comment_likes USING btree (id)"
+      ],
+      "policies": [
+        {
+          "name": "Likes son públicos",
+          "roles": [
+            "public"
+          ],
+          "command": "SELECT"
+        },
+        {
+          "name": "Usuarios pueden dar like",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "INSERT"
+        },
+        {
+          "name": "Usuarios pueden quitar su like",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "DELETE"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "comment_likes_comment_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "comment_likes_comment_id_user_id_key",
+          "type": "u",
+          "definition": "UNIQUE (comment_id, user_id)"
+        },
+        {
+          "name": "comment_likes_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "comment_likes_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "comments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "script_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "user_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "parent_id",
+          "type": "uuid",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX comments_pkey ON public.comments USING btree (id)",
+        "CREATE INDEX comments_script_date_idx ON public.comments USING btree (script_id, created_at DESC)"
+      ],
+      "policies": [
+        {
+          "name": "comments_delete_owner_or_founder",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "DELETE"
+        },
+        {
+          "name": "comments_insert",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "INSERT"
+        },
+        {
+          "name": "comments_owner_or_founder_delete",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "DELETE"
+        },
+        {
+          "name": "comments_owner_or_founder_delete_guard",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "DELETE"
+        },
+        {
+          "name": "comments_owner_or_founder_update",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "UPDATE"
+        },
+        {
+          "name": "comments_owner_or_founder_update_guard",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "UPDATE"
+        },
+        {
+          "name": "comments_read",
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "command": "SELECT"
+        },
+        {
+          "name": "comments_update_owner_or_founder",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "UPDATE"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "comments_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (parent_id) REFERENCES comments(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "comments_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "comments_script_id_check",
+          "type": "c",
+          "definition": "CHECK (char_length(script_id) > 0)"
+        },
+        {
+          "name": "comments_text_check",
+          "type": "c",
+          "definition": "CHECK (char_length(TRIM(BOTH FROM text)) >= 1 AND char_length(TRIM(BOTH FROM text)) <= 2000)"
+        },
+        {
+          "name": "comments_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "favorites",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "script_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX favorites_pkey ON public.favorites USING btree (id)",
+        "CREATE UNIQUE INDEX favorites_user_id_script_id_key ON public.favorites USING btree (user_id, script_id)"
+      ],
+      "policies": [
+        {
+          "name": "Usuarios pueden borrar sus favoritos",
+          "roles": [
+            "public"
+          ],
+          "command": "DELETE"
+        },
+        {
+          "name": "Usuarios pueden insertar sus favoritos",
+          "roles": [
+            "public"
+          ],
+          "command": "INSERT"
+        },
+        {
+          "name": "Usuarios pueden ver sus favoritos",
+          "roles": [
+            "public"
+          ],
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "favorites_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "favorites_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "favorites_user_id_script_id_key",
+          "type": "u",
+          "definition": "UNIQUE (user_id, script_id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "profiles",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "avatar_url",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "text_color",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "roblox_username",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "banner_url",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "bio",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "roblox_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "show_roblox",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "name_effect",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "banner_effect",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "is_creator",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "is_supporter",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "discord_id",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "is_banned",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "profile_background_url",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "profile_background_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "banner_height",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "banner_position",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "main_background_url",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "main_background_fit",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "main_background_position",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "main_background_opacity",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "main_logo_url",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "main_logo_enabled",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "main_logo_size",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "main_logo_opacity",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "main_logo_position",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX profiles_discord_id_unique ON public.profiles USING btree (discord_id) WHERE ((discord_id IS NOT NULL) AND (discord_id <> ''::text))",
+        "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (user_id)"
+      ],
+      "policies": [
+        {
+          "name": "profiles_insert",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "INSERT"
+        },
+        {
+          "name": "profiles_read",
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "command": "SELECT"
+        },
+        {
+          "name": "profiles_update",
+          "roles": [
+            "authenticated"
+          ],
+          "command": "UPDATE"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "rcc_profiles_vip_banner_guard",
+          "enabled": "O"
+        },
+        {
+          "name": "trg_rcc_protect_account_ban_flag",
+          "enabled": "O"
+        }
+      ],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "profiles_avatar_url_check",
+          "type": "c",
+          "definition": "CHECK (avatar_url = ''::text OR avatar_url ~ '^https://'::text)"
+        },
+        {
+          "name": "profiles_banner_height_check",
+          "type": "c",
+          "definition": "CHECK (banner_height >= 180 AND banner_height <= 300)"
+        },
+        {
+          "name": "profiles_banner_position_check",
+          "type": "c",
+          "definition": "CHECK (banner_position = ANY (ARRAY['center'::text, 'top'::text, 'bottom'::text]))"
+        },
+        {
+          "name": "profiles_display_name_check",
+          "type": "c",
+          "definition": "CHECK (char_length(display_name) >= 1 AND char_length(display_name) <= 80)"
+        },
+        {
+          "name": "profiles_main_background_fit_check",
+          "type": "c",
+          "definition": "CHECK (main_background_fit = ANY (ARRAY['cover'::text, 'contain'::text, 'auto'::text]))"
+        },
+        {
+          "name": "profiles_main_background_opacity_check",
+          "type": "c",
+          "definition": "CHECK (main_background_opacity >= 0.1 AND main_background_opacity <= 1::numeric)"
+        },
+        {
+          "name": "profiles_main_background_position_check",
+          "type": "c",
+          "definition": "CHECK (main_background_position = ANY (ARRAY['center'::text, 'top'::text, 'bottom'::text, 'left'::text, 'right'::text]))"
+        },
+        {
+          "name": "profiles_main_logo_opacity_check",
+          "type": "c",
+          "definition": "CHECK (main_logo_opacity >= 0.05 AND main_logo_opacity <= 1::numeric)"
+        },
+        {
+          "name": "profiles_main_logo_position_check",
+          "type": "c",
+          "definition": "CHECK (main_logo_position = ANY (ARRAY['center'::text, 'top-left'::text, 'top-right'::text, 'bottom-left'::text, 'bottom-right'::text]))"
+        },
+        {
+          "name": "profiles_main_logo_size_check",
+          "type": "c",
+          "definition": "CHECK (main_logo_size >= 60 AND main_logo_size <= 520)"
+        },
+        {
+          "name": "profiles_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "profiles_profile_background_type_check",
+          "type": "c",
+          "definition": "CHECK (profile_background_type = ANY (ARRAY['image'::text, 'gif'::text]))"
+        },
+        {
+          "name": "profiles_text_color_check",
+          "type": "c",
+          "definition": "CHECK (text_color ~ '^#[a-fA-F0-9]{6}$'::text)"
+        },
+        {
+          "name": "profiles_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_admin_private_notes",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX rcc_admin_private_notes_pkey ON public.rcc_admin_private_notes USING btree (user_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_admin_private_notes_note_check",
+          "type": "c",
+          "definition": "CHECK (char_length(note) <= 10000)"
+        },
+        {
+          "name": "rcc_admin_private_notes_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "rcc_admin_private_notes_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_chat_conversations",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "admin_typing_until",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "user_typing_until",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "last_user_seen_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX rcc_chat_conversations_last_seen_idx ON public.rcc_chat_conversations USING btree (last_user_seen_at DESC)",
+        "CREATE UNIQUE INDEX rcc_chat_conversations_pkey ON public.rcc_chat_conversations USING btree (id)",
+        "CREATE INDEX rcc_chat_conversations_updated_idx ON public.rcc_chat_conversations USING btree (updated_at DESC)",
+        "CREATE UNIQUE INDEX rcc_chat_conversations_user_id_key ON public.rcc_chat_conversations USING btree (user_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_chat_conversations_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "rcc_chat_conversations_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "rcc_chat_conversations_user_id_key",
+          "type": "u",
+          "definition": "UNIQUE (user_id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_chat_messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "conversation_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "sender_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "sender_role",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "file_path",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "file_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "file_type",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "file_size",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "read_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX rcc_chat_messages_conversation_created_idx ON public.rcc_chat_messages USING btree (conversation_id, created_at)",
+        "CREATE UNIQUE INDEX rcc_chat_messages_pkey ON public.rcc_chat_messages USING btree (id)",
+        "CREATE INDEX rcc_chat_messages_unread_idx ON public.rcc_chat_messages USING btree (conversation_id, sender_role, read_at)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_chat_message_has_content",
+          "type": "c",
+          "definition": "CHECK (char_length(TRIM(BOTH FROM content)) > 0 OR file_path IS NOT NULL)"
+        },
+        {
+          "name": "rcc_chat_messages_content_check",
+          "type": "c",
+          "definition": "CHECK (char_length(content) <= 5000)"
+        },
+        {
+          "name": "rcc_chat_messages_conversation_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (conversation_id) REFERENCES rcc_chat_conversations(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "rcc_chat_messages_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "rcc_chat_messages_sender_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (sender_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "rcc_chat_messages_sender_role_check",
+          "type": "c",
+          "definition": "CHECK (sender_role = ANY (ARRAY['admin'::text, 'user'::text]))"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_chat_push_subscriptions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "endpoint",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "p256dh",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "auth",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "audience",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX rcc_chat_push_subscriptions_audience_user_idx ON public.rcc_chat_push_subscriptions USING btree (audience, user_id)",
+        "CREATE UNIQUE INDEX rcc_chat_push_subscriptions_endpoint_key ON public.rcc_chat_push_subscriptions USING btree (endpoint)",
+        "CREATE UNIQUE INDEX rcc_chat_push_subscriptions_pkey ON public.rcc_chat_push_subscriptions USING btree (id)",
+        "CREATE INDEX rcc_chat_push_subscriptions_user_idx ON public.rcc_chat_push_subscriptions USING btree (user_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_chat_push_subscriptions_audience_check",
+          "type": "c",
+          "definition": "CHECK (audience = ANY (ARRAY['admin'::text, 'user'::text]))"
+        },
+        {
+          "name": "rcc_chat_push_subscriptions_endpoint_key",
+          "type": "u",
+          "definition": "UNIQUE (endpoint)"
+        },
+        {
+          "name": "rcc_chat_push_subscriptions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "rcc_chat_push_subscriptions_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_chat_settings",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "chat_enabled",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX rcc_chat_settings_pkey ON public.rcc_chat_settings USING btree (singleton)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_chat_settings_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (singleton)"
+        },
+        {
+          "name": "rcc_chat_settings_singleton_check",
+          "type": "c",
+          "definition": "CHECK (singleton = true)"
+        },
+        {
+          "name": "rcc_chat_settings_updated_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_kofi_events",
+      "columns": [
+        {
+          "name": "message_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "kofi_transaction_id",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "buyer_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX rcc_kofi_events_kofi_transaction_id_key ON public.rcc_kofi_events USING btree (kofi_transaction_id)",
+        "CREATE UNIQUE INDEX rcc_kofi_events_pkey ON public.rcc_kofi_events USING btree (message_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_kofi_events_kofi_transaction_id_key",
+          "type": "u",
+          "definition": "UNIQUE (kofi_transaction_id)"
+        },
+        {
+          "name": "rcc_kofi_events_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (message_id)"
+        },
+        {
+          "name": "rcc_kofi_events_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_public_profiles",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "avatar_url",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "bio",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "roblox_username",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "roblox_id",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "show_roblox",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "banner_url",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "is_creator",
+          "type": "boolean",
+          "nullable": true
+        }
+      ],
+      "indexes": [],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [],
+      "rls_enabled": false
+    },
+    {
+      "name": "rcc_site_presence",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX rcc_site_presence_last_seen_idx ON public.rcc_site_presence USING btree (last_seen_at DESC)",
+        "CREATE UNIQUE INDEX rcc_site_presence_pkey ON public.rcc_site_presence USING btree (user_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_site_presence_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "rcc_site_presence_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rcc_vip_memberships",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "is_vip",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX rcc_vip_memberships_pkey ON public.rcc_vip_memberships USING btree (user_id)"
+      ],
+      "policies": [],
+      "triggers": [
+        {
+          "name": "update_rcc_vip_memberships_updated_at",
+          "enabled": "O"
+        }
+      ],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "rcc_vip_memberships_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "rcc_vip_memberships_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "votes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "script_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX votes_pkey ON public.votes USING btree (id)",
+        "CREATE UNIQUE INDEX votes_user_id_script_id_key ON public.votes USING btree (user_id, script_id)"
+      ],
+      "policies": [
+        {
+          "name": "Todos pueden ver votos",
+          "roles": [
+            "public"
+          ],
+          "command": "SELECT"
+        },
+        {
+          "name": "Usuarios pueden borrar sus votos",
+          "roles": [
+            "public"
+          ],
+          "command": "DELETE"
+        },
+        {
+          "name": "Usuarios pueden insertar votos",
+          "roles": [
+            "public"
+          ],
+          "command": "INSERT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "votes_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "votes_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "votes_user_id_script_id_key",
+          "type": "u",
+          "definition": "UNIQUE (user_id, script_id)"
+        }
+      ],
+      "rls_enabled": true
+    }
+  ],
+  "functions": [
+    {
+      "name": "handle_new_rcc_user",
+      "config": [
+        "search_path=public, pg_temp"
+      ],
+      "language": "plpgsql",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "rcc_enforce_vip_profile_banner",
+      "config": [
+        "search_path=public"
+      ],
+      "language": "plpgsql",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "rcc_is_my_vip",
+      "config": [
+        "search_path=public"
+      ],
+      "language": "sql",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "rcc_protect_account_ban_flag",
+      "config": [
+        "search_path=pg_catalog, auth"
+      ],
+      "language": "plpgsql",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "rcc_set_vip_membership_updated_at",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "language": "plpgsql",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "update_updated_at_column",
+      "config": null,
+      "language": "plpgsql",
+      "security_definer": false,
+      "identity_arguments": ""
+    }
+  ],
+  "captured_at": "2026-11-29T18:11:18.397423+00:00",
+  "project_ref": "cbkrpyfkteomcukdisdw",
+  "database_version": "17.11"
+}
