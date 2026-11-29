@@ -435,6 +435,79 @@
     document.querySelectorAll(".admin-panel").forEach(panel => panel.classList.toggle("active", panel.id === "panel-" + tab));
   }
 
+
+  let collectorTimer = null;
+  const collectorLabels = { queued: "En cola", in_progress: "En ejecución", completed: "Finalizada" };
+  function collectorStatusLabel(run) {
+    if (!run) return "Sin ejecuciones registradas";
+    if (run.status !== "completed") return collectorLabels[run.status] || run.status || "Estado desconocido";
+    return run.conclusion === "success" ? "Completada correctamente" : run.conclusion === "failure" ? "Falló" : run.conclusion === "cancelled" ? "Cancelada" : "Terminó: " + (run.conclusion || "sin conclusión");
+  }
+  async function loadCollectors(silent = false) {
+    const notice = $("collectorConfigNotice");
+    const grid = $("collectorGrid");
+    const activity = $("collectorActivity");
+    if (!silent) notice.textContent = "Consultando estado real de GitHub Actions…";
+    try {
+      const data = await api("?action=collector-status");
+      grid.replaceChildren(); activity.replaceChildren();
+      if (!data.configured) {
+        notice.textContent = data.message || "Monitor no configurado.";
+        return;
+      }
+      notice.textContent = "Conectado a GitHub Actions · Última consulta: " + new Date().toLocaleTimeString();
+      const allRuns = [];
+      for (const collector of data.collectors || []) {
+        const card = document.createElement("article"); card.className = "collector-card";
+        const title = document.createElement("h3"); title.textContent = collector.label;
+        const latest = collector.runs?.[0];
+        const state = document.createElement("p"); state.className = "hint";
+        state.textContent = "Estado: " + collectorStatusLabel(latest);
+        const when = document.createElement("p"); when.className = "hint";
+        when.textContent = latest?.created_at ? "Inicio: " + new Date(latest.created_at).toLocaleString() : "Todavía no hay ejecuciones.";
+        const actions = document.createElement("div"); actions.className = "collector-actions";
+        const runButton = document.createElement("button"); runButton.type = "button"; runButton.className = "small-btn"; runButton.textContent = "▶ Ejecutar ahora";
+        runButton.addEventListener("click", () => dispatchCollector(collector.id, runButton));
+        actions.append(runButton);
+        card.append(title, state, when, actions);
+        if (latest?.html_url) {
+          const link = document.createElement("a"); link.href = latest.html_url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Ver última ejecución en GitHub";
+          card.append(link);
+        }
+        grid.append(card);
+        for (const run of collector.runs || []) allRuns.push({ ...run, collectorLabel: collector.label });
+      }
+      allRuns.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      if (!allRuns.length) {
+        const empty = document.createElement("p"); empty.className = "empty-state"; empty.textContent = "GitHub no devuelve ejecuciones recientes para estos recolectores."; activity.append(empty);
+      } else {
+        for (const run of allRuns.slice(0, 15)) {
+          const row = document.createElement("div"); row.className = "collector-run";
+          const name = document.createElement("strong"); name.textContent = run.collectorLabel + " · #" + run.run_number;
+          const detail = document.createElement("p"); detail.className = "hint";
+          detail.textContent = collectorStatusLabel(run) + " · " + (run.created_at ? new Date(run.created_at).toLocaleString() : "Fecha no disponible") + " · Evento: " + (run.event || "desconocido");
+          row.append(name, detail);
+          if (run.html_url) { const link = document.createElement("a"); link.href = run.html_url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir ejecución"; row.append(link); }
+          activity.append(row);
+        }
+      }
+    } catch (error) {
+      notice.textContent = "No se pudo consultar GitHub Actions: " + error.message;
+      if (!silent) setStatus(error.message, true);
+    }
+  }
+  async function dispatchCollector(id, button) {
+    const labels = { roblox: "Roblox Bulk Import", expansion: "Expansión multiplataforma", sources: "Fuentes públicas configuradas" };
+    if (!window.confirm("¿Iniciar ahora " + (labels[id] || "este recolector") + "? La ejecución puede modificar el catálogo de RCC tras validar los registros.")) return;
+    button.disabled = true; button.textContent = "Enviando…";
+    try {
+      const result = await postAction({ action: "dispatchCollector", collector: id });
+      setStatus(result.message || "Ejecución enviada.");
+      await loadCollectors(false);
+    } catch (error) { setStatus(error.message, true); }
+    finally { button.disabled = false; button.textContent = "▶ Ejecutar ahora"; }
+  }
+
   async function start() {
     try {
       const ready = window.rccAdminSupabaseReady;
@@ -450,6 +523,7 @@
       $("adminIdentity").textContent = session.user.email;
       boot.hidden = true; shell.hidden = false;
       await loadDashboard(false);
+      await loadCollectors(false);
       supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
         if (!nextSession?.access_token || nextSession.user?.email?.trim().toLowerCase() !== ADMIN_EMAIL) {
           window.location.replace("/index.html");
@@ -458,6 +532,7 @@
         session = nextSession;
       });
       refreshTimer = window.setInterval(() => { void loadDashboard(true); }, 30000);
+      collectorTimer = window.setInterval(() => { void loadCollectors(true); }, 20000);
     } catch (error) {
       showBoot("No se pudo iniciar el panel: " + error.message);
       setTimeout(() => window.location.replace("/index.html"), 2500);
@@ -465,6 +540,7 @@
   }
 
   $("refreshAdmin").addEventListener("click", () => { void loadDashboard(false); });
+  $("refreshCollectors")?.addEventListener("click", () => { void loadCollectors(false); });
   $("globalSearch").addEventListener("input", render);
   $("userSort")?.addEventListener("change",render); $("userFilter")?.addEventListener("change",render);
   $("adminLogout").addEventListener("click", async () => {
@@ -473,6 +549,6 @@
     window.location.replace("/index.html");
   });
   document.querySelectorAll(".admin-tab").forEach(button => button.addEventListener("click", () => selectTab(button.dataset.tab)));
-  window.addEventListener("pagehide", () => { if (refreshTimer) clearInterval(refreshTimer); });
+  window.addEventListener("pagehide", () => { if (refreshTimer) clearInterval(refreshTimer); if (collectorTimer) clearInterval(collectorTimer); });
   void start();
 })();
