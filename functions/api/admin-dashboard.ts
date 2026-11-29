@@ -9,6 +9,8 @@ type AuthUser = { id: string; email?: string; created_at?: string; user_metadata
 const ADMIN_EMAIL = "drillbobhii@gmail.com";
 const PROJECT_URL = "https://cbkrpyfkteomcukdisdw.supabase.co";
 const REPO = "drillbobhii-star/rcc";
+const SCHEDULE_VARIABLE = "RCC_COLLECTOR_SCHEDULE_JSON";
+const DEFAULT_SCHEDULE = { enabled: false, intervalMinutes: 1440, collectors: ["roblox", "expansion", "sources"], lastRunAt: null, nextRunAt: null };
 const COLLECTORS = {
   roblox: { workflow: "bulk-import.yml", label: "Roblox Bulk Import", inputs: { max_pages: "200", target: "0", include_code: "true" } },
   expansion: { workflow: "expand-static-catalog.yml", label: "Expansión multiplataforma", inputs: { scriptblox_target: "10000", rscripts_target: "5000", fivem_target: "4000", robloxscripts_target: "10000", greasyfork_target: "5000" } },
@@ -119,6 +121,50 @@ async function collectorStatus(env: Env) {
   }));
   return { configured: true, collectors };
 }
+async function getCollectorSchedule(env: Env) {
+  try {
+    const variable = await githubRequest(env, "/actions/variables/" + SCHEDULE_VARIABLE) as { value?: string };
+    const saved = JSON.parse(String(variable.value || "{}")) as Record<string, unknown>;
+    const intervalMinutes = Number(saved.intervalMinutes);
+    const collectors = Array.isArray(saved.collectors) ? saved.collectors.filter(id => typeof id === "string" && Object.hasOwn(COLLECTORS, id)) : DEFAULT_SCHEDULE.collectors;
+    return {
+      enabled: saved.enabled === true,
+      intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 15 && intervalMinutes <= 43200 ? intervalMinutes : DEFAULT_SCHEDULE.intervalMinutes,
+      collectors: collectors.length ? collectors : DEFAULT_SCHEDULE.collectors,
+      lastRunAt: typeof saved.lastRunAt === "string" ? saved.lastRunAt : null,
+      nextRunAt: typeof saved.nextRunAt === "string" ? saved.nextRunAt : null,
+      configured: true,
+    };
+  } catch (error) {
+    if (Number((error as { status?: number })?.status) === 404) return { ...DEFAULT_SCHEDULE, configured: false };
+    throw error;
+  }
+}
+async function saveCollectorSchedule(env: Env, body: Record<string, unknown>) {
+  const enabled = body.enabled === true;
+  const intervalMinutes = Number(body.intervalMinutes);
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 43200) {
+    throw Object.assign(new Error("El intervalo debe estar entre 15 minutos y 30 días."), { status: 400 });
+  }
+  if (!Array.isArray(body.collectors)) throw Object.assign(new Error("Selecciona al menos un recolector."), { status: 400 });
+  const collectors = [...new Set(body.collectors.filter((id): id is string => typeof id === "string" && Object.hasOwn(COLLECTORS, id)))];
+  if (!collectors.length) throw Object.assign(new Error("Selecciona al menos un recolector."), { status: 400 });
+  const schedule = {
+    enabled, intervalMinutes, collectors,
+    lastRunAt: null,
+    nextRunAt: enabled ? new Date(Date.now() + intervalMinutes * 60000).toISOString() : null,
+  };
+  const value = JSON.stringify(schedule);
+  let exists = false;
+  try { await githubRequest(env, "/actions/variables/" + SCHEDULE_VARIABLE); exists = true; }
+  catch (error) { if (Number((error as { status?: number })?.status) !== 404) throw error; }
+  if (exists) {
+    await githubRequest(env, "/actions/variables/" + SCHEDULE_VARIABLE, { method: "PATCH", body: JSON.stringify({ value }) });
+  } else {
+    await githubRequest(env, "/actions/variables", { method: "POST", body: JSON.stringify({ name: SCHEDULE_VARIABLE, value }) });
+  }
+  return { ok: true, schedule: { ...schedule, configured: true } };
+}
 async function dispatchCollector(env: Env, id: string) {
   if (!(id in COLLECTORS)) throw Object.assign(new Error("Recolector no permitido."), { status: 400 });
   const config = COLLECTORS[id as keyof typeof COLLECTORS];
@@ -132,6 +178,7 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
   try {
     if (request.method === "GET") {
       if (new URL(request.url).searchParams.get("action") === "collector-status") return json(await collectorStatus(env));
+      if (new URL(request.url).searchParams.get("action") === "collector-schedule") return json(await getCollectorSchedule(env));
       return json(await loadDashboard(env));
     }
     const length = Number(request.headers.get("content-length") || 0); if (length > 12000) return json({ error: "Solicitud demasiado grande." }, 413);
@@ -147,6 +194,7 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       await rest(env, "profiles?user_id=eq." + encodeURIComponent(userId), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ discord_id: null }) });
       return json({ ok: true });
     }
+    if (action === "saveCollectorSchedule") return json(await saveCollectorSchedule(env, body));
     if (action === "dispatchCollector") {
       const collector = typeof body.collector === "string" ? body.collector : "";
       return json(await dispatchCollector(env, collector), 202);
