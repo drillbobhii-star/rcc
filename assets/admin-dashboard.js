@@ -470,6 +470,19 @@
         runButton.addEventListener("click", () => dispatchCollector(collector.id, runButton));
         actions.append(runButton);
         card.append(title, state, when, actions);
+        for (const job of collector.latestJobs || []) {
+          const jobLine = document.createElement("p"); jobLine.className = "hint";
+          jobLine.textContent = "Trabajo: " + job.name + " · " + collectorStatusLabel(job);
+          card.append(jobLine);
+          const steps = Array.isArray(job.steps) ? job.steps : [];
+          const activeStep = steps.find(step => step.status === "in_progress");
+          const latestStep = activeStep || [...steps].reverse().find(step => step.status === "completed");
+          if (latestStep) {
+            const stepLine = document.createElement("p"); stepLine.className = "hint";
+            stepLine.textContent = (activeStep ? "Paso actual: " : "Último paso: ") + latestStep.name + (latestStep.conclusion ? " · " + latestStep.conclusion : "");
+            card.append(stepLine);
+          }
+        }
         if (latest?.html_url) {
           const link = document.createElement("a"); link.href = latest.html_url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Ver última ejecución en GitHub";
           card.append(link);
