@@ -145,3 +145,5 @@ grant execute on function public.rcc_save_browser_journey(uuid, boolean, jsonb) 
 grant execute on function public.rcc_save_workbench_preferences(uuid, jsonb, text) to service_role;
 grant execute on function public.rcc_get_catalog_trends(text, integer) to service_role;
 grant execute on function public.rcc_count_visitors() to service_role;
+
+notify pgrst, 'reload schema';

@@ -1,4 +1,4 @@
-/* Two-step welcome; journey state is persisted through Netlify Database. */
+/* Two-step welcome; journey state is persisted through Cloudflare Pages and Supabase. */
 (() => {
   const $=id=>document.getElementById(id);
   const dialog=$('welcomeDialog');
