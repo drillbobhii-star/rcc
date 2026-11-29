@@ -1,0 +1,57 @@
+{
+  "captured_at": "2026-11-29T18:12:00Z",
+  "cloudflare_account_id": "9bf27f1ca0709e2c41a0126b45c2773e",
+  "pages_project": {
+    "name": "rcc",
+    "subdomain": "rcc-3m0.pages.dev",
+    "domains": [
+      "rcc-3m0.pages.dev"
+    ],
+    "production_branch": "main",
+    "build_config": {
+      "build_command": "",
+      "destination_dir": "",
+      "root_dir": ""
+    },
+    "compatibility_date": "2026-10-25",
+    "latest_successful_production_deployment": {
+      "id": "3768f8fc-f42a-4792-b5c0-e3350ab62b1a",
+      "url": "https://3768f8fc.rcc-3m0.pages.dev",
+      "created_on": "2026-11-29T16:27:37.977622Z",
+      "environment": "production",
+      "source_branch": "main",
+      "stage": "success"
+    },
+    "preview_deployment_from_backup_branch": {
+      "id": "ddaff938-cf8e-4940-9067-2ffc1c54c98b",
+      "url": "https://ddaff938.rcc-3m0.pages.dev",
+      "created_on": "2026-11-29T16:57:10.148052Z",
+      "environment": "preview",
+      "source_branch": "backup/pre-rcc-repair-2026-11-29"
+    },
+    "production_environment_variable_names_only": [
+      "DISCORD_WEBHOOK_URL",
+      "KLIPY_APP_KEY",
+      "KOFI_VERIFICATION_TOKEN",
+      "RCC_KOFI_MONTHLY_URL",
+      "RCC_VIP_API_URL",
+      "RCC_VIP_WEBHOOK_SECRET",
+      "RCC_WEB_PUSH_PRIVATE_KEY",
+      "RCC_WEB_PUSH_PUBLIC_KEY",
+      "RCC_WEB_PUSH_SUBJECT",
+      "SUPABASE_ANON_KEY",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "preview_environment_variable_names": []
+  },
+  "cloudflare_pages_functions": [
+    "functions/api/admin-dashboard.ts",
+    "functions/api/chat.ts",
+    "functions/api/roblox-avatar.ts",
+    "functions/api/roblox-lookup.ts",
+    "functions/api/roblox-trending.ts",
+    "functions/api/send-error.ts"
+  ],
+  "standalone_worker_scripts": []
+}
