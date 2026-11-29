@@ -50,7 +50,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: rcc-catalog-expansion
+  group: rcc-catalog-writer
   cancel-in-progress: false
 
 jobs:
