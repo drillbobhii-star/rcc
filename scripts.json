@@ -1,6 +1,6 @@
 {
   "format": "rcc-catalog-v1",
-  "total": 54049,
+  "total": 54255,
   "parts": [
     {
       "file": "catalog/part-001-2c7b68c0a0569547.json",
@@ -508,9 +508,14 @@
       "bytes": 2096140
     },
     {
-      "file": "catalog/part-102-2faad25382d5ad7a.json",
-      "count": 960,
-      "bytes": 1942233
+      "file": "catalog/part-102-9170700112d7f06c.json",
+      "count": 991,
+      "bytes": 2085910
+    },
+    {
+      "file": "catalog/part-103-2e73e3cff5bf7723.json",
+      "count": 175,
+      "bytes": 981841
     }
   ]
 }
