@@ -24,12 +24,14 @@ on:
         description: Minimum pause between source requests in milliseconds
         required: true
         default: "1200"
+  schedule:
+    - cron: "17 1 * * *"
 
 permissions:
   contents: write
 
 concurrency:
-  group: rcc-bulk-catalog-import
+  group: rcc-catalog-writer
   cancel-in-progress: false
 
 jobs:
@@ -62,7 +64,7 @@ jobs:
           RCC_PUBLIC_SOURCE_MAX_URLS: ${{ inputs.max_urls || '2000' }}
           RCC_PUBLIC_SOURCE_TARGET: ${{ inputs.target || '2000' }}
           RCC_PUBLIC_SOURCE_DELAY_MS: ${{ inputs.delay_ms || '1200' }}
-          RCC_PUBLIC_SOURCE_APPLY: ${{ inputs.apply == true && '1' || '0' }}
+          RCC_PUBLIC_SOURCE_APPLY: ${{ (github.event_name == 'schedule' || inputs.apply == true) && '1' || '0' }}
         run: node tools/import-configured-public-sources.cjs
 
       - name: Verify catalog integrity and 2 MB partitions
@@ -85,7 +87,7 @@ jobs:
           NODE
 
       - name: Commit validated catalog additions
-        if: inputs.apply == true
+        if: github.event_name == 'schedule' || inputs.apply == true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
