@@ -44,7 +44,7 @@ export function parseYouTubeResults(html: string): YouTubeVideo[] {
     if (!value || typeof value !== "object") continue;
 
     const video = value.videoRenderer;
-    if (video && /^[\\w-]{11}$/.test(video.videoId || "") && !seen.has(video.videoId)) {
+    if (video && /^[\w-]{11}$/.test(video.videoId || "") && !seen.has(video.videoId)) {
       const title = text(video.title);
       const channel = text(video.ownerText || video.longBylineText);
       if (title) {
