@@ -17,13 +17,13 @@ on:
         type: boolean
         default: true
   schedule:
-    - cron: "23 4 * * 1"
+    - cron: "23 */6 * * *"
 
 permissions:
   contents: write
 
 concurrency:
-  group: rcc-bulk-catalog-import
+  group: rcc-catalog-writer
   cancel-in-progress: false
 
 jobs:
