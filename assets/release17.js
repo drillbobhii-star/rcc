@@ -44,7 +44,7 @@ function getTrendsVisitor(){
   if(trendsVisitorId)return trendsVisitorId;
   try{const saved=localStorage.getItem('rcc_trends_browser');if(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(saved||''))trendsVisitorId=saved;}catch{}
   trendsVisitorId ||= crypto.randomUUID();
-  // Anonymous browser identifier only; the shared counts live in Netlify Database.
+  // Anonymous browser identifier only; the shared counts live in Supabase.
   try{localStorage.setItem('rcc_trends_browser',trendsVisitorId);}catch{}
   return trendsVisitorId;
 }
