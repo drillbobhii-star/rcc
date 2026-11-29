@@ -44,6 +44,13 @@
 #panel-collectors .collector-run a{color:var(--cyan)}
 #panel-collectors .collector-log{max-height:320px;overflow:auto}
 @media(max-width:560px){#panel-collectors .collector-grid{grid-template-columns:1fr}}
+
+#panel-collectors .schedule-card{margin:14px 0}
+#panel-collectors .schedule-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0}
+#panel-collectors .schedule-field{display:grid;gap:6px;min-width:130px}
+#panel-collectors .schedule-field input,#panel-collectors .schedule-field select{background:#0d1322;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:40px}
+#panel-collectors .schedule-checks{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+#panel-collectors .schedule-checks label{display:flex;gap:7px;align-items:center}
 </style>
 </head>
 <body>
@@ -68,6 +75,27 @@
   <div class="glass-card" style="margin-bottom:14px">
     <div class="card-head"><div><h2>🤖 Monitor de recolectores</h2><div class="hint">Estado real de GitHub Actions · actualización automática cada 20 segundos</div></div><button id="refreshCollectors" class="small-btn" type="button">Actualizar estado</button></div>
     <p id="collectorConfigNotice" class="hint" role="status">Consultando GitHub Actions…</p>
+  </div>
+  <div class="glass-card schedule-card">
+    <div class="card-head"><div><h2>⏱️ Programación automática</h2><div class="hint">Se guarda en GitHub y sigue funcionando aunque cierres RCC.</div></div><span id="collectorScheduleState" class="pill muted">Cargando…</span></div>
+    <label style="display:flex;gap:9px;align-items:center;margin:10px 0"><input id="collectorScheduleEnabled" type="checkbox"> Activar recolección automática</label>
+    <div class="schedule-controls">
+      <label class="schedule-field">Cada cuánto
+        <input id="collectorScheduleEvery" type="number" min="15" max="43200" step="1" value="1">
+      </label>
+      <label class="schedule-field">Unidad
+        <select id="collectorScheduleUnit"><option value="60">Minutos</option><option value="3600">Horas</option><option value="86400" selected>Días</option></select>
+      </label>
+      <div class="hint">Mínimo 15 minutos · máximo 30 días</div>
+    </div>
+    <strong>Qué recolectores ejecutar</strong>
+    <div class="schedule-checks">
+      <label><input type="checkbox" name="collectorScheduleTarget" value="roblox" checked> Roblox</label>
+      <label><input type="checkbox" name="collectorScheduleTarget" value="expansion" checked> Multiplataforma</label>
+      <label><input type="checkbox" name="collectorScheduleTarget" value="sources" checked> Fuentes configuradas</label>
+    </div>
+    <div class="collector-actions"><button id="saveCollectorSchedule" class="small-btn" type="button">Guardar programación</button><button id="disableCollectorSchedule" class="small-btn" type="button">Desactivar</button></div>
+    <p id="collectorScheduleInfo" class="hint" role="status">La próxima ejecución aparecerá aquí cuando guardes.</p>
   </div>
   <div id="collectorGrid" class="collector-grid"></div>
   <div class="glass-card collector-log" style="margin-top:14px"><div class="card-head"><div><h2>Actividad reciente</h2><div class="hint">Ejecuciones reales; los contadores aparecerán cuando los workflows publiquen métricas verificables.</div></div></div><div id="collectorActivity"><p class="empty-state">Cargando ejecuciones…</p></div></div>
