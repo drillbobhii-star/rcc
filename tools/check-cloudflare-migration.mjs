@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { transformSync } from "esbuild";
+import { stripTypeScriptTypes } from "node:module";
 
 const uuid = "8f14e45f-ea1b-4f2a-8c3d-123456789abc";
 const env = { SUPABASE_SERVICE_ROLE_KEY: "test-only" };
@@ -24,7 +24,7 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 
 function loadHandler(path, extras = {}) {
   let source = readFileSync(path, "utf8").replace(/^import .*;\s*$/gm, "").replace(/^export /gm, "");
-  const code = transformSync(source, { loader: "ts", target: "es2022", format: "cjs" }).code;
+  const code = stripTypeScriptTypes(source, { mode: "transform" });
   const names = ["appendBrowserCookie", "json", "readCookie", "supabaseRequest", "UUID_V4", "crypto", "console", ...Object.keys(extras)];
   const values = [appendBrowserCookie, json, readCookie, supabaseRequest, UUID_V4, { randomUUID }, console, ...Object.values(extras)];
   return new Function(...names, code + "\nreturn { onRequest };")(...values);
