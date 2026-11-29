@@ -28,12 +28,23 @@ assert.doesNotMatch(api, /rcc_kofi_events|rcc_vip_memberships|RCC_VIP_API_URL|is
 assert.match(migration, /ADD COLUMN IF NOT EXISTS is_creator boolean/);
 assert.match(migration, /ADD COLUMN IF NOT EXISTS has_banner boolean/);
 assert.match(html, /admin-premium\.css/);
-assert.match(html, /admin-dashboard\.js\?v=4/);
+assert.match(html, /admin-dashboard\.js\?v=5/);
 assert.match(api, /capabilities: \{ isCreator: true, hasBanner: true \}/);
 assert.match(api, /\[field\]: value/);
 assert.match(client, /renderSwitch\(user, "is_creator", "Creator", !dashboard\.capabilities\.isCreator\)/);
 assert.match(client, /renderSwitch\(user, "has_banner", "Banner", !dashboard\.capabilities\.hasBanner\)/);
 assert.match(client, /dashboard\.capabilities\.isCreator/);
 assert.doesNotMatch(client, /is_creator: \(currentUser\.email/);
+
+
+assert.match(html, /data-tab="collectors"/);
+assert.match(html, /id="panel-collectors"/);
+assert.match(html, /id="refreshCollectors"/);
+assert.match(client, /collector-status/);
+assert.match(client, /dispatchCollector/);
+assert.match(client, /Ejecutar ahora/);
+assert.match(api, /GITHUB_PAT/);
+assert.ok(api.includes("/actions/workflows/") && api.includes("/dispatches"));
+assert.ok(api.includes("requireAdmin(request, env)"));
 
 console.log("RCC admin dashboard static checks passed.");

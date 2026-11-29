@@ -35,6 +35,22 @@
 .rcc-chat-error{margin:12px 0;padding:13px 14px;border:1px solid #ff5c6c;border-left:5px solid #ff394f;border-radius:12px;background:rgba(120,18,32,.22);color:#ffdce0;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 .rcc-chat-error[hidden]{display:none}
 .rcc-user-quick-menu{position:fixed;z-index:10000;inset:0;background:rgba(3,5,12,.68);display:grid;place-items:center;padding:16px;backdrop-filter:blur(7px)}.rcc-user-quick-menu[hidden]{display:none}.rcc-user-quick-card{width:min(520px,100%);max-height:min(82vh,720px);overflow:auto;background:#151b2d;border:1px solid rgba(177,190,255,.24);border-radius:18px;padding:17px;box-shadow:0 24px 80px #000b}.rcc-user-quick-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.rcc-user-quick-head h3{margin:0;font-size:1rem}.rcc-user-quick-section{border-top:1px solid var(--line);padding:12px 0}.rcc-user-quick-actions{display:flex;gap:8px;flex-wrap:wrap}.rcc-user-quick-actions .small-btn{flex:1 1 auto}.rcc-user-quick-composer{display:block;box-sizing:border-box;width:100%;min-height:76px;resize:vertical;margin:10px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0d1322;color:var(--text);font:inherit;font-size:.9rem}.rcc-user-quick-composer:focus{outline:2px solid #8d9fff;outline-offset:2px}.rcc-user-quick-hint{color:var(--muted);font-size:.78rem;margin:6px 0 0}.user-quick-hold{cursor:context-menu}
+
+#panel-collectors .collector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px}
+#panel-collectors .collector-card{background:rgba(20,24,39,.78);border:1px solid var(--line);border-radius:16px;padding:16px}
+#panel-collectors .collector-card h3{margin:0 0 7px;font-size:1rem}
+#panel-collectors .collector-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#panel-collectors .collector-run{border-top:1px solid var(--line);padding:10px 0;font-size:.82rem}
+#panel-collectors .collector-run a{color:var(--cyan)}
+#panel-collectors .collector-log{max-height:320px;overflow:auto}
+@media(max-width:560px){#panel-collectors .collector-grid{grid-template-columns:1fr}}
+
+#panel-collectors .schedule-card{margin:14px 0}
+#panel-collectors .schedule-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0}
+#panel-collectors .schedule-field{display:grid;gap:6px;min-width:130px}
+#panel-collectors .schedule-field input,#panel-collectors .schedule-field select{background:#0d1322;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:40px}
+#panel-collectors .schedule-checks{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+#panel-collectors .schedule-checks label{display:flex;gap:7px;align-items:center}
 </style>
 </head>
 <body>
@@ -50,10 +66,40 @@
 <button class="admin-tab" data-tab="discord">🎮 Discord</button>
 <button class="admin-tab" data-tab="stats">📊 Estadísticas</button>
 <button class="admin-tab" data-tab="messages">✉ Mensajes</button>
+<button class="admin-tab" data-tab="collectors">🤖 Recolectores</button>
 </nav>
 <section id="panel-users" class="admin-panel active"><div id="rccMainMessagePreview" class="glass-card" style="margin-bottom:16px"><div class="card-head"><div><h2>✉ Mensajes recientes</h2><div class="hint">Vista rápida de la última conversación.</div></div><button id="rccOpenFullMessages" class="small-btn" type="button">Abrir mensajería</button></div><div id="rccMainMessagePreviewBody" class="hint">Cargando conversaciones…</div></div><div class="glass-card"><div class="card-head"><div><h2>Usuarios registrados</h2><div class="hint">Correo desde Auth · Perfil desde profiles</div></div><span id="userCount" class="pill muted">0</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><select id="userSort" class="small-btn"><option value="newest">Más recientes registrados</option><option value="oldest">Más antiguos registrados</option><option value="discord">Discord vinculados primero</option><option value="email">Correo A–Z</option></select><select id="userFilter" class="small-btn"><option value="all">Todos</option><option value="discord">Discord vinculado</option><option value="no-discord">Sin Discord</option><option value="banned">Restringidos</option></select></div><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Identificadores</th><th>Accesos</th></tr></thead><tbody id="usersBody"><tr><td colspan="3" class="empty-state">Cargando…</td></tr></tbody></table></div></div></section>
 <section id="panel-discord" class="admin-panel"><div class="glass-card"><div class="card-head"><div><h2>Cuentas Discord vinculadas</h2><div class="hint">Reintentos del rol y desvinculación del perfil</div></div><span id="discordCount" class="pill muted">0</span></div><div class="table-wrap"><table><thead><tr><th>Usuario RCC</th><th>Discord ID</th><th>Acciones</th></tr></thead><tbody id="discordBody"></tbody></table></div></div></section>
 <section id="panel-stats" class="admin-panel"><div class="admin-stats"><div class="stat-card"><span>Usuarios registrados</span><strong id="statUsers">—</strong></div><div class="stat-card"><span>Discord vinculados</span><strong id="statDiscord">—</strong></div></div><div class="glass-card"><h2>Estado del sistema</h2><p class="hint">Datos sincronizados cada 30 segundos. Los ingresos representan eventos cargados, no MRR contable.</p><p id="lastUpdated" class="hint">Aún no actualizado.</p></div></section>
+<section id="panel-collectors" class="admin-panel">
+  <div class="glass-card" style="margin-bottom:14px">
+    <div class="card-head"><div><h2>🤖 Monitor de recolectores</h2><div class="hint">Estado real de GitHub Actions · actualización automática cada 20 segundos</div></div><button id="refreshCollectors" class="small-btn" type="button">Actualizar estado</button></div>
+    <p id="collectorConfigNotice" class="hint" role="status">Consultando GitHub Actions…</p>
+  </div>
+  <div class="glass-card schedule-card">
+    <div class="card-head"><div><h2>⏱️ Programación automática</h2><div class="hint">Se guarda en GitHub y sigue funcionando aunque cierres RCC.</div></div><span id="collectorScheduleState" class="pill muted">Cargando…</span></div>
+    <label style="display:flex;gap:9px;align-items:center;margin:10px 0"><input id="collectorScheduleEnabled" type="checkbox"> Activar recolección automática</label>
+    <div class="schedule-controls">
+      <label class="schedule-field">Cada cuánto
+        <input id="collectorScheduleEvery" type="number" min="15" max="43200" step="1" value="1">
+      </label>
+      <label class="schedule-field">Unidad
+        <select id="collectorScheduleUnit"><option value="60">Minutos</option><option value="3600">Horas</option><option value="86400" selected>Días</option></select>
+      </label>
+      <div class="hint">Mínimo 15 minutos · máximo 30 días</div>
+    </div>
+    <strong>Qué recolectores ejecutar</strong>
+    <div class="schedule-checks">
+      <label><input type="checkbox" name="collectorScheduleTarget" value="roblox" checked> Roblox</label>
+      <label><input type="checkbox" name="collectorScheduleTarget" value="expansion" checked> Multiplataforma</label>
+      <label><input type="checkbox" name="collectorScheduleTarget" value="sources" checked> Fuentes configuradas</label>
+    </div>
+    <div class="collector-actions"><button id="saveCollectorSchedule" class="small-btn" type="button">Guardar programación</button><button id="disableCollectorSchedule" class="small-btn" type="button">Desactivar</button></div>
+    <p id="collectorScheduleInfo" class="hint" role="status">La próxima ejecución aparecerá aquí cuando guardes.</p>
+  </div>
+  <div id="collectorGrid" class="collector-grid"></div>
+  <div class="glass-card collector-log" style="margin-top:14px"><div class="card-head"><div><h2>Actividad reciente</h2><div class="hint">Ejecuciones reales; los contadores aparecerán cuando los workflows publiquen métricas verificables.</div></div></div><div id="collectorActivity"><p class="empty-state">Cargando ejecuciones…</p></div></div>
+</section>
 <section id="panel-messages" class="admin-panel">
   <div id="rccAdminMessagesPanel" class="glass-card">
     <div class="card-head"><div><h2>Mensajería privada</h2><div class="hint">Conversaciones privadas · sincronización cada 4 segundos</div></div><span id="rccChatAdminStatus" class="pill ok">Seguro</span></div>
@@ -96,7 +142,7 @@ window.rccAdminSupabaseReady = Promise.resolve().then(() => {
 });
 window.rccAdminSupabaseReady.catch(() => {});
 </script>
-<script src="assets/admin-dashboard.js?v=4"></script>
+<script src="assets/admin-dashboard.js?v=5"></script>
 <script src="assets/admin-chat.js?v=2"></script>
 </body>
 </html>

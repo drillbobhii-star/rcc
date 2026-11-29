@@ -1,0 +1,93 @@
+name: RCC Collector Schedule Dispatcher
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: rcc-collector-schedule-dispatcher
+  cancel-in-progress: false
+
+jobs:
+  dispatch-due-collectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check saved schedule and dispatch due collectors
+        uses: actions/github-script@v7
+        env:
+          RCC_SCHEDULE_VARIABLE: RCC_COLLECTOR_SCHEDULE_JSON
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const variableName = process.env.RCC_SCHEDULE_VARIABLE;
+            let variable;
+            try {
+              variable = await github.rest.actions.getRepoVariable({ owner, repo, name: variableName });
+            } catch (error) {
+              if (error.status === 404) {
+                core.info("No hay una programación guardada todavía.");
+                return;
+              }
+              throw error;
+            }
+
+            let config;
+            try { config = JSON.parse(variable.data.value); }
+            catch { throw new Error("La programación guardada no contiene JSON válido."); }
+            if (config.enabled !== true) {
+              core.info("La programación automática está desactivada.");
+              return;
+            }
+
+            const allowed = {
+              roblox: { workflow: "bulk-import.yml", inputs: { max_pages: "200", target: "0", include_code: "true" } },
+              expansion: { workflow: "expand-static-catalog.yml", inputs: { scriptblox_target: "10000", rscripts_target: "5000", fivem_target: "4000", robloxscripts_target: "10000", greasyfork_target: "5000" } },
+              sources: { workflow: "import-configured-public-sources.yml", inputs: { apply: "true", max_urls: "2000", target: "2000", max_indexes: "50", delay_ms: "1200" } }
+            };
+            const selected = [...new Set(Array.isArray(config.collectors) ? config.collectors : [])].filter(id => Object.hasOwn(allowed, id));
+            if (!selected.length) {
+              core.warning("No hay recolectores válidos seleccionados; no se ejecutará nada.");
+              return;
+            }
+            const interval = Number(config.intervalMinutes);
+            if (!Number.isInteger(interval) || interval < 15 || interval > 43200) {
+              throw new Error("Intervalo inválido: debe estar entre 15 minutos y 30 días.");
+            }
+
+            const now = Date.now();
+            const next = Date.parse(config.nextRunAt || "");
+            if (Number.isFinite(next) && now < next) {
+              core.info("Todavía no toca recolectar. Próxima ejecución: " + new Date(next).toISOString());
+              return;
+            }
+
+            for (const id of selected) {
+              const workflow = allowed[id].workflow;
+              const active = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "in_progress", per_page: 1 });
+              const queued = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "queued", per_page: 1 });
+              if (active.data.total_count || queued.data.total_count) {
+                const retryAt = new Date(now + 15 * 60 * 1000).toISOString();
+                const updated = { ...config, nextRunAt: retryAt };
+                await github.rest.actions.updateRepoVariable({ owner, repo, name: variableName, value: JSON.stringify(updated) });
+                core.info(workflow + " ya está en cola o ejecutándose; se reintentará en el siguiente intervalo de 15 minutos.");
+                return;
+              }
+            }
+
+            for (const id of selected) {
+              const item = allowed[id];
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: item.workflow, ref: "main", inputs: item.inputs });
+              core.info("Despachado: " + item.workflow);
+            }
+
+            const updated = { ...config, lastRunAt: new Date(now).toISOString(), nextRunAt: new Date(now + interval * 60 * 1000).toISOString() };
+            await github.rest.actions.updateRepoVariable({ owner, repo, name: variableName, value: JSON.stringify(updated) });
+            core.notice("Recolectores iniciados: " + selected.join(", ") + ". Próxima comprobación programada: " + updated.nextRunAt);

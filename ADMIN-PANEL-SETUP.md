@@ -12,6 +12,7 @@ Configure these as encrypted/server-side Pages environment variables (not `VITE_
 - `SUPABASE_URL` = Supabase project URL.
 - `SUPABASE_ANON_KEY` = Supabase anon/publishable key; the browser also uses the public key already in `admin.html`.
 - `SUPABASE_SERVICE_ROLE_KEY` = service role secret (server-side only).
+- `GITHUB_PAT` = encrypted GitHub token limited to `drillbobhii-star/rcc` with Actions read/write permission. The Admin uses it server-side to list workflow runs and dispatch the three approved collector workflows; it is never sent to the browser.
 - `RCC_VIP_API_URL` = full HTTPS Railway endpoint, including `/vip/grant`.
 - `RCC_VIP_WEBHOOK_SECRET` = the shared secret expected by Railway's VIP grant endpoint.
 
@@ -69,3 +70,9 @@ Add these Cloudflare Pages server-side variables:
 - RCC_WEB_PUSH_SUBJECT = mailto:drillbobhii@gmail.com (or a contact address you control).
 
 For mobile Push, use a browser that supports the Push API and grant notification permission. On iPhone/iPad, install the site as a Home Screen web app on a supported iOS version before enabling Web Push; ordinary Safari tabs do not receive iOS Web Push.
+
+## Collector monitor and manual runs
+
+The **Recolectores** tab reads recent GitHub Actions runs for `bulk-import.yml`, `expand-static-catalog.yml`, and `import-configured-public-sources.yml`. It refreshes every 20 seconds and links to the actual workflow run. The **Ejecutar ahora** buttons dispatch only those allowlisted workflows on `main`; the configured-public-sources workflow is dispatched with `apply=true`, so accepted records can be committed after validation. The server independently checks the Supabase JWT and exact admin email before every status read or dispatch. Configure `GITHUB_PAT` as an encrypted Cloudflare Pages variable with Actions read/write access, then redeploy Pages. Without it, the monitor reports that it is not configured and does not pretend runs are available.
+
+The monitor currently reports GitHub's real run state and timestamps. It deliberately does not fabricate page counts, source counts, or import totals; detailed per-step metrics require the workflows to emit and publish structured summaries in a later iteration.
