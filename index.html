@@ -369,6 +369,8 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #b3d
 .visitor-badge span{font-size:.58rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
 .mobile-visitors{display:none}
 @media(max-width:900px){.mobile-visitors{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--muted);white-space:nowrap}.mobile-visitors strong{color:var(--text);font-variant-numeric:tabular-nums}.topbar{flex-wrap:wrap}}
+.topbar>.visitor-badge{position:static;right:auto;top:auto;margin-left:auto;flex:0 0 auto}
+@media(max-width:900px){.topbar>.visitor-badge{display:none!important}}
 
 /* Glass iOS: capas de cristal con contraste legible. */
 .appearance-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 16px 0;padding:12px 14px;min-height:48px;border:1px solid var(--border-glass);border-radius:16px;background:var(--card-glass);color:var(--text);font:inherit;font-size:.85rem;cursor:pointer}
@@ -547,6 +549,10 @@ window.rccSupabaseReady.catch(() => {});
         <button class="quick-help" id="welcomeHelp" type="button">Tu guía RCC 2</button>
         <div class="auth-controls"><button type="button" id="authEmail" class="btn btn-ghost auth-email" aria-label="Editar tu perfil" hidden></button><button class="btn btn-ghost" id="loginBtn" type="button" aria-haspopup="dialog" aria-controls="authModal" aria-expanded="false">Iniciar sesión</button><span id="loginNotice" class="login-notice" role="status" aria-live="polite" hidden></span><button class="btn btn-ghost" id="logoutBtn" type="button" hidden>Cerrar Sesión</button></div>
         <span class="catalog-free"><span aria-hidden="true"></span> Catálogo gratuito</span>
+        <div class="visitor-badge" id="visitorBadge" role="status" aria-live="polite" aria-label="Visitantes únicos">
+          <strong id="visitorCount">—</strong><span>VISITANTES</span>
+        </div>
+        <span class="mobile-visitors" id="mobileVisitors" role="status" aria-live="polite" aria-label="Visitantes únicos"><span aria-hidden="true">👥</span><strong id="mobileVisitorCount">—</strong></span>
       </div>
     </header>
     <section class="hero">
@@ -1699,6 +1705,7 @@ console.log('%c¡ALTO AHÍ! 🛑 Esta página está protegida por RCC. No intent
 <script src="assets/trends-config.js"></script>
 <script src="assets/release17.js"></script>
 <script src="assets/roblox-trends.js?v=4"></script>
+<script src="assets/visitor-counter.js?v=1" defer></script>
 <script src="assets/code-compare.js"></script>
 
 
