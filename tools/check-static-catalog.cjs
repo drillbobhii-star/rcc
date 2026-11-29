@@ -12,7 +12,7 @@ assert.equal(manifest.total,catalog.length);
 assert(fs.statSync(path.join(root,'scripts.json')).size<64*1024,'Manifest must remain small');
 assert(manifest.parts.every(p=>p.bytes<=MAX_PART_BYTES));
 assert(manifest.parts.reduce((sum,p)=>sum+p.count,0)===catalog.length);
-const ids=JSON.parse(fs.readFileSync(path.join(root,'netlify/functions/lib/catalog-ids.json'),'utf8'));
+const ids=JSON.parse(fs.readFileSync(path.join(root,'functions/api/lib/catalog-ids.json'),'utf8'));
 assert.deepEqual(catalog.map(s=>s.id),ids);
 // Inspect publishable source files only, never dependency, environment or git internals.
 const files=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);

@@ -10,7 +10,7 @@ let getFailure=false,postFailure=false,gets=0,posts=[],intervals=[];
 const id=catalog[0].id;
 window.fetch=async(url,options={})=>{
  if(url==='scripts.json'||/^catalog\/part-/.test(url))return {ok:true,json:async()=>JSON.parse(fs.readFileSync(url,'utf8'))};
- assert.equal(new URL(url).hostname,'cosmic-cucurucho-6280c8.netlify.app');
+ const apiUrl = new URL(url, window.location.href);\n assert.equal(apiUrl.origin, window.location.origin);\n assert.equal(apiUrl.pathname, '/api/trends');
  assert.equal(options.credentials,'omit');
  if(options.method==='POST'){posts.push(JSON.parse(options.body));return {ok:!postFailure,json:async()=>({ok:true})};}
  gets++;return {ok:!getFailure,json:async()=>({items:[{id,total:7,copies:5,downloads:2}]})};

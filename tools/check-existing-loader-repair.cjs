@@ -55,10 +55,10 @@ function makeRecord(overrides = {}) {
 
 function makeFixture(rows) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rcc-loader-repair-test-'));
-  fs.mkdirSync(path.join(root, 'netlify', 'functions', 'lib'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'functions', 'api', 'lib'), { recursive: true });
   const manifest = writeCatalog(rows, root);
   fs.writeFileSync(
-    path.join(root, 'netlify', 'functions', 'lib', 'catalog-ids.json'),
+    path.join(root, 'functions', 'api', 'lib', 'catalog-ids.json'),
     JSON.stringify(rows.map(row => row.id)) + '\n'
   );
   return { root, manifest };
@@ -70,8 +70,8 @@ function fileSnapshot(root) {
   for (const name of fs.readdirSync(catalogDir).sort()) names.push('catalog/' + name);
   const result = {};
   for (const name of names) result[name] = fs.readFileSync(path.join(root, name)).toString('base64');
-  result['netlify/functions/lib/catalog-ids.json'] =
-    fs.readFileSync(path.join(root, 'netlify', 'functions', 'lib', 'catalog-ids.json')).toString('base64');
+  result['functions/api/lib/catalog-ids.json'] =
+    fs.readFileSync(path.join(root, 'functions', 'api', 'lib', 'catalog-ids.json')).toString('base64');
   return result;
 }
 

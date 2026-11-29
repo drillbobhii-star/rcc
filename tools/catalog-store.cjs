@@ -44,7 +44,7 @@ function writeCatalog(rows,root=defaultRoot){
   fs.writeFileSync(path.join(root,'scripts.json'),JSON.stringify(manifest,null,2)+'\n');
   const keep=new Set(parts.map(part=>path.basename(part.file)));
   for(const file of fs.readdirSync(dir))if(/^part-\d{3,}-[a-f0-9]{16}\.json$/.test(file)&&!keep.has(file))fs.unlinkSync(path.join(dir,file));
-  const idsFile=path.join(root,'netlify/functions/lib/catalog-ids.json');
+  const idsFile=path.join(root,'functions/api/lib/catalog-ids.json');
   if(fs.existsSync(path.dirname(idsFile)))fs.writeFileSync(idsFile,JSON.stringify(rows.map(row=>row.id))+'\n');
   return manifest;
 }

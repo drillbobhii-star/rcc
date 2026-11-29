@@ -177,7 +177,7 @@ jobs:
           add-paths: |
             catalog/
             scripts.json
-            netlify/functions/lib/catalog-ids.json
+            functions/api/lib/catalog-ids.json
           commit-message: "chore: expand RCC catalog with fresh scripts and Java examples"
           title: "RCC catalog expansion: new scripts + Java library"
           body: |
