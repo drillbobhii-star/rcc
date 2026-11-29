@@ -44,7 +44,7 @@ assert.match(client, /collector-status/);
 assert.match(client, /dispatchCollector/);
 assert.match(client, /Ejecutar ahora/);
 assert.match(api, /GITHUB_PAT/);
-assert.match(api, /actions\\/workflows/);
-assert.match(api, /requireAdmin\\(request, env\\)/);
+assert.ok(api.includes("/actions/workflows/") && api.includes("/dispatches"));
+assert.ok(api.includes("requireAdmin(request, env)"));
 
 console.log("RCC admin dashboard static checks passed.");
