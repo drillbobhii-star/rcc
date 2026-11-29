@@ -1,4 +1,4 @@
-import ids from "../../netlify/functions/lib/catalog-ids.json";
+import ids from "./lib/catalog-ids.json";
 import { appendBrowserCookie, readCookie, supabaseRequest, UUID_V4, type SupabaseEnv } from "../_shared/supabase";
 
 type Env = SupabaseEnv;
