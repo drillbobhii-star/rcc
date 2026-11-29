@@ -44,7 +44,7 @@ function fixtureRecord() {
 
 function makeFixture(rows) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rcc-public-source-test-'));
-  fs.mkdirSync(path.join(root, 'netlify', 'functions', 'lib'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'functions', 'api', 'lib'), { recursive: true });
   writeCatalog(rows, root);
   return root;
 }
@@ -53,7 +53,7 @@ function snapshot(root) {
   const files = [];
   for (const name of ['scripts.json']) files.push(name);
   for (const name of fs.readdirSync(path.join(root, 'catalog')).sort()) files.push(path.join('catalog', name));
-  const idsPath = path.join('netlify', 'functions', 'lib', 'catalog-ids.json');
+  const idsPath = path.join('functions', 'api', 'lib', 'catalog-ids.json');
   if (fs.existsSync(path.join(root, idsPath))) files.push(idsPath);
   return Object.fromEntries(files.map(name => [
     name,
