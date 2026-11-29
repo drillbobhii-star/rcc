@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       max_pages:
-        description: Maximum pages to request from each source
+        description: Maximum pages to request from each source (1–200; default 200)
         required: false
-        default: "25"
+        default: "200"
       target:
-        description: Maximum new catalog entries per run
+        description: Set to 0 to collect all available entries within source and job limits; otherwise caps at 10000
         required: false
-        default: "1500"
+        default: "0"
       include_code:
         description: Attempt to import source code (filtered; never executed)
         required: false
@@ -29,7 +29,7 @@ concurrency:
 jobs:
   bulk-import:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 360
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,8 +47,8 @@ jobs:
 
       - name: Import public Roblox script listings
         env:
-          RCC_BULK_MAX_PAGES: ${{ inputs.max_pages || '25' }}
-          RCC_BULK_TARGET: ${{ inputs.target || '1500' }}
+          RCC_BULK_MAX_PAGES: ${{ inputs.max_pages || '200' }}
+          RCC_BULK_TARGET: ${{ inputs.target || '0' }}
           RCC_BULK_IMPORT_INCLUDE_CODE: ${{ (github.event_name == 'schedule' || inputs.include_code == true) && '1' || '0' }}
           RCC_BULK_DELAY_MS: "1000"
           RSCRIPTS_API_KEY: ${{ secrets.RSCRIPTS_API_KEY }}

@@ -8,8 +8,10 @@ const { readCatalog, writeCatalog, MAX_PART_BYTES } = require('./catalog-store.c
 
 const USER_AGENT = 'RCC-Catalog-BulkImporter/1.0 (+https://github.com/drillbobhii-star/rcc)';
 const PAGE_SIZE = 20;
-const MAX_PAGES = clampInt(process.env.RCC_BULK_MAX_PAGES, 1, 200, 25);
-const TARGET = clampInt(process.env.RCC_BULK_TARGET, 1, 10000, 1500);
+const MAX_PAGES = clampInt(process.env.RCC_BULK_MAX_PAGES, 1, 200, 200);
+// A target of zero means: continue through all available provider pages, within job limits.
+const TARGET = parseTarget(process.env.RCC_BULK_TARGET, 3000);
+const TARGET_LIMIT = TARGET === 0 ? Number.POSITIVE_INFINITY : TARGET;
 const INCLUDE_CODE = process.env.RCC_BULK_IMPORT_INCLUDE_CODE === '1';
 const DRY_RUN = process.argv.includes('--dry-run');
 const WAIT_MS = clampInt(process.env.RCC_BULK_DELAY_MS, 250, 10000, 900);
@@ -68,6 +70,10 @@ function detectExecutorApis(value) {
 function clampInt(value, min, max, fallback) {
   const n = Number(value);
   return Number.isSafeInteger(n) && n >= min && n <= max ? n : fallback;
+}
+function parseTarget(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n >= 0 && n <= 10000 ? n : fallback;
 }
 function clean(value, max = 260) {
   return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -552,7 +558,7 @@ function scriptBloxRows(payload) {
 async function importScriptBlox(existing) {
   const added = [];
   const stats = metricsFor('ScriptBlox');
-  for (let page = 1; page <= MAX_PAGES && added.length < TARGET; page++) {
+  for (let page = 1; page <= MAX_PAGES && added.length < TARGET_LIMIT; page++) {
     const url = new URL('/api/script/fetch', SOURCES.scriptblox);
     url.search = new URLSearchParams({ page: String(page), max: String(PAGE_SIZE), mode: 'free', patched: '0' }).toString();
     const payload = await fetchJson(url);
@@ -564,7 +570,7 @@ async function importScriptBlox(existing) {
     }
     let pageCode = 0, pageMissing = 0, pageRejected = 0, pageAdded = 0;
     for (const row of rows) {
-      if (added.length >= TARGET) break;
+      if (added.length >= TARGET_LIMIT) break;
       const slug = String(row.slug || row._id || row.id || '');
       if (!slug) {
         stats.rejected++; pageRejected++;
@@ -614,7 +620,7 @@ async function importScriptBlox(existing) {
 async function importRobloxScripts(existing) {
   const added = [];
   const stats = metricsFor('RobloxScripts.com');
-  for (let page = 1; page <= MAX_PAGES && added.length < TARGET; page++) {
+  for (let page = 1; page <= MAX_PAGES && added.length < TARGET_LIMIT; page++) {
     const url = new URL('/api/v1/scripts', SOURCES.robloxscripts);
     url.search = new URLSearchParams({ access: 'free', sort: 'newest', page: String(page), limit: '50' }).toString();
     const payload = await fetchJson(url);
@@ -626,7 +632,7 @@ async function importRobloxScripts(existing) {
     if (!String(payload.meta?.attribution || '').toLowerCase().includes('robloxscripts.com')) throw new Error('RobloxScripts: falta la atribución oficial.');
     let pageCode = 0, pageMissing = 0, pageRejected = 0, pageAdded = 0;
     for (const row of payload.data) {
-      if (added.length >= TARGET) break;
+      if (added.length >= TARGET_LIMIT) break;
       const source = safeUrl(row.scriptPageUrl, ['robloxscripts.com', 'www.robloxscripts.com']);
       const rawUrl = safeUrl(row.rawScriptUrl, ['robloxscripts.com', 'www.robloxscripts.com']);
       if (!source || !rawUrl) {
@@ -668,7 +674,7 @@ async function importRScripts(existing) {
   const stats = metricsFor('Rscripts.net');
   if (!key) { console.warn('[Rscripts.net] Omitido: falta RSCRIPTS_API_KEY.'); return []; }
   const added = [];
-  for (let page = 1; page <= Math.min(MAX_PAGES, 200) && added.length < TARGET; page++) {
+  for (let page = 1; page <= Math.min(MAX_PAGES, 200) && added.length < TARGET_LIMIT; page++) {
     const url = new URL('/v1/scripts', SOURCES.rscripts);
     url.search = new URLSearchParams({ page: String(page), limit: '48', sort: 'newest', freeOnly: 'true', includeScript: String(INCLUDE_CODE) }).toString();
     const payload = await fetchJson(url, { Authorization: 'Bearer ' + key });
@@ -676,7 +682,7 @@ async function importRScripts(existing) {
     stats.listings += rows.length;
     let pageCode = 0, pageMissing = 0, pageRejected = 0, pageAdded = 0;
     for (const row of rows) {
-      if (added.length >= TARGET) break;
+      if (added.length >= TARGET_LIMIT) break;
       const source = 'https://rscripts.net/script/' + encodeURIComponent(String(row.slug || ''));
       const rawUrl = safeUrl(row.rawScript, ['rscripts.net', 'www.rscripts.net']);
       const risk = row.risk?.score;
@@ -733,7 +739,7 @@ async function importAllowlistedPages(existing) {
   stats.listings += urls.length;
   if (!urls.length) console.log('[Web allowlist] Sin URLs configuradas en RCC_BULK_SOURCE_URLS.');
   for (const value of urls) {
-    if (added.length >= TARGET) break;
+    if (added.length >= TARGET_LIMIT) break;
     const url = safeUrl(value, ['wearedevs.net', 'www.wearedevs.net', 'rscripts.info', 'www.rscripts.info', 'pastebin.com', 'www.pastebin.com']);
     if (!url) { console.warn('URL externa ignorada: dominio o protocolo no permitido.'); stats.rejected++; continue; }
     try {
@@ -818,9 +824,9 @@ async function main() {
       reports.push({ source: name, added: 0, status: 'error', error: error.message });
       console.warn(name + ': ' + error.message);
     }
-    if (collected.length >= TARGET) break;
+    if (collected.length >= TARGET_LIMIT) break;
   }
-  if ((process.env.SERPER_API_KEY || process.env.TAVILY_API_KEY) && collected.length < TARGET) {
+  if ((process.env.SERPER_API_KEY || process.env.TAVILY_API_KEY) && collected.length < TARGET_LIMIT) {
     try {
       const urls = await searchWebUrls();
       console.log('Búsqueda web: ' + urls.length + ' URLs de repositorios/proyectos permitidos encontradas; no se importan binarios ni código sin licencia.');
@@ -841,6 +847,8 @@ async function main() {
   console.log(JSON.stringify({
     dryRun: DRY_RUN,
     includeCode: INCLUDE_CODE,
+    target: TARGET === 0 ? 'all_available' : TARGET,
+    maxPagesPerSource: MAX_PAGES,
     catalogBefore: catalog.length,
     discovered: collected.length,
     added: unique.length,
@@ -855,5 +863,5 @@ if (require.main === module) main().catch(error => { console.error(error.stack |
 module.exports = {
   makeEntry, safeUrl, extractCode, looksLikeCode, extractCodeFromHtml,
   normalizedCode, buildIndex, detectExecutorApis, parseLoadstringHttpGetLoader,
-  isAllowedLoaderUrl, looksLikeLuaSource, resolveLoaderHttpGet, prepareImportedCode
+  isAllowedLoaderUrl, looksLikeLuaSource, resolveLoaderHttpGet, prepareImportedCode, parseTarget
 };

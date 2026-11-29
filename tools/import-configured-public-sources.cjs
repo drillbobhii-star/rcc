@@ -17,8 +17,8 @@ const { discoverConfiguredSourceUrls } = require('./discover-configured-public-s
 const MAX_BYTES = 150000;
 const MAX_REDIRECTS = 3;
 const TRANSIENT_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
-const DEFAULT_MAX_URLS = 20;
-const DEFAULT_TARGET = 100;
+const DEFAULT_MAX_URLS = 2000;
+const DEFAULT_TARGET = 2000;
 const DEFAULT_DELAY_MS = 1200;
 const DENIED = /\b(keylogger|stealer|credential.?theft|cookie.?steal|token.?steal|password.?steal|phishing|ransomware|malware|backdoor|rat\b|grabber|free.?robux|account.?takeover)\b/i;
 
@@ -328,9 +328,9 @@ async function importConfiguredPublicSources(options = {}) {
     : parseAllowedHosts(options.indexAllowedHosts ?? process.env.RCC_PUBLIC_SOURCE_INDEX_ALLOWED_HOSTS);
   const urls = parseList(configuredUrls);
   const indexUrls = parseList(configuredIndexUrls);
-  const maxUrls = clampInt(options.maxUrls, 1, 100, DEFAULT_MAX_URLS);
-  const maxIndexes = clampInt(options.maxIndexes, 1, 20, 5);
-  const target = clampInt(options.target, 1, 500, DEFAULT_TARGET);
+  const maxUrls = clampInt(options.maxUrls, 1, 2000, DEFAULT_MAX_URLS);
+  const maxIndexes = clampInt(options.maxIndexes, 1, 50, 20);
+  const target = clampInt(options.target, 1, 2000, DEFAULT_TARGET);
   const delayMs = clampInt(options.delayMs, 0, 10000, DEFAULT_DELAY_MS);
   const apply = options.apply === true;
   const sleepImpl = options.sleepImpl || sleep;
@@ -571,8 +571,8 @@ async function importConfiguredPublicSources(options = {}) {
 async function main() {
   const root = path.resolve(__dirname, '..');
   const rows = readCatalog(root);
-  const maxUrls = clampInt(process.env.RCC_PUBLIC_SOURCE_MAX_URLS, 1, 100, DEFAULT_MAX_URLS);
-  const target = clampInt(process.env.RCC_PUBLIC_SOURCE_TARGET, 1, 500, DEFAULT_TARGET);
+  const maxUrls = clampInt(process.env.RCC_PUBLIC_SOURCE_MAX_URLS, 1, 2000, DEFAULT_MAX_URLS);
+  const target = clampInt(process.env.RCC_PUBLIC_SOURCE_TARGET, 1, 2000, DEFAULT_TARGET);
   const delayMs = clampInt(process.env.RCC_PUBLIC_SOURCE_DELAY_MS, 250, 10000, DEFAULT_DELAY_MS);
   const apply = process.env.RCC_PUBLIC_SOURCE_APPLY === '1' || process.argv.includes('--apply');
 

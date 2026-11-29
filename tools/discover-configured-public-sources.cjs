@@ -102,7 +102,7 @@ function isDomainRejection(reason) {
 async function discoverConfiguredSourceUrls(options = {}) {
   const indexUrls = Array.isArray(options.indexUrls) ? options.indexUrls : [];
   const maxIndexes = Number.isSafeInteger(options.maxIndexes) && options.maxIndexes >= 1
-    ? Math.min(options.maxIndexes, 20)
+    ? Math.min(options.maxIndexes, 50)
     : 5;
   if (typeof options.fetchIndex !== 'function') {
     throw new TypeError('discoverConfiguredSourceUrls requiere fetchIndex.');
