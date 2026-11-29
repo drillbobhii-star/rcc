@@ -20,7 +20,7 @@ const COLLECTORS = {
 function json(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store, max-age=0", "Pragma": "no-cache" } });
 }
-function baseUrl(env: Env) { return (env.SUPABASE_URL || PROJECT_URL).replace(/\\/+$/, ""); }
+function baseUrl(env: Env) { return (env.SUPABASE_URL || PROJECT_URL).replace(/\/+$/, ""); }
 function serviceHeaders(env: Env) {
   if (!env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("Falta SUPABASE_SERVICE_ROLE_KEY en Pages.");
   return { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json" };
