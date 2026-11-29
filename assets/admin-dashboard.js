@@ -443,6 +443,63 @@
     if (run.status !== "completed") return collectorLabels[run.status] || run.status || "Estado desconocido";
     return run.conclusion === "success" ? "Completada correctamente" : run.conclusion === "failure" ? "Falló" : run.conclusion === "cancelled" ? "Cancelada" : "Terminó: " + (run.conclusion || "sin conclusión");
   }
+
+  function renderCollectorSchedule(schedule) {
+    const enabled = $("collectorScheduleEnabled");
+    if (!enabled) return;
+    enabled.checked = schedule.enabled === true;
+    let unit = 60, amount = Number(schedule.intervalMinutes || 1440);
+    if (amount % 1440 === 0) { unit = 86400; amount /= 1440; }
+    else if (amount % 60 === 0) { unit = 3600; amount /= 60; }
+    $("collectorScheduleUnit").value = String(unit);
+    $("collectorScheduleEvery").value = String(amount);
+    document.querySelectorAll('input[name="collectorScheduleTarget"]').forEach(input => {
+      input.checked = (schedule.collectors || []).includes(input.value);
+    });
+    const state = $("collectorScheduleState");
+    state.textContent = schedule.enabled ? "Activa" : "Desactivada";
+    state.className = "pill " + (schedule.enabled ? "ok" : "muted");
+    const info = $("collectorScheduleInfo");
+    if (schedule.enabled && schedule.nextRunAt) {
+      info.textContent = "Próxima ejecución prevista: " + new Date(schedule.nextRunAt).toLocaleString() + ". La hora puede variar unos minutos por la cola de GitHub Actions.";
+    } else {
+      info.textContent = schedule.configured ? "Programación guardada y desactivada." : "Aún no hay una programación guardada.";
+    }
+  }
+  async function loadCollectorSchedule() {
+    try {
+      const schedule = await api("?action=collector-schedule");
+      renderCollectorSchedule(schedule);
+    } catch (error) {
+      $("collectorScheduleState").textContent = "No disponible";
+      $("collectorScheduleState").className = "pill muted";
+      $("collectorScheduleInfo").textContent = "No se pudo cargar la programación: " + error.message;
+    }
+  }
+  async function saveCollectorSchedule(forceDisabled = false) {
+    const button = $("saveCollectorSchedule");
+    button.disabled = true; button.textContent = "Guardando…";
+    try {
+      const amount = Number($("collectorScheduleEvery").value);
+      const unit = Number($("collectorScheduleUnit").value);
+      const intervalMinutes = amount * unit / 60;
+      const collectors = [...document.querySelectorAll('input[name="collectorScheduleTarget"]:checked')].map(input => input.value);
+      const enabled = forceDisabled ? false : $("collectorScheduleEnabled").checked;
+      if (!Number.isInteger(amount) || amount < 1 || !Number.isInteger(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 43200) {
+        throw new Error("El intervalo debe equivaler a entre 15 minutos y 30 días.");
+      }
+      if (!collectors.length) throw new Error("Selecciona al menos un recolector.");
+      const result = await postAction({ action: "saveCollectorSchedule", enabled, intervalMinutes, collectors });
+      renderCollectorSchedule(result.schedule);
+      setStatus(enabled ? "Programación automática guardada." : "Programación guardada y desactivada.");
+    } catch (error) {
+      $("collectorScheduleInfo").textContent = error.message;
+      setStatus(error.message, true);
+    } finally {
+      button.disabled = false; button.textContent = "Guardar programación";
+    }
+  }
+
   async function loadCollectors(silent = false) {
     const notice = $("collectorConfigNotice");
     const grid = $("collectorGrid");
@@ -517,6 +574,7 @@
       const result = await postAction({ action: "dispatchCollector", collector: id });
       setStatus(result.message || "Ejecución enviada.");
       await loadCollectors(false);
+      await loadCollectorSchedule();
     } catch (error) { setStatus(error.message, true); }
     finally { button.disabled = false; button.textContent = "▶ Ejecutar ahora"; }
   }
@@ -554,6 +612,8 @@
 
   $("refreshAdmin").addEventListener("click", () => { void loadDashboard(false); });
   $("refreshCollectors")?.addEventListener("click", () => { void loadCollectors(false); });
+  $("saveCollectorSchedule")?.addEventListener("click", () => { void saveCollectorSchedule(false); });
+  $("disableCollectorSchedule")?.addEventListener("click", () => { $("collectorScheduleEnabled").checked = false; void saveCollectorSchedule(true); });
   $("globalSearch").addEventListener("input", render);
   $("userSort")?.addEventListener("change",render); $("userFilter")?.addEventListener("change",render);
   $("adminLogout").addEventListener("click", async () => {
