@@ -3,18 +3,6 @@ name: Validate RCC catalog, assistant and discovery feed
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "index.html"
-      - "assets/**"
-      - "catalog/**"
-      - "community-feed.json"
-      - "scripts.json"
-      - "tools/**"
-      - "docs/**"
-      - "rocio-informacion.html"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/**"
   workflow_dispatch:
 
 concurrency:
