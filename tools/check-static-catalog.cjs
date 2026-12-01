@@ -103,7 +103,8 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   const expectedFirst=expectedLoaded.find(row=>row.id===all[0].id);
   assert.equal(all[0].catalog_section,expectedFirst.catalog_section,'Roblox Studio imports must retain their normalized section');
   assert.equal(typeof all[0].search,'string');
-  assert(all[0].search.includes(String(all[0].name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')));
+  const normalizedName=String(all[0].name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  assert(all[0].search.startsWith(normalizedName.slice(0,40)),'Compact search text must start with the normalized script name');
 
   // Opening one ficha loads only its metadata shard and its one content shard.
   const sample=all.find(row=>typeof row.content_file==='string');
