@@ -118,4 +118,4 @@ const assertBrowserCatalog=loaded=>{
    assert.throws(()=>writeCatalog([{id:'large',code:'x'.repeat(MAX_PART_BYTES)}],temp),/exceeds the part limit/);
  }finally{fs.rmSync(temp,{recursive:true,force:true});}
  console.log(`Static catalog OK: ${catalog.length} entries, ${manifest.parts.length} parts, max ${(Math.max(...manifest.parts.map(p=>p.bytes))/1024/1024).toFixed(3)} MiB; full browser load, failure/retry, integrity and 25 MiB source limit.`);
-})().catch(error=>{console.error(error.message);process.exitCode=1;});
+})().catch(error=>{console.error(error.stack||error.message);process.exitCode=1;});
