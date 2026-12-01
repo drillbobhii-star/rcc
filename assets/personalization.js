@@ -1,15 +1,15 @@
 /* Browser appearance preferences are optional; unavailable storage never blocks the catalog. */
 (() => {
   const presets = {
-    orange: {name:'Naranja y blanco', accent:'#ad4515', bg:'#fff6ee', surface:'#fffdf9', radius:'24px'},
-    sky: {name:'Cielo', accent:'#24618e', bg:'#eff7fc', surface:'#ffffff', radius:'24px'},
-    monochrome: {name:'Diagonal blanco y negro', accent:'#f5f5f2', bg:'#111113', surface:'#202023', radius:'24px'},
-    blue: {name:'Azul glass', accent:'#a8cefa', bg:'#0c1727', surface:'#142c46', radius:'24px'},
-    black: {name:'Negro glass', accent:'#b7d9ef', bg:'#090909', surface:'#181818', radius:'24px'},
-    ios: {name:'iOS', accent:'#9ec9f5', bg:'#101a26', surface:'#172635', radius:'24px'},
-    android: {name:'Android', accent:'#c1d6a4', bg:'#171d16', surface:'#263024', radius:'30px'},
-    hyper: {name:'HyperOS', accent:'#edbda1', bg:'#241b20', surface:'#34282d', radius:'20px'},
-    nothing: {name:'Nothing', accent:'#f2a69c', bg:'#1c1c1e', surface:'#28282b', radius:'6px'}
+    orange: {name:'Naranja y blanco', accent:'#ad4515', accentSecondary:'#e28c47', accentTertiary:'#557c8a', bg:'#fff6ee', surface:'#fffdf9', text:'#3c291d', muted:'#8b6b59', radius:'24px', colorScheme:'light'},
+    sky: {name:'Cielo', accent:'#24618e', accentSecondary:'#68a4ca', accentTertiary:'#c48b4c', bg:'#eff7fc', surface:'#ffffff', text:'#20384d', muted:'#5c7183', radius:'24px', colorScheme:'light'},
+    monochrome: {name:'Diagonal blanco y negro', accent:'#f5f5f2', accentSecondary:'#a6a6a0', accentTertiary:'#d7d7d0', bg:'#111113', surface:'#202023', text:'#f5f5f2', muted:'#b5b5b2', radius:'24px', colorScheme:'dark'},
+    blue: {name:'Azul glass', accent:'#a8cefa', accentSecondary:'#66d6d3', accentTertiary:'#ba9cff', bg:'#0c1727', surface:'#142c46', text:'#e8f1fb', muted:'#9eb6d0', radius:'24px', colorScheme:'dark'},
+    black: {name:'Negro glass', accent:'#b7d9ef', accentSecondary:'#89aab8', accentTertiary:'#888d95', bg:'#090909', surface:'#181818', text:'#eff3f7', muted:'#aeb9c2', radius:'24px', colorScheme:'dark'},
+    ios: {name:'iOS', accent:'#9ec9f5', accentSecondary:'#83c5cb', accentTertiary:'#c9b68d', bg:'#101a26', surface:'#172635', text:'#edf4fa', muted:'#aabecb', radius:'24px', colorScheme:'dark'},
+    android: {name:'Android', accent:'#c1d6a4', accentSecondary:'#8cb69c', accentTertiary:'#d1b17e', bg:'#171d16', surface:'#263024', text:'#eaf1e3', muted:'#a7b59e', radius:'30px', colorScheme:'dark'},
+    hyper: {name:'HyperOS', accent:'#edbda1', accentSecondary:'#c29be1', accentTertiary:'#f0a0aa', bg:'#241b20', surface:'#34282d', text:'#f6e9e7', muted:'#c2a9ac', radius:'20px', colorScheme:'dark'},
+    nothing: {name:'Nothing', accent:'#f2a69c', accentSecondary:'#ededed', accentTertiary:'#a6a0a2', bg:'#1c1c1e', surface:'#28282b', text:'#f3f0f0', muted:'#aaa5a5', radius:'6px', colorScheme:'dark'}
   };
   const defaults = {paletteVersion:2, theme:'black', accent:presets.black.accent, customBg:null, bgTextColor:presets.black.accent, bgTextOpacity:28, bgTextBlur:12, glass:78, density:'comfortable', motion:true, corners:24, scale:100, blur:22, sound:false, volume:25};
   let state = {...defaults};
@@ -62,6 +62,10 @@
   window.addEventListener('resize', scheduleScrollTint, {passive:true});
   const panel = document.getElementById('personalization');
   const trigger = document.getElementById('appearanceToggle');
+  function setThemeToken(name, value) {
+    root.style.setProperty(name, value);
+    document.body.style.setProperty(name, value);
+  }
   const accent = document.getElementById('accentColor');
   const backgroundColor = document.getElementById('backgroundColor');
   const backgroundTextColor = document.getElementById('backgroundTextColor');
@@ -76,7 +80,7 @@
     document.body.dataset.density = state.density;
     document.body.classList.toggle('ios-glass', state.theme === 'ios');
     document.body.classList.toggle('motion-paused', !state.motion);
-    root.style.setProperty('--bg', state.customBg || preset.bg);
+    setThemeToken('--bg', state.customBg || preset.bg);
     root.style.setProperty('--bg-decoration-color', state.bgTextColor);
     root.style.setProperty('--bg-decoration-opacity', String(state.bgTextOpacity / 100 * 0.28));
     root.style.setProperty('--bg-decoration-blur', state.bgTextBlur + 'px');
@@ -87,9 +91,38 @@
     document.getElementById('backgroundTextOpacityValue').value = state.bgTextOpacity + '%';
     document.getElementById('backgroundTextBlurValue').value = state.bgTextBlur + ' px';
     updateScrollTint();
-    root.style.setProperty('--surface', preset.surface);
-    root.style.setProperty('--accent', state.accent);
-    root.style.setProperty('--text', ['sky','orange'].includes(state.theme) ? '#352317' : '#eef2f7');
+    const border = `color-mix(in srgb, ${state.accent} 23%, transparent)`;
+    const borderStrong = `color-mix(in srgb, ${state.accent} 42%, transparent)`;
+    const secondaryBorder = `color-mix(in srgb, ${preset.accentSecondary} 42%, transparent)`;
+    const cardGlass = `color-mix(in srgb, ${preset.surface} ${state.glass}%, transparent)`;
+    setThemeToken('--surface', preset.surface);
+    setThemeToken('--surface-2', `color-mix(in srgb, ${preset.surface} 86%, ${state.accent})`);
+    setThemeToken('--accent', state.accent);
+    setThemeToken('--accent-secondary', preset.accentSecondary);
+    setThemeToken('--accent-tertiary', preset.accentTertiary);
+    setThemeToken('--accent-strong', `color-mix(in srgb, ${state.accent} 82%, ${preset.text})`);
+    setThemeToken('--text', preset.text);
+    setThemeToken('--muted', preset.muted);
+    setThemeToken('--border-glass', border);
+    setThemeToken('--border-strong', borderStrong);
+    setThemeToken('--border-hover', secondaryBorder);
+    setThemeToken('--card-glass', cardGlass);
+    setThemeToken('--bg-glass', cardGlass);
+    setThemeToken('--forge-bg', state.customBg || preset.bg);
+    setThemeToken('--forge-panel', preset.surface);
+    setThemeToken('--forge-panel-2', `color-mix(in srgb, ${preset.surface} 86%, ${state.accent})`);
+    setThemeToken('--forge-line', border);
+    setThemeToken('--forge-line-strong', borderStrong);
+    setThemeToken('--forge-text', preset.text);
+    setThemeToken('--forge-muted', preset.muted);
+    setThemeToken('--forge-lime', state.accent);
+    setThemeToken('--forge-lime-deep', `color-mix(in srgb, ${state.accent} 82%, ${preset.text})`);
+    setThemeToken('--forge-coral', preset.accentSecondary);
+    setThemeToken('--forge-sky', preset.accentTertiary);
+    setThemeToken('--rcc-neo-line', border);
+    setThemeToken('--rcc-neo-panel', cardGlass);
+    setThemeToken('--rcc-neo-panel-strong', `color-mix(in srgb, ${preset.surface} 94%, transparent)`);
+    document.body.style.colorScheme = preset.colorScheme;
     root.style.setProperty('--ui-radius', state.corners + 'px');
     root.style.setProperty('--glass-blur', state.blur + 'px');
     root.style.fontSize = state.scale + '%';
@@ -108,7 +141,7 @@
     document.getElementById('appearanceStatus').textContent = message;
   }
   document.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => {
-    state.theme = button.dataset.theme; state.accent = presets[state.theme].accent; apply();
+    state.theme = button.dataset.theme; state.accent = presets[state.theme].accent; state.customBg = null; state.bgTextColor = presets[state.theme].accent; apply();
   }));
   backgroundColor.addEventListener('input', () => { state.customBg = backgroundColor.value; apply(); });
   document.getElementById('resetBackgroundColor').addEventListener('click', () => { state.customBg = null; apply(); });
@@ -152,7 +185,7 @@
     panel.open = !panel.open;
     if (panel.open) {
       if (typeof closeSidebar === 'function') closeSidebar();
-      panel.scrollIntoView({block:'start', behavior:'instant'});
+      // Opening preferences must not move the visitor away from their current reading position.
       panel.querySelector('summary').focus({preventScroll:true});
     }
   });
