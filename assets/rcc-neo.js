@@ -43,6 +43,15 @@
     else companion.removeAttribute('open');
   }
   welcome?.addEventListener('click', event => { if (event.target === welcome) closeWelcome(); });
+  welcome?.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const focusable = [...welcome.querySelectorAll('button:not([disabled]),a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+      .filter(node => !node.closest('[hidden]') && node.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
   welcome?.querySelectorAll('[data-rcc-welcome-close]').forEach(button => button.addEventListener('click', () => closeWelcome()));
   welcome?.querySelectorAll('[data-rcc-welcome-enter]').forEach(button => button.addEventListener('click', goHome));
   welcome?.querySelector('[data-rcc-welcome-next]')?.addEventListener('click', stepTwo);
