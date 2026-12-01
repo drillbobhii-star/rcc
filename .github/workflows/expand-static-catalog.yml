@@ -83,38 +83,60 @@ jobs:
           const fs = require('node:fs');
           const path = require('node:path');
           const crypto = require('node:crypto');
+          const { readCatalog } = require('./tools/catalog-store.cjs');
           const manifest = JSON.parse(fs.readFileSync('scripts.json', 'utf8'));
-          if (!manifest || manifest.format !== 'rcc-catalog-v1' || !Array.isArray(manifest.parts)) {
+          if (!manifest || !['rcc-catalog-v1', 'rcc-catalog-v2'].includes(manifest.format) || !Array.isArray(manifest.parts)) {
             throw new Error('Unexpected RCC catalog manifest format');
           }
-          const repaired = [];
-          for (const part of manifest.parts) {
-            const oldPath = path.join('.', part.file);
-            const raw = fs.readFileSync(oldPath);
-            const rows = JSON.parse(raw.toString('utf8'));
-            if (!Array.isArray(rows) || rows.length !== part.count) {
-              throw new Error('Catalog part content/count mismatch: ' + part.file);
+
+          function normalizeParts(parts, directory) {
+            if (!Array.isArray(parts)) throw new Error('Invalid part list: ' + directory);
+            const prefix = directory + '/';
+            const repaired = [];
+            for (const part of parts) {
+              if (!part || typeof part.file !== 'string' || !part.file.startsWith(prefix)) {
+                throw new Error('Invalid catalog part path: ' + (part && part.file));
+              }
+              const basename = part.file.slice(prefix.length);
+              if (basename !== path.basename(basename) || !/^part-\d{3,}-[a-f0-9]{16}\.json$/.test(basename)) {
+                throw new Error('Invalid catalog part filename: ' + part.file);
+              }
+              const oldPath = path.join(directory, basename);
+              const raw = fs.readFileSync(oldPath);
+              const rows = JSON.parse(raw.toString('utf8'));
+              if (!Array.isArray(rows) || rows.length !== part.count) {
+                throw new Error('Catalog part content/count mismatch: ' + part.file);
+              }
+              const hash = crypto.createHash('sha256').update(raw).digest('hex').slice(0, 16);
+              const file = prefix + basename.replace(/-[a-f0-9]{16}\.json$/, '-' + hash + '.json');
+              const nextPath = path.join('.', file);
+              if (nextPath !== oldPath) {
+                if (fs.existsSync(nextPath)) {
+                  if (!fs.readFileSync(nextPath).equals(raw)) throw new Error('Conflicting normalized catalog shard: ' + file);
+                  fs.unlinkSync(oldPath);
+                } else {
+                  fs.renameSync(oldPath, nextPath);
+                }
+              }
+              repaired.push({ file, count: rows.length, bytes: raw.length });
             }
-            const hash = crypto.createHash('sha256').update(raw).digest('hex').slice(0, 16);
-            const file = part.file.replace(/-[a-f0-9]{16}\.json$/, '-' + hash + '.json');
-            const nextPath = path.join('.', file);
-            if (nextPath !== oldPath) fs.renameSync(oldPath, nextPath);
-            repaired.push({ file, count: rows.length, bytes: raw.length });
+            return repaired;
           }
-          const allIds = new Set();
-          let total = 0;
-          for (const part of repaired) {
-            const rows = JSON.parse(fs.readFileSync(path.join('.', part.file), 'utf8'));
-            for (const row of rows) {
-              if (!row || !row.id || allIds.has(row.id)) throw new Error('Missing or duplicate catalog ID: ' + (row && row.id));
-              allIds.add(row.id);
-            }
-            total += rows.length;
+
+          manifest.parts = normalizeParts(manifest.parts, 'catalog');
+          if (manifest.format === 'rcc-catalog-v2') {
+            manifest.content_parts = normalizeParts(manifest.content_parts, 'catalog-content');
           }
-          if (total !== manifest.total) throw new Error('Catalog manifest total mismatch: ' + total + ' != ' + manifest.total);
-          manifest.parts = repaired;
           fs.writeFileSync('scripts.json', JSON.stringify(manifest, null, 2) + '\n');
-          console.log('Catalog checksums normalized; validated ' + total + ' existing records.');
+
+          const rows = readCatalog();
+          if (rows.length !== manifest.total) throw new Error('Catalog manifest total mismatch: ' + rows.length + ' != ' + manifest.total);
+          console.log(
+            'Catalog checksums normalized; validated',
+            rows.length, 'records;',
+            manifest.parts.length, 'metadata parts;',
+            (manifest.content_parts || []).length, 'content parts.'
+          );
           NODE
 
       - name: Import recent free ScriptBlox publications
