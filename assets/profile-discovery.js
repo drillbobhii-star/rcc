@@ -115,7 +115,7 @@
     message.textContent=append?'Cargando más sugerencias…':'';
     try{
       const sb=await window.rccSupabaseReady,ownId=await getSessionId(sb);
-      let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id').range(suggestionPage*20,suggestionPage*20+19);
+      let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id');
       if(ownId)q=q.neq('user_id',ownId);
       const {data,error}=await q.range(suggestionPage*20,suggestionPage*20+20).abortSignal(AbortSignal.timeout(10000));
       await prefs;if(rev!==suggestionsRevision)return;if(error)throw error;
@@ -153,7 +153,7 @@
   input.oninput=()=>{clearTimeout(timer);clearTimeout(quickTimer);quickController?.abort();quickRevision++;controller?.abort();revision++;quickBox.hidden=false;input.setAttribute('aria-expanded','true');suggestedProfiles=[];quickLoading=true;renderQuickSuggestions();quickTimer=setTimeout(()=>loadQuickSuggestions(),220);timer=setTimeout(()=>loadProfiles(),280);};
   document.addEventListener('pointerdown',event=>{if(!event.target.closest('.wb-profile-search'))hideQuickSuggestions();});
   $('wbRefresh').onclick=()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();};
-  function open(query=''){document.body.classList.add('social-people','rcc-directory-open');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');document.body.classList.add('rcc-directory-open');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});}
+  function open(query=''){document.body.classList.add('social-people');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');document.body.classList.add('rcc-directory-open');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});}
   window.RCCPeople={open,refresh:()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();}};
   $('wbCommunity').onclick=()=>open();
   suggestions();
