@@ -48,8 +48,8 @@
   }
   function normalizeIndexRow(row){
     if(!row||typeof row.id!=='string'||!row.id||typeof row.name!=='string'||!row.name||typeof row.platform!=='string'||typeof row.type!=='string'||typeof row.device!=='string')throw Error('Registro de índice inválido');
-    if(!metadataParts.has(row.record_file))throw Error('Referencia de metadatos inválida: '+row.id);
-    if(row.content_file!=null&&(!contentPath.test(row.content_file)||!contentParts.has(row.content_file)||typeof row.content_hash!=='string'||! /^[a-f0-9]{64}$/.test(row.content_hash)))throw Error('Referencia de código inválida: '+row.id);
+    if(typeof row.record_file!=='string'||!metadataPath.test(row.record_file)||(metadataParts.size&&!metadataParts.has(row.record_file)))throw Error('Referencia de metadatos inválida: '+row.id);
+    if(row.content_file!=null&&(!contentPath.test(row.content_file)||(contentParts.size&&!contentParts.has(row.content_file))||typeof row.content_hash!=='string'||! /^[a-f0-9]{64}$/.test(row.content_hash)))throw Error('Referencia de código inválida: '+row.id);
     return row;
   }
   async function loadManifest(){
@@ -92,9 +92,13 @@
       if(indexDescriptors.reduce((sum,entry)=>sum+entry.count,0)!==value.total)throw Error('Total del índice inválido');
       if(!legacyMode&&value.initial.count!==value.initial_count)throw Error('Índice inicial inválido');
       metadataParts.clear();
-      for(const [key,item] of descriptorMap(value.record_parts,metadataPath,'metadatos'))metadataParts.set(key,item);
+      if(Array.isArray(value.record_parts)){
+        for(const [key,item] of descriptorMap(value.record_parts,metadataPath,'metadatos'))metadataParts.set(key,item);
+      }
       contentParts.clear();
-      for(const [key,item] of descriptorMap(value.content_parts,contentPath,'contenido'))contentParts.set(key,item);
+      if(Array.isArray(value.content_parts)){
+        for(const [key,item] of descriptorMap(value.content_parts,contentPath,'contenido'))contentParts.set(key,item);
+      }
       if(!legacyMode&&(!value.facets||!value.facets.stats||value.facets.stats.total!==value.total))throw Error('Facetas del índice inválidas');
       return value;
     })().catch(error=>{manifestPromise=null;indexManifest=null;throw error;});
@@ -190,6 +194,16 @@
     return allIndexPromise;
   }
 
+  async function ensureDetailManifest(){
+    if(metadataParts.size&&contentParts.size)return;
+    const manifest=await json('scripts.json');
+    if(manifest.format!=='rcc-catalog-v2'||!Array.isArray(manifest.parts)||!Array.isArray(manifest.content_parts))throw Error('Manifiesto completo del catálogo inválido');
+    metadataParts.clear();
+    for(const [key,item] of descriptorMap(manifest.parts,metadataPath,'metadatos'))metadataParts.set(key,item);
+    contentParts.clear();
+    for(const [key,item] of descriptorMap(manifest.content_parts,contentPath,'contenido'))contentParts.set(key,item);
+  }
+
   async function fetchMetadataPart(file){
     const descriptor=metadataParts.get(file);
     if(!descriptor)throw Error('Fragmento de metadatos no declarado: '+file);
@@ -211,6 +225,7 @@
   async function loadMetadata(script){
     if(!script||typeof script.id!=='string')throw Error('Script inválido');
     if(script.__detailsLoaded===true)return script;
+    await ensureDetailManifest();
     const cached=metadataById.get(script.id);
     if(cached){
       Object.assign(script,cached,{__detailsLoaded:true});
