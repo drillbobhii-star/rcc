@@ -17,9 +17,10 @@ function compactIndexRow(row,originalOrder,metadataFile){
   const compatibility=row.compatibility||{};
   const review=row.review||null;
   const release=row.release||null;
+  const catalogSection=row.platform==='roblox'&&compatibility.verification==='source-imported'?'studio':(row.catalog_section||'all');
   const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
   const search=normalizeSearch([
-    row.name, row.description, row.game, row.platform, row.catalog_section,
+    row.name, row.description, row.game, row.platform, catalogSection,
     row.type, row.device, compatibility.runtime, compatibility.context,
     ...(Array.isArray(row.tags)?row.tags:[]),
     ...(Array.isArray(row.executors)?row.executors:[])
@@ -28,7 +29,7 @@ function compactIndexRow(row,originalOrder,metadataFile){
     id:row.id,
     name:row.name,
     platform:row.platform,
-    catalog_section:row.catalog_section||'all',
+    catalog_section:catalogSection,
     game:row.game||'',
     type:row.type,
     device:row.device,
