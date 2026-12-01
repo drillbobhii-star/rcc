@@ -109,6 +109,11 @@ const assertBrowserCatalog=loaded=>{
  try{
    const sample=[{id:'one',code:'-- áéíóú'.repeat(130000)},{id:'two',code:'-- Unicode ñ'.repeat(130000)}];
    const first=writeCatalog(sample,temp);assert.equal(first.format,'rcc-catalog-v2');assert.equal(first.parts.length,1);assert.equal(first.content_parts.length,2);assert.deepEqual(readCatalog(temp),sample);
+   const fixtureLoader=newLoader(async file=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(temp,file),'utf8'))}));
+   const metadata=await fixtureLoader.load();
+   assert.equal(metadata.length,sample.length);
+   assert.equal(typeof metadata[0].code,'undefined','Metadata must not include script source');
+   assert.equal(await fixtureLoader.loadCode(metadata[0]),sample[0].code,'Browser must fetch and resolve content from a separate shard');
    const second=writeCatalog(sample.slice(0,1),temp);assert.equal(second.parts.length,1);assert.equal(fs.readdirSync(path.join(temp,'catalog')).length,1);assert.equal(fs.readdirSync(path.join(temp,'catalog-content')).length,1);
    assert.throws(()=>writeCatalog([{id:'large',code:'x'.repeat(MAX_PART_BYTES)}],temp),/exceeds the part limit/);
  }finally{fs.rmSync(temp,{recursive:true,force:true});}
