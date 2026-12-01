@@ -16,6 +16,7 @@
   let allIndexPromise=null;
   let databasePromise=null;
   let indexManifest=null;
+  let legacyMode=false;
   let writesSincePrune=0;
 
   async function request(file,cache){
@@ -46,16 +47,42 @@
   async function loadManifest(){
     if(manifestPromise)return manifestPromise;
     manifestPromise=(async()=>{
-      const value=await json('catalog-index.json');
-      if(value.format!=='rcc-catalog-index-v1'||!Number.isInteger(value.total)||value.total<1||!Number.isInteger(value.initial_count)||value.initial_count<1||!value.initial||!indexPath.test(value.initial.file)||value.initial.count!==value.initial_count||!Number.isInteger(value.initial.bytes)||value.initial.bytes<2||!Array.isArray(value.parts))throw Error('Manifiesto del índice inválido');
+      let value;
+      try{
+        value=await json('catalog-index.json');
+        legacyMode=false;
+      }catch(error){
+        // Compatibility window: before the generated index PR is merged, fall back
+        // to only the first legacy metadata shard instead of downloading all shards.
+        if(!String(error.message||error).includes('404'))throw error;
+        const oldManifest=await json('scripts.json');
+        if(oldManifest.format!=='rcc-catalog-v2'||!Array.isArray(oldManifest.parts)||!Array.isArray(oldManifest.content_parts))throw error;
+        legacyMode=true;
+        value={
+          format:'rcc-catalog-index-legacy',
+          total:oldManifest.total,
+          initial_count:Math.min(50,oldManifest.parts[0]?.count||0),
+          initial:oldManifest.parts[0],
+          parts:oldManifest.parts.slice(1),
+          record_parts:oldManifest.parts,
+          content_parts:oldManifest.content_parts,
+          facets:null
+        };
+      }
+      const validFormat=value.format==='rcc-catalog-index-v1'||value.format==='rcc-catalog-index-legacy';
+      const validInitial=value.initial&&Number.isInteger(value.initial_count)&&value.initial_count>0&&Number.isInteger(value.initial.count)&&value.initial.count>=value.initial_count&&(legacyMode?metadataPath.test(value.initial.file):indexPath.test(value.initial.file));
+      if(!validFormat||!Number.isInteger(value.total)||value.total<1||!validInitial||!Number.isInteger(value.initial.bytes)||value.initial.bytes<2||!Array.isArray(value.parts))throw Error('Manifiesto del índice inválido');
+      if(!legacyMode&&value.initial.count!==value.initial_count)throw Error('El índice inicial debe contener exactamente las fichas iniciales');
       indexManifest=value;
       const indexDescriptors=[value.initial,...value.parts];
       indexParts.clear();
       for(const entry of indexDescriptors){
-        if(!entry||!indexPath.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<2||indexParts.has(entry.file))throw Error('Fragmento del índice inválido');
+        const pattern=legacyMode?metadataPath:indexPath;
+        if(!entry||!pattern.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<2||indexParts.has(entry.file))throw Error('Fragmento del índice inválido');
         indexParts.set(entry.file,entry);
       }
       if(indexDescriptors.reduce((sum,entry)=>sum+entry.count,0)!==value.total)throw Error('Total del índice inválido');
+      if(!legacyMode&&value.initial.count!==value.initial_count)throw Error('Índice inicial inválido');
       metadataParts.clear();
       for(const [key,item] of descriptorMap(value.record_parts,metadataPath,'metadatos'))metadataParts.set(key,item);
       contentParts.clear();
@@ -72,8 +99,18 @@
       promise=part(file).then(rows=>{
         if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento del índice inválido: '+file);
         const ids=new Set();
-        return rows.map(row=>{
-          const item=normalizeIndexRow(row);
+        return rows.map((row,index)=>{
+          let item;
+          if(legacyMode){
+            if(!row||typeof row.id!=='string'||typeof row.name!=='string')throw Error('Registro antiguo inválido: '+file);
+            metadataById.set(row.id,row);
+            const compatibility=row.compatibility||{};
+            const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
+            const search=[row.name,row.description,row.game,row.platform,row.catalog_section,row.type,row.device,compatibility.runtime,compatibility.context,...(row.tags||[]),...(row.executors||[])].filter(Boolean).join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
+            item={...row,description,search,record_file:file,original_order:index};
+          }else{
+            item=normalizeIndexRow(row);
+          }
           if(ids.has(item.id))throw Error('ID duplicado en índice: '+item.id);
           ids.add(item.id);
           return item;
@@ -118,8 +155,10 @@
     const manifest=await loadManifest();
     if(allIndexPromise)return allIndexPromise;
     allIndexPromise=(async()=>{
-      const all=await loadInitial();
+      const firstPart=await fetchIndexPart(manifest.initial.file,manifest.initial);
+      const all=firstPart.slice(0,manifest.initial_count);
       const seen=new Set(all.map(row=>row.id));
+      if(legacyMode)for(const row of firstPart.slice(manifest.initial_count)){if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);seen.add(row.id);all.push(row);}
       onProgress?.({loaded:all.length,total:manifest.total});
       if(all.length)onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
       for(let offset=0;offset<manifest.parts.length;offset+=3){
