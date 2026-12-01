@@ -1304,7 +1304,7 @@ function render(reset = true){
 }
 
 function executorWarning(script){
-  if(script.type!=='loadstring'&&!/loadstring|httpget/i.test(String(script.code||'')))return '';
+  if(script.type!=='loadstring'&&script.remote_loader!==true&&!/loadstring|httpget/i.test(String(script.code||'')))return '';
   return '<aside class="executor-warning" aria-label="Compatibilidad del ejecutor"><span class="executor-warning-icon" aria-hidden="true">!</span><div><strong>Requiere un ejecutor compatible</strong><p>Este código utiliza loadstring o HttpGet. En celular necesitas un ejecutor que admita estas funciones, como Delta o Fluxus. Comprueba su soporte y versión; la compatibilidad no está verificada.</p><button type="button" class="executor-help" data-open-executors>¿No tienes un ejecutor adecuado? Sí, ver opciones ↗</button></div></aside>';
 }
 
