@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id);
   const dialog=$('welcomeDialog');
   const search=$('search');
-  let step=0, returnFocus=null, completed=false, initialized=false, saveTimer, demoTimer, touched=false, automatic=false;
+  let step=0, returnFocus=null, completed=false, initialized=false, saveTimer, demoTimer, touched=false;
   let resolveBoot;
   const bootReady=new Promise(resolve=>{resolveBoot=resolve;});
   const scenes={
@@ -27,15 +27,15 @@
     $('tourNext').innerHTML=step===0?'Siguiente <span aria-hidden="true">→</span>':'Explorar la biblioteca <span aria-hidden="true">↗</span>';
     dialog.dataset.step=String(step);dialog.scrollTop=0;
   }
-  function openGuide(auto = false) {
+  function openGuide() {
     if(dialog.open) return;
-    automatic = auto === true;
     returnFocus=document.activeElement;step=0;scene('explore');renderStep();
     dialog.showModal();document.body.classList.add('welcome-open');
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.body.classList.contains('motion-paused')){
       let index=0;demoTimer=setInterval(()=>{if(step===0&&!document.hidden&&!document.body.classList.contains('motion-paused'))scene(['explore','appearance','tools'][++index%3]);},4800);
     }
   }
+  window.RCCGuidedTour = Object.freeze({ open: () => openGuide() });
   async function persist(keepalive=false) {
     if(!initialized) return;
     try {
@@ -49,7 +49,11 @@
     completed=true;dialog.close('finished');
     await bootReady;
     const saved=await persist();
-    if(!saved) window.RCCStudio.reply('Puedes explorar RCC. No se pudo guardar el recuerdo de esta visita; puedes abrir la presentación desde «Cómo usar RCC».');
+    if(!saved) {
+      const message='Puedes explorar RCC. No se pudo guardar el recuerdo de esta visita; la guía completa sigue disponible desde la presentación.';
+      if(window.RCCStudio?.reply) window.RCCStudio.reply(message);
+      else console.info('[RCC guide]',message);
+    }
   }
   $('tourNext').onclick=()=>{if(step===0){step=1;renderStep();$('welcomeTitle').focus({preventScroll:true});}else finish();};
   $('tourBack').onclick=()=>{step=0;renderStep();$('welcomeTitle').focus({preventScroll:true});};
@@ -60,10 +64,6 @@
     if(dialog.returnValue==='finished'){search.focus({preventScroll:true});}
     else returnFocus?.focus({preventScroll:true});
   });
-  $('welcomeHelp').addEventListener('click',()=>openGuide());
-  new MutationObserver(()=>{
-    if(automatic && dialog.open && !$('authEmail').hidden) dialog.close('session');
-  }).observe($('authEmail'),{attributes:true,attributeFilter:['hidden']});
   document.addEventListener('keydown',event=>{
     if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!dialog.open&&!$('studioPanel').open&&!document.querySelector('.modal.open')){event.preventDefault();search.focus();search.select();}
   });
@@ -86,17 +86,6 @@
           window.addEventListener('rcc:results',onReady,{once:true});
         }
       }
-    }
-    if (!completed && data?.completed === false && !touched) {
-      // Wait for the existing auth bootstrap; an unknown session never triggers a popup.
-      let timeout;
-      const signedIn = await Promise.race([
-        Promise.resolve(window.rccSessionReady).catch(()=>null),
-        new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),5000);})
-      ]);
-      clearTimeout(timeout);
-      if(signedIn === false && !completed && !touched && $('authEmail').hidden &&
-         !document.querySelector('dialog[open],.modal.open') && !document.body.classList.contains('lab-open')) openGuide(true);
     }
   }
   boot();
