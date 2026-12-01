@@ -1,4 +1,5 @@
 /* RCC NEO — capa visual accesible sobre la interfaz real */
+body.rcc-neo-welcome-open{overflow:hidden}
 body.rcc-neo-ui .sidebar{background:linear-gradient(180deg,rgba(17,21,39,.94),rgba(7,10,20,.97));border-right-color:rgba(153,139,255,.18);box-shadow:12px 0 50px rgba(0,0,0,.22)}
 body.rcc-neo-ui .brand{padding-bottom:20px}
 body.rcc-neo-ui .brand-symbol{filter:drop-shadow(0 0 12px rgba(153,139,255,.28))}
