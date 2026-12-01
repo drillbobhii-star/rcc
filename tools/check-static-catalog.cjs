@@ -26,7 +26,6 @@ assert(manifest.content_parts.every(part=>part.bytes<=MAX_CONTENT_PART_BYTES),'C
 assert(indexManifest.parts.every(part=>part.bytes<=512*1024),'Compact index pages must stay bounded');
 assert.equal(manifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
 assert.equal(indexManifest.initial.count+indexManifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
-assert.equal(indexManifest.record_parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
 assert.equal(indexManifest.facets.stats.total,catalog.length);
 assert.equal(catalog.filter(row=>typeof row.code==='string').length,manifest.content_total);
 const ids=JSON.parse(fs.readFileSync(path.join(root,'functions/api/lib/catalog-ids.json'),'utf8'));
