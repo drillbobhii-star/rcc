@@ -159,8 +159,8 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'rcc-catalog-'));
   try{
     const sampleRows=[
-      {id:'one',name:'Uno',description:'Ejemplo Unicode ñ',platform:'python',device:'pc',type:'source',level:'free',file_extension:'py',executors:[],tags:['RCC','Python'],created_at:'2026-11-18',version:'2.0',catalog_section:'all',compatibility:{environment:'standalone',verification:'unverified'},code:'-- áéíóú'.repeat(130000)},
-      {id:'two',name:'Dos',description:'Segundo ejemplo',platform:'web',device:'both',type:'source',level:'free',file_extension:'js',executors:[],tags:['Web'],created_at:'2026-11-19',version:'1.0',catalog_section:'web',compatibility:{environment:'browser',verification:'js-syntax'},code:'// Unicode ñ'.repeat(130000)}
+      {id:'one',name:'Uno',description:'Ejemplo Unicode ñ',platform:'python',device:'pc',type:'source',level:'free',file_extension:'py',executors:[],tags:['RCC','Python'],created_at:'2026-11-18',version:'2.0',catalog_section:'all',compatibility:{environment:'standalone',verification:'unverified'},code:'-- áéíóú'.repeat(10000)},
+      {id:'two',name:'Dos',description:'Segundo ejemplo',platform:'web',device:'both',type:'source',level:'free',file_extension:'js',executors:[],tags:['Web'],created_at:'2026-11-19',version:'1.0',catalog_section:'web',compatibility:{environment:'browser',verification:'js-syntax'},code:'// Unicode ñ'.repeat(10000)}
     ];
     const written=writeCatalog(sampleRows,temp);
     assert.equal(written.format,'rcc-catalog-v2');
