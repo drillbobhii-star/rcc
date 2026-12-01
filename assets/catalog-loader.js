@@ -1,8 +1,8 @@
 // Fast metadata-first catalog loader with per-script IndexedDB caching.
 (() => {
-  const partPath=/^catalog\\/part-\\d{3,}-[a-f0-9]{16}\\.json$/;
-  const contentPartPath=/^catalog-content\\/part-\\d{3,}-[a-f0-9]{16}\\.json$/;
-  const rootPath=file=>'/'+file.replace(/^\\/+/, '');
+  const partPath=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+  const contentPartPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+  const rootPath=file=>'/'+file.replace(/^\/+/, '');
   const contentParts=new Map();
   const contentRequests=new Map();
   let databasePromise=null;
