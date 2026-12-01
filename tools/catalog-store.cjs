@@ -7,6 +7,130 @@ const MAX_PART_BYTES=2*1024*1024;
 const MAX_CONTENT_PART_BYTES=256*1024;
 const PART_PATTERN=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 const CONTENT_PART_PATTERN=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+const INDEX_PART_SIZE=500;
+const INITIAL_INDEX_SIZE=50;
+const INDEX_PART_PATTERN=/^catalog-index\\/part-\\d{3,}-[a-f0-9]{16}\\.json$/;
+const INDEX_ENTRY_PATTERN=INDEX_PART_PATTERN;
+const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
+
+function compactIndexRow(row,originalOrder,metadataFile){
+  const compatibility=row.compatibility||{};
+  const review=row.review||null;
+  const release=row.release||null;
+  const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
+  const search=normalizeSearch([
+    row.name, row.description, row.game, row.platform, row.catalog_section,
+    row.type, row.device, compatibility.runtime, compatibility.context,
+    ...(Array.isArray(row.tags)?row.tags:[]),
+    ...(Array.isArray(row.executors)?row.executors:[])
+  ].filter(Boolean).join(' '));
+  return {
+    id:row.id,
+    name:row.name,
+    platform:row.platform,
+    catalog_section:row.catalog_section||'all',
+    game:row.game||'',
+    type:row.type,
+    device:row.device,
+    created_at:row.created_at||'',
+    version:row.version||'',
+    level:row.level||'free',
+    file_extension:row.file_extension||'',
+    source_only:row.source_only===true,
+    tags:Array.isArray(row.tags)?row.tags:[],
+    executors:Array.isArray(row.executors)?row.executors:[],
+    description,
+    compatibility:{
+      environment:compatibility.environment||'legacy',
+      verification:compatibility.verification||'unverified',
+      runtime:compatibility.runtime||'',
+      context:compatibility.context||''
+    },
+    review:review?{
+      status:review.status||'pending',
+      updateAvailable:review.updateAvailable===true,
+      sourceUpdatedAt:review.sourceUpdatedAt||''
+    }:null,
+    release:release?{
+      version:release.version||'',
+      date:release.date||'',
+      kind:release.kind||''
+    }:null,
+    search,
+    record_file:metadataFile,
+    content_file:row.content_file||null,
+    content_hash:row.content_hash||null,
+    original_order:originalOrder
+  };
+}
+
+function countValues(rows,selector){
+  const counts=new Map();
+  for(const row of rows){
+    const values=selector(row);
+    for(const value of new Set((Array.isArray(values)?values:[values]).filter(value=>typeof value==='string'&&value))){
+      counts.set(value,(counts.get(value)||0)+1);
+    }
+  }
+  return [...counts].map(([value,count])=>({value,count})).sort((a,b)=>a.value.localeCompare(b.value,'es'));
+}
+
+function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defaultRoot){
+  if(!Array.isArray(rows)||rows.length!==metadataFiles.size)throw Error('Catalog index metadata mapping is incomplete');
+  const indexDir=path.join(root,'catalog-index');
+  fs.mkdirSync(indexDir,{recursive:true});
+  const priority=row=>row.catalog_section==='games'?0:row.platform==='roblox'?1:row.catalog_section==='java'?2:row.platform==='python'?3:row.platform==='fivem'?4:row.catalog_section==='web'?5:6;
+  const ordered=rows.map((row,originalOrder)=>({row,originalOrder,metadataFile:metadataFiles.get(row.id)}))
+    .sort((a,b)=>priority(a.row)-priority(b.row)||(b.row.created_at||'').localeCompare(a.row.created_at||'')||a.originalOrder-b.originalOrder)
+    .map(item=>compactIndexRow(item.row,item.originalOrder,item.metadataFile));
+  const indexParts=[];
+  function writePart(items,number){
+    const serialized=JSON.stringify(items);
+    const hash=sha256(serialized).slice(0,16);
+    const file='catalog-index/part-'+String(number).padStart(3,'0')+'-'+hash+'.json';
+    fs.writeFileSync(path.join(root,file),serialized);
+    const descriptor={file,count:items.length,bytes:Buffer.byteLength(serialized)};
+    indexParts.push(descriptor);
+    return descriptor;
+  }
+  const initial=writePart(ordered.slice(0,INITIAL_INDEX_SIZE),1);
+  for(let offset=INITIAL_INDEX_SIZE;offset<ordered.length;offset+=INDEX_PART_SIZE){
+    writePart(ordered.slice(offset,offset+INDEX_PART_SIZE),indexParts.length+1);
+  }
+  const facets={
+    platforms:countValues(rows,row=>row.platform),
+    sections:countValues(rows,row=>row.catalog_section||'all'),
+    types:countValues(rows,row=>row.type),
+    devices:countValues(rows,row=>row.device),
+    tags:countValues(rows,row=>row.tags||[]),
+    executors:countValues(rows,row=>row.executors||[]),
+    games:countValues(rows,row=>row.catalog_section==='games'?row.game||'':[]),
+    environments:countValues(rows,row=>row.compatibility?.environment||'legacy'),
+    verifications:countValues(rows,row=>row.compatibility?.verification||'unverified'),
+    stats:{
+      total:rows.length,
+      pc:rows.filter(row=>row.device==='pc'||row.device==='both').length,
+      mobile:rows.filter(row=>row.device==='mobile'||row.device==='both').length
+    }
+  };
+  const manifest={
+    format:'rcc-catalog-index-v1',
+    total:rows.length,
+    initial_count:Math.min(INITIAL_INDEX_SIZE,rows.length),
+    initial,
+    parts:indexParts.slice(1),
+    record_parts:recordParts,
+    content_parts:contentParts,
+    facets
+  };
+  fs.writeFileSync(path.join(root,'catalog-index.json'),JSON.stringify(manifest,null,2)+'\n');
+  const keep=new Set(indexParts.map(part=>path.basename(part.file)));
+  for(const file of fs.readdirSync(indexDir)){
+    if(INDEX_PART_PATTERN.test('catalog-index/'+file)&&!keep.has(file))fs.unlinkSync(path.join(indexDir,file));
+  }
+  return manifest;
+}
+
 const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
 
 function readJsonPart(root,part,pattern,label){
@@ -146,9 +270,17 @@ function writeCatalog(rows,root=defaultRoot){
   const keepContent=new Set(contentParts.map(part=>path.basename(part.file)));
   for(const file of fs.readdirSync(contentDir))if(/^part-\d{3,}-[a-f0-9]{16}\.json$/.test(file)&&!keepContent.has(file))fs.unlinkSync(path.join(contentDir,file));
 
+  const metadataFiles=new Map();
+  let metadataOffset=0;
+  for(const part of parts){
+    for(const row of rows.slice(metadataOffset,metadataOffset+part.count))metadataFiles.set(row.id,part.file);
+    metadataOffset+=part.count;
+  }
+  writeCatalogIndex(rows,metadataFiles,parts,contentParts,root);
+
   const idsFile=path.join(root,'functions/api/lib/catalog-ids.json');
   if(fs.existsSync(path.dirname(idsFile)))fs.writeFileSync(idsFile,JSON.stringify(rows.map(row=>row.id))+'\n');
   return manifest;
 }
 
-module.exports={readCatalog,writeCatalog,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES};
+module.exports={readCatalog,writeCatalog,writeCatalogIndex,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES,INDEX_PART_SIZE,INITIAL_INDEX_SIZE};
