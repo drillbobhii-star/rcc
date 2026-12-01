@@ -49,7 +49,8 @@ assert.ok(api.includes("requireAdmin(request, env)"));
 
 assert.ok(api.includes(String.raw`match(/^Bearer\s+(.+)$/i)`), "Admin API must parse a normal Bearer authorization header.");
 assert.ok(!api.includes(String.raw`match(/^Bearer\\s+(.+)$/i)`), "Admin API must not double-escape the whitespace matcher.");
-assert.match(api, /roblox_username,roblox_id,show_roblox/);
+assert.match(api, /profiles\?select=\*&order=user_id\.asc/);
+assert.match(api, /roblox_username: typeof profile\?\.roblox_username/);
 assert.match(api, /roblox_username: typeof profile\?\.roblox_username/);
 assert.match(api, /roblox_id: typeof profile\?\.roblox_id/);
 assert.match(api, /show_roblox: profile\?\.show_roblox === true/);
