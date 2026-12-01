@@ -33,32 +33,61 @@
     return source.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join("") || "R";
   }
 
+  function displayUserName(user) {
+    const rawName = safeText(user.name).trim();
+    const email = safeText(user.email).trim();
+    if (!rawName) return "Usuario RCC";
+    const localPart = email.includes("@") ? email.split("@")[0] : "";
+    if (rawName.toLowerCase() !== email.toLowerCase() && rawName.toLowerCase() !== localPart.toLowerCase()) return rawName;
+    if (!localPart || /^[a-f0-9-]{20,}$/i.test(localPart)) return "Usuario RCC";
+    return localPart.split(/[._-]+/).filter(Boolean).map(part => part.charAt(0).toLocaleUpperCase() + part.slice(1)).join(" ") || "Usuario RCC";
+  }
+
+  function avatarCandidates(user) {
+    const candidates = [];
+    if (user.avatar_url) candidates.push(user.avatar_url);
+    if (user.roblox_id && /^\d+$/.test(String(user.roblox_id))) {
+      candidates.push("https://www.roblox.com/headshot-thumbnail/image?userId=" + encodeURIComponent(String(user.roblox_id)) + "&width=150&height=150&format=png");
+    }
+    if (user.discord_id && /^\d+$/.test(String(user.discord_id)) && user.discord_avatar_hash && /^(?:a_)?[a-f0-9]{32}$/i.test(String(user.discord_avatar_hash))) {
+      const extension = String(user.discord_avatar_hash).startsWith("a_") ? "gif" : "png";
+      candidates.push("https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(user.discord_id)) + "/" + user.discord_avatar_hash + "." + extension + "?size=128");
+    }
+    return [...new Set(candidates.filter(Boolean))];
+  }
+
   function makeUserCell(user) {
     const wrap = document.createElement("div");
     wrap.className = "user-cell";
-    if (user.avatar_url) {
+    const candidates = avatarCandidates(user);
+    if (candidates.length) {
       const image = document.createElement("img");
       image.className = "user-avatar";
-      image.src = user.avatar_url;
       image.alt = "";
       image.referrerPolicy = "no-referrer";
+      let candidateIndex = 0;
       image.onerror = () => {
-        const fallback = document.createElement("div");
-        fallback.className = "user-avatar";
-        fallback.textContent = initials(user.name, user.email);
-        image.replaceWith(fallback);
+        candidateIndex += 1;
+        if (candidateIndex < candidates.length) image.src = candidates[candidateIndex];
+        else {
+          const fallback = document.createElement("div");
+          fallback.className = "user-avatar";
+          fallback.textContent = initials(displayUserName(user), user.email);
+          image.replaceWith(fallback);
+        }
       };
+      image.src = candidates[candidateIndex];
       wrap.append(image);
     } else {
       const avatar = document.createElement("div");
       avatar.className = "user-avatar";
-      avatar.textContent = initials(user.name, user.email);
+      avatar.textContent = initials(displayUserName(user), user.email);
       wrap.append(avatar);
     }
     const details = document.createElement("div");
     details.className = "user-main";
     const name = document.createElement("strong");
-    name.textContent = user.name || user.email || "Usuario RCC";
+    name.textContent = displayUserName(user);
     const email = document.createElement("small");
     email.textContent = user.email || "Sin correo";
     details.append(name, email);
@@ -344,6 +373,13 @@
       did.style.display = "block";
       did.style.color = "var(--muted)";
       ids.append(uid, did);
+      if (user.roblox_username) {
+        const roblox = document.createElement("small");
+        roblox.textContent = "Roblox: " + user.roblox_username;
+        roblox.style.display = "block";
+        roblox.style.color = "var(--muted)";
+        ids.append(roblox);
+      }
       const flags = document.createElement("td");
       const group = document.createElement("div");
       group.className = "switches";

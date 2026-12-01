@@ -5,7 +5,7 @@ type Env = {
   GITHUB_PAT?: string;
 };
 
-type AuthUser = { id: string; email?: string; created_at?: string; user_metadata?: Record<string, unknown> };
+type AuthUser = { id: string; email?: string; created_at?: string; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown>; identities?: Array<{ provider?: string; identity_data?: Record<string, unknown> }> };
 const ADMIN_EMAIL = "drillbobhii@gmail.com";
 const PROJECT_URL = "https://cbkrpyfkteomcukdisdw.supabase.co";
 const REPO = "drillbobhii-star/rcc";
@@ -75,6 +75,15 @@ async function setProfileFlag(env: Env, userId: string, field: string, value: bo
     await rest(env, "profiles?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: userId, display_name: displayName, [field]: value }) });
   }
 }
+function getDiscordAvatarHash(user: AuthUser): string | null {
+  const metadata = user.user_metadata || {};
+  const discordIdentity = user.identities?.find(identity => identity.provider === "discord");
+  const identityData = discordIdentity?.identity_data || {};
+  const candidates = [metadata.discord_avatar_hash, identityData.discord_avatar_hash, identityData.avatar];
+  const provider = String(user.app_metadata?.provider || "");
+  if (provider === "discord" || discordIdentity) candidates.push(metadata.avatar);
+  return candidates.find(value => typeof value === "string" && /^(?:a_)?[a-f0-9]{32}$/i.test(value)) as string | undefined || null;
+}
 async function loadDashboard(env: Env) {
   const [authUsers, profiles] = await Promise.all([listAuthUsers(env), pagedRest<Record<string, unknown>>(env, "profiles?select=*&order=user_id.asc")]);
   const profileMap = new Map(profiles.map(profile => [String(profile.user_id), profile]));
@@ -83,6 +92,10 @@ async function loadDashboard(env: Env) {
     name: String(profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || ""),
     avatar_url: String(profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || ""),
     discord_id: typeof profile?.discord_id === "string" ? profile.discord_id : null,
+    discord_avatar_hash: getDiscordAvatarHash(user),
+    roblox_username: typeof profile?.roblox_username === "string" ? profile.roblox_username : null,
+    roblox_id: typeof profile?.roblox_id === "string" || typeof profile?.roblox_id === "number" ? String(profile.roblox_id) : null,
+    show_roblox: profile?.show_roblox === true,
     is_creator: profile?.is_creator === true, has_banner: profile?.has_banner === true, is_banned: profile?.is_banned === true,
   }; });
   return { users, stats: { totalUsers: users.length, linkedDiscord: users.filter(user => user.discord_id).length }, capabilities: { isCreator: true, hasBanner: true } };
