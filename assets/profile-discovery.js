@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const root=$('wbDirectory'),box=$('wbProfiles'),status=$('wbProfilesStatus'),input=$('wbProfileQuery');
-  const fields='user_id,display_name,avatar_url,bio,roblox_username,roblox_id,show_roblox,banner_url,is_creator';
+  const fields='user_id,display_name,avatar_url,bio,roblox_username,roblox_id,show_roblox,banner_url,is_creator,created_at';
   root.querySelector('h2').textContent='Descubre a tu comunidad.';
   root.querySelector('p').textContent='Busca personas registradas, encuentra al creador y guarda tus perfiles favoritos.';
   root.querySelector('label').textContent='Buscar personas';
@@ -14,7 +14,7 @@
   let page=0,totalProfiles=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
   const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
   const searchTerm=()=>input.value.trim().replace(/[^\p{L}\p{N}\s@._\-]/gu,'').replace(/^@/,'').slice(0,80).replace(/_/g,'\\_');
-  function matchingQuery(sb){let q=publicQuery(sb).order('is_creator',{ascending:false}).order('display_name').order('user_id');const term=searchTerm();if(term)q=q.or('display_name.ilike.%'+term+'%,and(show_roblox.eq.true,roblox_username.ilike.%'+term+'%)');return q;}
+  function matchingQuery(sb){let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id');const term=searchTerm();if(term)q=q.or('display_name.ilike.%'+term+'%,and(show_roblox.eq.true,roblox_username.ilike.%'+term+'%)');return q;}
   const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
   async function preferences(body){const r=await fetch('/api/workbench',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw Error('No se pudieron cargar tus perfiles guardados.');return r.json();}
   const prefs=preferences().then(data=>{saved=new Set(data.profiles||[]);ready=true;}).catch(()=>{});
@@ -111,7 +111,7 @@
     message.textContent=append?'Cargando más sugerencias…':'';
     try{
       const sb=await window.rccSupabaseReady,ownId=await getSessionId(sb);
-      let q=publicQuery(sb).order('is_creator',{ascending:false}).order('display_name').order('user_id').range(suggestionPage*20,suggestionPage*20+19);
+      let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id').range(suggestionPage*20,suggestionPage*20+19);
       if(ownId)q=q.neq('user_id',ownId);
       const {data,error}=await q.abortSignal(AbortSignal.timeout(10000));
       await prefs;if(rev!==suggestionsRevision)return;if(error)throw error;
