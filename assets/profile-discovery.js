@@ -91,13 +91,12 @@
       const {data,error,count}=await q.range(page*48,page*48+48).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
       if(rev!==revision)return;if(error)throw error;
       const profiles=(data||[]).slice(0,48);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
-      if(Number.isInteger(count))totalProfiles=count;
-      else totalProfiles=Math.max(totalProfiles,box.querySelectorAll('.social-person-card').length);
       const shown=box.querySelectorAll('.social-person-card').length;
-      const remaining=Math.max(0,totalProfiles-shown);
-      more.hidden=remaining===0;
-      more.textContent=remaining?'Cargar más perfiles ('+remaining+' restantes)':'Cargar más perfiles';
-      status.textContent=shown?'Mostrando '+shown+' de '+totalProfiles+' usuarios registrados'+(remaining?' · '+remaining+' pendientes':''):'No encontramos personas con esos filtros.';
+      const hasMore=Number.isInteger(count)?shown<count:(data||[]).length>48;
+      const remaining=Number.isInteger(count)?Math.max(0,count-shown):null;
+      more.hidden=!hasMore;
+      more.textContent=hasMore?'Cargar más perfiles'+(remaining===null?'':' ('+remaining+' restantes)'):'Cargar más perfiles';
+      status.textContent=shown?(Number.isInteger(count)?'Mostrando '+shown+' de '+count+' usuarios registrados'+(remaining?' · '+remaining+' pendientes':''):'Usuarios registrados · '+shown+(hasMore?' · Hay más perfiles disponibles':'')):'No encontramos personas con esos filtros.';
     }catch(error){if(rev===revision){if(!append)box.replaceChildren();else{more.hidden=false;more.textContent='Reintentar cargar más perfiles';}const missingView=error?.code==='PGRST205'||/rcc_public_profiles|schema cache|does not exist/i.test(error?.message||'');status.textContent=missingView?'Falta aplicar en Supabase la migración 20261118150000_secure_public_profile_directory.sql. Después pulsa Actualizar.':'No se pudieron cargar los perfiles. Pulsa Actualizar para reintentar.';}}
     finally{if(rev===revision){box.setAttribute('aria-busy','false');more.disabled=false;}}
   }
