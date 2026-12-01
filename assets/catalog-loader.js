@@ -4,6 +4,7 @@
   const metadataPath=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const contentPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const rootPath=file=>'/'+file.replace(/^\/+/, '');
+  const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
   const indexParts=new Map();
   const metadataParts=new Map();
   const contentParts=new Map();
@@ -113,8 +114,9 @@
             if(!row||typeof row.id!=='string'||typeof row.name!=='string')throw Error('Registro antiguo inválido: '+file);
             metadataById.set(row.id,normalizeMetadataRow(row));
             const compatibility=row.compatibility||{};
+            const catalogSection=row.platform==='roblox'&&compatibility.verification==='source-imported'?'studio':(row.catalog_section||'all');
             const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
-            const search=[row.name,row.game,row.platform,catalogSection,row.type,row.device,...(row.tags||[]),...(row.executors||[]),compatibility.runtime,compatibility.context,row.description].filter(Boolean).join(' ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().slice(0,240);
+            const search=normalizeSearch([row.name,row.game,row.platform,catalogSection,row.type,row.device,...(row.tags||[]),...(row.executors||[]),compatibility.runtime,compatibility.context,row.description].filter(Boolean).join(' '));
             item={...row,catalog_section:catalogSection,description,search,game_id:row.game_id||'',remote_loader:/loadstring|httpget/i.test(String(row.code||'')),record_file:file,original_order:index};
           }else{
             item=normalizeIndexRow(row);
