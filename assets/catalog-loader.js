@@ -109,14 +109,11 @@
       if(rows.length<=300&&total<=32*1024*1024)return;
       rows.sort((a,b)=>(a.usedAt||0)-(b.usedAt||0));
       const remove=[];
-      while(rows.length-remove.length>250&&total>24*1024*1024){
+      while(remove.length<rows.length&&(rows.length-remove.length>250||total>24*1024*1024)){
         const row=rows[remove.length];
         if(!row)break;
         remove.push(row.id);
         total-=Number(row.bytes)||0;
-      }
-      if(rows.length-remove.length>300){
-        for(const row of rows.slice(remove.length,rows.length-250))remove.push(row.id);
       }
       if(!remove.length)return;
       await new Promise(resolve=>{
