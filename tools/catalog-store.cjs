@@ -14,7 +14,7 @@ const INDEX_PART_PATTERN=/^catalog-index\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 
 const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
 
-function compactIndexRow(row,originalOrder,metadataFile){
+function compactIndexRow(row,originalOrder,metadataFile,contentPointer){
   const compatibility=row.compatibility||{};
   const review=row.review||null;
   const release=row.release||null;
@@ -62,8 +62,8 @@ function compactIndexRow(row,originalOrder,metadataFile){
     }:null,
     search,
     record_file:metadataFile,
-    content_file:row.content_file||null,
-    content_hash:row.content_hash||null,
+    content_file:contentPointer?.file||row.content_file||null,
+    content_hash:contentPointer?.hash||row.content_hash||null,
     original_order:originalOrder
   };
 }
@@ -79,14 +79,14 @@ function countValues(rows,selector){
   return [...counts].map(([value,count])=>({value,count})).sort((a,b)=>a.value.localeCompare(b.value,'es'));
 }
 
-function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defaultRoot){
+function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defaultRoot,contentFilesById=new Map()){
   if(!Array.isArray(rows)||rows.length!==metadataFiles.size)throw Error('Catalog index metadata mapping is incomplete');
   const indexDir=path.join(root,'catalog-index');
   fs.mkdirSync(indexDir,{recursive:true});
   const priority=row=>row.catalog_section==='games'?0:row.platform==='roblox'?1:row.catalog_section==='java'?2:row.platform==='python'?3:row.platform==='fivem'?4:row.catalog_section==='web'?5:6;
   const ordered=rows.map((row,originalOrder)=>({row,originalOrder,metadataFile:metadataFiles.get(row.id)}))
     .sort((a,b)=>priority(a.row)-priority(b.row)||(b.row.created_at||'').localeCompare(a.row.created_at||'')||a.originalOrder-b.originalOrder)
-    .map(item=>compactIndexRow(item.row,item.originalOrder,item.metadataFile));
+    .map(item=>compactIndexRow(item.row,item.originalOrder,item.metadataFile,contentFilesById.get(item.row.id)));
   const indexParts=[];
   function writePart(items,number){
     const serialized=JSON.stringify(items);
@@ -306,7 +306,7 @@ function writeCatalog(rows,root=defaultRoot){
     for(const row of rows.slice(metadataOffset,metadataOffset+part.count))metadataFiles.set(row.id,part.file);
     metadataOffset+=part.count;
   }
-  writeCatalogIndex(rows,metadataFiles,parts,contentParts,root);
+  writeCatalogIndex(rows,metadataFiles,parts,contentParts,root,contentFilesById);
 
   const idsFile=path.join(root,'functions/api/lib/catalog-ids.json');
   if(fs.existsSync(path.dirname(idsFile)))fs.writeFileSync(idsFile,JSON.stringify(rows.map(row=>row.id))+'\n');
