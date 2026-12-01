@@ -146,7 +146,7 @@
     if(!initialPromise){
       initialPromise=fetchIndexPart(manifest.initial.file,manifest.initial).catch(error=>{initialPromise=null;throw error;});
     }
-    return (await initialPromise).slice();
+    return (await initialPromise).slice(0,manifest.initial_count);
   }
 
   async function loadRange(offset=0,limit=50){
