@@ -255,6 +255,11 @@
       peopleButton.type = 'button';
       peopleButton.dataset.rccAction = 'people';
       peopleButton.innerHTML = '<b>◉ Comunidad</b><small>Descubre perfiles registrados</small>';
+      peopleButton.addEventListener('click', () => {
+        closeCompanion();
+        if (window.RCCPeople?.open) window.RCCPeople.open();
+        else directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       companionGrid.append(peopleButton);
     }
 
