@@ -15,6 +15,9 @@
   input.placeholder='Buscar nombre o usuario de Roblox…';input.autocomplete='off';input.setAttribute('aria-controls','wbProfileSuggestions');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
   let view='all',saved=new Set(),ready=false,revision=0,timer,controller,suggestionsRevision=0,suggestedProfiles=[];
   const quickBox=$('wbProfileSuggestions');
+  if(quickBox)document.body.append(quickBox);
+  function positionQuickSuggestions(){if(!quickBox||quickBox.hidden)return;const rect=input.getBoundingClientRect(),gap=8,pad=12,width=Math.max(180,Math.min(rect.width,window.innerWidth-pad*2)),left=Math.max(pad,Math.min(rect.left,window.innerWidth-width-pad)),below=window.innerHeight-rect.bottom-16,above=rect.top-16,placeAbove=below<170&&above>below,space=Math.max(120,(placeAbove?above:below)-gap);quickBox.style.left=left+'px';quickBox.style.width=width+'px';quickBox.style.top=(placeAbove?Math.max(8,rect.top-Math.min(420,space)-gap):rect.bottom+gap)+'px';quickBox.style.maxHeight=Math.min(420,space)+'px';}
+  window.addEventListener('resize',positionQuickSuggestions);window.addEventListener('scroll',positionQuickSuggestions,true);
   const PROFILE_PAGE_SIZE=24;
   let page=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
   const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
@@ -50,7 +53,7 @@
     return img;
   }
   function hideQuickSuggestions(){if(!quickBox)return;quickBox.hidden=true;input.setAttribute('aria-expanded','false');clearTimeout(quickTimer);quickController?.abort();quickRevision++;quickLoading=false;}
-  function showQuickSuggestions(){if(!quickBox)return;quickBox.hidden=false;input.setAttribute('aria-expanded','true');loadQuickSuggestions();}
+  function showQuickSuggestions(){if(!quickBox)return;quickBox.hidden=false;input.setAttribute('aria-expanded','true');positionQuickSuggestions();loadQuickSuggestions();}
   async function loadQuickSuggestions(append=false){
     if(!quickBox)return;
     const rev=++quickRevision;quickController?.abort();quickController=new AbortController();
@@ -71,7 +74,7 @@
       item.append(identity);item.onclick=()=>{hideQuickSuggestions();input.value=profile.display_name||profile.roblox_username||'';openProfile(profile);};quickBox.append(item);
     }
     if(quickLoading||!suggestedProfiles.length)quickBox.append(make('div',quickLoading?'Buscando usuarios registrados…':'No hay usuarios con ese nombre.','wb-profile-suggestion-empty'));
-    if(quickHasMore){const next=make('button','Cargar más nombres','social-retry');next.type='button';next.onclick=()=>loadQuickSuggestions(true);quickBox.append(next);}
+    if(quickHasMore){const next=make('button','Cargar más nombres','social-retry');next.type='button';next.onclick=()=>loadQuickSuggestions(true);quickBox.append(next);}positionQuickSuggestions();
   }
   function openProfile(profile){hideQuickSuggestions();if(typeof window.rccOpenPublicProfile==='function')window.rccOpenPublicProfile(profile);else status.textContent='El perfil se está preparando. Intenta abrirlo de nuevo.';}
   function profileCard(profile,compact=false){const card=make('article',null,compact?'social-suggestion':'social-person-card');const photo=make('button',null,'social-person-photo');photo.type='button';photo.setAttribute('aria-label','Ver perfil de '+(profile.display_name||'Miembro RCC'));photo.append(avatar(profile));photo.onclick=()=>openProfile(profile);
@@ -149,11 +152,11 @@
     const current=items.indexOf(document.activeElement),next=event.key==='ArrowDown'?(current+1)%items.length:(current<=0?items.length-1:current-1);items[next].focus();
   }
   input.onkeydown=navigateSuggestions;quickBox?.addEventListener('keydown',navigateSuggestions);
-  root.addEventListener('focusout',event=>{if(event.relatedTarget&&!event.relatedTarget.closest('.wb-profile-search'))hideQuickSuggestions();});
+  root.addEventListener('focusout',event=>{if(event.relatedTarget&&!event.relatedTarget.closest('.wb-profile-search')&&!quickBox.contains(event.relatedTarget))hideQuickSuggestions();});
   input.oninput=()=>{clearTimeout(timer);clearTimeout(quickTimer);quickController?.abort();quickRevision++;controller?.abort();revision++;quickBox.hidden=false;input.setAttribute('aria-expanded','true');suggestedProfiles=[];quickLoading=true;renderQuickSuggestions();quickTimer=setTimeout(()=>loadQuickSuggestions(),220);timer=setTimeout(()=>loadProfiles(),280);};
-  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.wb-profile-search'))hideQuickSuggestions();});
+  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.wb-profile-search')&&!quickBox.contains(event.target))hideQuickSuggestions();});
   $('wbRefresh').onclick=()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();};
-  function open(query=''){document.body.classList.add('social-people');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');document.body.classList.add('rcc-directory-open');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});}
+  function open(query=''){document.body.classList.add('social-people');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');document.body.classList.add('rcc-directory-open');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});positionQuickSuggestions();}
   window.RCCPeople={open,refresh:()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();}};
   $('wbCommunity').onclick=()=>open();
   suggestions();
