@@ -20,10 +20,10 @@ function compactIndexRow(row,originalOrder,metadataFile){
   const catalogSection=row.platform==='roblox'&&compatibility.verification==='source-imported'?'studio':(row.catalog_section||'all');
   const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
   const search=normalizeSearch([
-    row.name, row.description, row.game, row.platform, catalogSection,
-    row.type, row.device, compatibility.runtime, compatibility.context,
+    row.name, row.game, row.platform, catalogSection, row.type, row.device,
     ...(Array.isArray(row.tags)?row.tags:[]),
-    ...(Array.isArray(row.executors)?row.executors:[])
+    ...(Array.isArray(row.executors)?row.executors:[]),
+    compatibility.runtime, compatibility.context, row.description
   ].filter(Boolean).join(' '));
   return {
     id:row.id,
