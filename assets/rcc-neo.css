@@ -50,7 +50,7 @@ body.rcc-neo-ui .modal-box{border-radius:26px;border-color:rgba(160,151,255,.25)
 .rcc-neo-points>div{padding:12px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff07}
 .rcc-neo-points b{display:block;color:#fff;font-size:11px;margin-bottom:5px}
 .rcc-neo-points span{display:block;color:#b5bfd9;font-size:10px;line-height:1.55}
-.rcc-neo-companion{width:min(620px,calc(100% - 24px));max-height:min(84vh,760px);padding:0;border:1px solid rgba(155,140,255,.35);border-radius:24px;background:#0c1122;color:#f4f5ff;box-shadow:0 28px 90px #000b}
+.rcc-neo-companion{width:min(620px,calc(100% - 24px));max-height:min(84vh,760px);padding:0;border:1px solid rgba(155,140,255,.35);border-radius:24px;background:#0c1122;color:#f4f5ff;box-shadow:0 28px 90px #000b;overflow:auto}
 .rcc-neo-companion::backdrop{background:rgba(2,4,12,.78);backdrop-filter:blur(12px)}
 .rcc-neo-companion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px;border-bottom:1px solid #ffffff15;background:linear-gradient(120deg,#1e2142,#102c3a)}
 .rcc-neo-companion-head h2{font-size:22px;margin:6px 0}.rcc-neo-companion-head p{font-size:12px;color:#b7c2dc;line-height:1.5}
