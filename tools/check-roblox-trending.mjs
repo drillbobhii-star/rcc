@@ -33,7 +33,7 @@ assert.ok(notifications.includes(".notification-sidebar-section{") && notificati
 const notificationUi = await readFile(new URL("../assets/floating-notifications.js", import.meta.url), "utf8");
 assert.ok(notificationUi.includes('className = \'sidebar-section notification-sidebar-section\'') && notificationUi.includes("recentSection.insertAdjacentElement('afterend', control)"), "Notifications must be inserted as a standalone sidebar section directly below Recientes");
 assert.ok(profileUi.includes("from('rcc_public_profiles')"), "Profile directory must use privacy-safe view");
-assert.ok(profileUi.includes("range(suggestionPage*20,suggestionPage*20+19)"), "Profile suggestions must paginate beyond the first 20");
+assert.ok(profileUi.includes("rccProfileDirectoryDialog") && profileUi.includes("const PAGE_SIZE = 24") && !profileUi.includes("socialSuggestions"), "Profile discovery must use one authenticated, paginated directory panel rather than a second suggestions list");
 assert.ok(privacyMigration.includes("case when show_roblox then roblox_username else null end"), "Privacy view must mask Roblox usernames when opted out");
 assert.ok(privacyMigration.includes("security_invoker = true"), "Privacy view must preserve RLS");
 const memberUi = await readFile(new URL("../assets/member-community.js", import.meta.url), "utf8");

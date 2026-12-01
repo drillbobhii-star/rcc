@@ -31,6 +31,12 @@ jobs:
           java-version: "17"
       - name: Install dependencies
         run: npm ci
+      - name: Check browser JavaScript and profile directory
+        run: |
+          node --check assets/profile-discovery.js
+          node --check assets/workbench.js
+          node --check assets/rcc-neo.js
+          node tools/check-profile-directory-static.mjs
       - name: Normalize RCC tags for the catalog validation run
         run: node tools/tag-rcc-catalog.cjs
       - name: Run RCC regression suite
