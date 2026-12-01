@@ -80,7 +80,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p assets/script-thumbnails
-          git add scripts.json catalog/ assets/script-thumbnails/ functions/api/lib/catalog-ids.json
+          git add scripts.json catalog/ catalog-content/ assets/script-thumbnails/ functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
             echo "No catalog changes to commit."
             exit 0

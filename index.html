@@ -446,7 +446,7 @@ window.rccSupabaseReady.catch(() => {});
 <link rel="stylesheet" href="assets/release17.css">
 <script src="assets/catalog-filters.js"></script>
 <script src="assets/catalog-search.js"></script>
-<script src="assets/catalog-loader.js?v=20261118-1"></script>
+<script src="assets/catalog-loader.js?v=20261201-lazy-1"></script>
 <link rel="stylesheet" href="assets/studio.css">
 <link rel="stylesheet" href="assets/search-experience.css">
 <link rel="stylesheet" href="assets/script-media.css?v=2">
@@ -892,7 +892,7 @@ async function loadScripts(){
         scripts=batch.scripts;catalogStatus='ready';buildSidebar();render();
       }
     },onProgress:({loaded,total})=>{
-      document.getElementById('resultCount').textContent=`Descargando: ${loaded.toLocaleString('es')} de ${total.toLocaleString('es')} códigos. Puedes explorar mientras se descarga el resto.`;
+      document.getElementById('resultCount').textContent=`Preparando catálogo: ${loaded.toLocaleString('es')} de ${total.toLocaleString('es')} fichas.`;
     }});
     scripts=data;catalogLoading=false;catalogStatus='ready';
     const tagSelect = document.getElementById('tagFilter');
@@ -1207,21 +1207,43 @@ function render(reset = true){
 }
 
 function executorWarning(script){
-  if(!/loadstring|httpget/i.test(String(script.code||'')))return '';
+  if(script.type!=='loadstring'&&!/loadstring|httpget/i.test(String(script.code||'')))return '';
   return '<aside class="executor-warning" aria-label="Compatibilidad del ejecutor"><span class="executor-warning-icon" aria-hidden="true">!</span><div><strong>Requiere un ejecutor compatible</strong><p>Este código utiliza loadstring o HttpGet. En celular necesitas un ejecutor que admita estas funciones, como Delta o Fluxus. Comprueba su soporte y versión; la compatibilidad no está verificada.</p><button type="button" class="executor-help" data-open-executors>¿No tienes un ejecutor adecuado? Sí, ver opciones ↗</button></div></aside>';
 }
 
-function openScript(s){
+async function openScript(s){
   window.RCCScriptReview?.cancel(false);
   modalReturnFocus = document.activeElement;
   currentCopiedId = s.id;
+  const openSequence = ++scriptOpenSequence;
   window.rccRequiresLogin = window.rccCodeLocked?.(s) || false;
-  const plat = PLATFORMS.find(p=>p.id===s.platform);
-  const isLoadstring = s.type === 'loadstring';
   const sourceCandidate = s.source_url || s.compatibility?.sources?.find(value => typeof value === 'string' && value.startsWith('https://')) || s.review?.source || '';
   let sourceHref = '';
   try { const candidate = new URL(sourceCandidate); if (candidate.protocol === 'https:' && !candidate.username && !candidate.password) sourceHref = candidate.href; } catch {}
   const sourceOnly = s.source_only === true && Boolean(sourceHref);
+
+  // The metadata is ready. Download and cache source text only when an allowed user opens this ficha.
+  if (!sourceOnly && !window.rccRequiresLogin && typeof s.code !== 'string') {
+    modalTitle.textContent = s.name || 'Cargando script…';
+    modalBody.innerHTML = '<div class="empty" role="status" style="padding:32px 16px;text-align:center"><strong>Preparando código…</strong><p style="margin-top:8px;color:var(--muted)">Descargando solo este script y guardándolo en este navegador.</p></div>';
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.close')?.focus();
+    try {
+      if (typeof window.RCCCatalogLoader?.loadCode !== 'function') throw new Error('El cargador de contenido no está disponible.');
+      s.code = await window.RCCCatalogLoader.loadCode(s);
+    } catch (error) {
+      if (openSequence !== scriptOpenSequence || currentCopiedId !== s.id) return;
+      console.error('No se pudo cargar el código del script:', error);
+      modalBody.innerHTML = '<div class="empty" role="alert" style="padding:32px 16px;text-align:center"><strong>No se pudo cargar este código.</strong><p style="margin:8px 0 16px;color:var(--muted)">Comprueba tu conexión e inténtalo otra vez.</p><button id="retryScriptCode" class="btn btn-primary" type="button">Reintentar</button></div>';
+      document.getElementById('retryScriptCode').onclick = () => openScript(s);
+      return;
+    }
+    if (openSequence !== scriptOpenSequence || currentCopiedId !== s.id) return;
+  }
+
+  const plat = PLATFORMS.find(p=>p.id===s.platform);
+  const isLoadstring = s.type === 'loadstring';
   const canOpenSource = sourceOnly && Boolean(currentUser);
   
   modalTitle.innerHTML = `${isLoadstring ? '🔗' : '📝'} ${escapeHTML(s.name)} <span style="color:var(--muted);font-size:.85rem; font-weight: 500;">v${escapeHTML(s.version)}</span>`;
@@ -1292,7 +1314,7 @@ function copyCode(confirmed=false){
   }).catch(()=>showToast('No se pudo copiar. Selecciona el código y cópialo manualmente.'));
 }
 
-function closeModal(){ window.RCCScriptReview?.cancel(); window.RCCStopScriptVideo?.(); modal.classList.remove('open'); document.body.style.overflow=''; modalReturnFocus?.focus(); }
+function closeModal(){ scriptOpenSequence++; window.RCCScriptReview?.cancel(); window.RCCStopScriptVideo?.(); modal.classList.remove('open'); document.body.style.overflow=''; modalReturnFocus?.focus(); }
 modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !authModal.classList.contains('open')) closeModal(); });
 
@@ -1340,6 +1362,7 @@ function renderCompatibility(s){
 }
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let modalReturnFocus = null;
+let scriptOpenSequence = 0;
 function rccDownloadFile(content,filename,mime='text/plain;charset=utf-8'){
   const blob=content instanceof Blob?content:new Blob([content],{type:mime});
   if(typeof navigator.msSaveOrOpenBlob==='function'){navigator.msSaveOrOpenBlob(blob,filename);return;}

@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: rcc-bulk-catalog-import
+  group: rcc-catalog-writer
   cancel-in-progress: false
 
 jobs:
@@ -62,13 +62,13 @@ jobs:
           if (manifest.total !== rows.length) throw new Error('Manifest total mismatch');
           const ids = rows.map(row => row.id);
           if (new Set(ids).size !== ids.length) throw new Error('Catalog IDs are not unique');
-          for (const part of manifest.parts) {
+          for (const part of [...manifest.parts, ...(manifest.content_parts || [])]) {
             const fullPath = path.join(process.cwd(), part.file);
             const size = fs.statSync(fullPath).size;
             if (size > store.MAX_PART_BYTES) throw new Error(part.file + ' exceeds 2 MB');
             if (size !== part.bytes) throw new Error(part.file + ' byte count mismatch');
           }
-          console.log('Catalog verified:', rows.length, 'entries;', manifest.parts.length, 'parts.');
+          console.log('Catalog verified:', rows.length, 'entries;', manifest.parts.length, 'metadata parts;', (manifest.content_parts || []).length, 'content parts.');
           NODE
 
       - name: Commit successful repairs
@@ -76,7 +76,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scripts.json catalog/ functions/api/lib/catalog-ids.json
+          git add scripts.json catalog/ catalog-content/ functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
             echo "No successful loader repairs to commit."
             exit 0

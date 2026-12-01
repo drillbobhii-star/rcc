@@ -226,23 +226,28 @@ function atomicWrite(filePath, bytes) {
 function commitStagedCatalog(stagedRoot, root, beforeRows, expectedRows) {
   const stagedManifestPath = path.join(stagedRoot, 'scripts.json');
   const stagedManifest = JSON.parse(fs.readFileSync(stagedManifestPath, 'utf8'));
-  const stagedCatalogDir = path.join(stagedRoot, 'catalog');
-  const targetCatalogDir = path.join(root, 'catalog');
-  fs.mkdirSync(targetCatalogDir, { recursive: true });
-
   const oldManifestPath = path.join(root, 'scripts.json');
   const oldManifestBytes = fs.readFileSync(oldManifestPath);
-  const newFiles = stagedManifest.parts.map(part => part.file);
-  const allowedPart = /^part-\d{3,}-[a-f0-9]{16}\.json$/;
+  const partPattern = /^part-\d{3,}-[a-f0-9]{16}\.json$/;
+  const groups = [
+    { parts: stagedManifest.parts, sourceDir: path.join(stagedRoot, 'catalog'), targetDir: path.join(root, 'catalog'), prefix: 'catalog/' },
+    { parts: stagedManifest.content_parts || [], sourceDir: path.join(stagedRoot, 'catalog-content'), targetDir: path.join(root, 'catalog-content'), prefix: 'catalog-content/' }
+  ];
 
-  for (const file of newFiles) {
-    const basename = path.basename(file);
-    if (!allowedPart.test(basename)) throw new Error('Nombre de partición staged no válido.');
-    const source = path.join(stagedCatalogDir, basename);
-    const target = path.join(targetCatalogDir, basename);
-    const temporary = target + '.tmp-' + crypto.randomBytes(6).toString('hex');
-    fs.copyFileSync(source, temporary);
-    fs.renameSync(temporary, target);
+  // Copy both metadata and lazy-content shards before switching the manifest.
+  for (const group of groups) {
+    if (!Array.isArray(group.parts)) throw new Error('Lista de particiones staged no válida.');
+    fs.mkdirSync(group.targetDir, { recursive: true });
+    for (const part of group.parts) {
+      if (!part || typeof part.file !== 'string' || !part.file.startsWith(group.prefix)) throw new Error('Ruta de partición staged no válida.');
+      const basename = path.basename(part.file);
+      if (!partPattern.test(basename) || part.file.slice(group.prefix.length) !== basename) throw new Error('Nombre de partición staged no válido.');
+      const source = path.join(group.sourceDir, basename);
+      const target = path.join(group.targetDir, basename);
+      const temporary = target + '.tmp-' + crypto.randomBytes(6).toString('hex');
+      fs.copyFileSync(source, temporary);
+      fs.renameSync(temporary, target);
+    }
   }
 
   let verified;
@@ -258,10 +263,12 @@ function commitStagedCatalog(stagedRoot, root, beforeRows, expectedRows) {
   }
 
   // Cleanup happens only after the replacement manifest and all hashes/counts validate.
-  const keep = new Set(newFiles.map(file => path.basename(file)));
-  for (const file of fs.readdirSync(targetCatalogDir)) {
-    if (allowedPart.test(file) && !keep.has(file)) {
-      try { fs.unlinkSync(path.join(targetCatalogDir, file)); } catch {}
+  for (const group of groups) {
+    const keep = new Set(group.parts.map(part => path.basename(part.file)));
+    for (const file of fs.readdirSync(group.targetDir)) {
+      if (partPattern.test(file) && !keep.has(file)) {
+        try { fs.unlinkSync(path.join(group.targetDir, file)); } catch {}
+      }
     }
   }
 
@@ -273,6 +280,7 @@ function commitStagedCatalog(stagedRoot, root, beforeRows, expectedRows) {
   return {
     total: verified.length,
     parts: stagedManifest.parts.length,
+    contentParts: (stagedManifest.content_parts || []).length,
     maxPartBytes: MAX_PART_BYTES
   };
 }

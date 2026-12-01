@@ -1,0 +1,66 @@
+name: RCC Catalog Format Migration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/catalog-store.cjs"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rcc-catalog-writer
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Split catalog metadata from script content
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const store = require('./tools/catalog-store.cjs');
+          const before = store.readCatalog();
+          const manifest = store.writeCatalog(before);
+          assert.equal(manifest.format, 'rcc-catalog-v2');
+          assert.equal(manifest.total, before.length);
+          assert.deepEqual(store.readCatalog(), before);
+          console.log(
+            'RCC lazy catalog ready:',
+            manifest.total, 'records;',
+            manifest.parts.length, 'metadata parts;',
+            manifest.content_parts.length, 'on-demand content parts.'
+          );
+          NODE
+
+      - name: Verify the migrated catalog and browser loader
+        run: |
+          node tools/check-static-catalog.cjs
+          node tools/check-catalog.cjs
+
+      - name: Commit the migrated catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts.json catalog/ catalog-content/ functions/api/lib/catalog-ids.json
+          if git diff --cached --quiet; then
+            echo "Catalog already uses the lazy format."
+            exit 0
+          fi
+          git commit -m "perf(catalog): split metadata and lazy script content"
+          git push origin main
