@@ -466,16 +466,16 @@ window.rccSupabaseReady.catch(() => {});
 <script src="assets/script-review.js"></script>
 <style>.rcc-apk-coming{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 12px;border:1px dashed var(--border-glass);border-radius:12px;color:var(--muted);font-size:.82rem}.rcc-apk-coming strong{font-size:.68rem;letter-spacing:.08em;color:var(--accent)}</style>
 <link rel="stylesheet" href="assets/workbench.css?v=2">
-<script src="assets/workbench.js?v=4" defer></script>
+<script src="assets/workbench.js?v=5" defer></script>
 <link rel="stylesheet" href="assets/script-social.css?v=2">
 <script src="assets/script-social.js?v=2" defer></script>
-<script src="assets/profile-discovery.js?v=7" defer></script>
+<script src="assets/profile-discovery.js?v=8" defer></script>
 <style>
 .rocio-help-link{display:inline-flex!important;align-items:center;gap:8px}
 .rocio-help-link img{width:22px;height:22px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 8px rgba(142,124,255,.35))}
 </style>
 <link rel="stylesheet" href="assets/rcc-neo.css?v=7">
-<link rel="stylesheet" href="assets/rcc-forge.css?v=4">
+<link rel="stylesheet" href="assets/rcc-forge.css?v=5">
 </head>
 <body data-ui="black" data-rcc-theme="forge" class="rcc-neo-ui">
 <script>
@@ -615,6 +615,10 @@ window.rccSupabaseReady.catch(() => {});
         <span class="mobile-visitors" id="mobileVisitors" role="status" aria-live="polite" aria-label="Visitantes únicos"><span aria-hidden="true">👥</span><strong id="mobileVisitorCount">—</strong></span>
       </div>
     </header>
+    <aside class="rcc-performance-note" role="note" aria-label="Nota de rendimiento">
+      <span aria-hidden="true">i</span>
+      <p><strong>Nota:</strong> Es posible que notes pequeños retrasos al cambiar de sección mientras RCC actualiza y muestra los scripts del catálogo. Estamos optimizando esa carga para que la navegación sea más fluida.</p>
+    </aside>
     <section class="hero">
       <nav class="section-tabs" aria-label="Secciones del catálogo">
         <button id="libraryTab" type="button" aria-pressed="true">Panel principal</button>
