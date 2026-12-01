@@ -5,6 +5,21 @@
   const contentPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const rootPath=file=>'/'+file.replace(/^\/+/, '');
   const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
+
+  const localThumbnail=/^\/assets\/script-thumbnails\/[a-f0-9]{64}\.(?:webp|png|jpe?g)$/i;
+  function safeThumbnailUrl(value){
+    if(typeof value!=='string')return '';
+    const candidate=value.trim();
+    if(localThumbnail.test(candidate))return candidate;
+    let url;
+    try{url=new URL(candidate);}catch{return '';}
+    if(url.protocol!=='https:')return '';
+    const host=url.hostname.toLowerCase();
+    if(host==='rbxcdn.com'||host.endsWith('.rbxcdn.com'))return url.href;
+    if(host==='scriptblox.com'&&url.pathname.startsWith('/images/'))return url.href;
+    if(host==='rscripts.net'&&/^\/assets\/(games|scripts)\//.test(url.pathname))return url.href;
+    return '';
+  }
   const indexParts=new Map();
   const metadataParts=new Map();
   const contentParts=new Map();
@@ -46,10 +61,16 @@
   }
   function normalizeMetadataRow(row){
     if(row?.platform==='roblox'&&row.compatibility?.verification==='source-imported')row.catalog_section='studio';
+    if(row&&typeof row==='object'){
+      row.thumbnail_url=safeThumbnailUrl(row.thumbnail_url||row.image);
+      row.reference_image=safeThumbnailUrl(row.reference_image);
+    }
     return row;
   }
   function normalizeIndexRow(row){
     if(!row||typeof row.id!=='string'||!row.id||typeof row.name!=='string'||!row.name||typeof row.platform!=='string'||typeof row.type!=='string'||typeof row.device!=='string')throw Error('Registro de índice inválido');
+    row.thumbnail_url=safeThumbnailUrl(row.thumbnail_url||row.image);
+    row.reference_image=safeThumbnailUrl(row.reference_image);
     if(typeof row.record_file!=='string'||!metadataPath.test(row.record_file)||(metadataParts.size&&!metadataParts.has(row.record_file)))throw Error('Referencia de metadatos inválida: '+row.id);
     if(row.content_file!=null&&(!contentPath.test(row.content_file)||(contentParts.size&&!contentParts.has(row.content_file))||typeof row.content_hash!=='string'||! /^[a-f0-9]{64}$/.test(row.content_hash)))throw Error('Referencia de código inválida: '+row.id);
     return row;
