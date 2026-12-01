@@ -474,9 +474,15 @@ window.rccSupabaseReady.catch(() => {});
 .rocio-help-link{display:inline-flex!important;align-items:center;gap:8px}
 .rocio-help-link img{width:22px;height:22px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 8px rgba(142,124,255,.35))}
 </style>
-<link rel="stylesheet" href="assets/rcc-neo.css?v=3">
+<link rel="stylesheet" href="assets/rcc-neo.css?v=4">
 </head>
 <body data-ui="black" class="rcc-neo-ui">
+<script>
+(() => {
+  const view = new URLSearchParams(window.location.search).get("view");
+  if (view === "studio" || view === "social") document.body.classList.remove("rcc-neo-ui");
+})();
+</script>
 
 <section id="rccNeoWelcome" class="rcc-neo-welcome" role="dialog" aria-modal="true" aria-labelledby="rccNeoWelcomeTitle" hidden>
   <div class="rcc-neo-welcome-orbit rcc-neo-orbit-a"></div><div class="rcc-neo-welcome-orbit rcc-neo-orbit-b"></div>
@@ -505,7 +511,8 @@ window.rccSupabaseReady.catch(() => {});
         <div><b>Uso responsable</b><span>Comprueba el origen y entiende el código antes de ejecutarlo. RCC no garantiza recursos externos.</span></div>
       </div>
       <button class="rcc-neo-primary" type="button" data-rcc-welcome-enter>Cerrar y entrar a RCC <span aria-hidden="true">→</span></button>
-      <small class="rcc-neo-hint">Puedes volver a esta bienvenida desde el botón «Tu guía RCC 2».</small>
+      <button class="rcc-neo-secondary" type="button" data-rcc-open-guided-tour>Ver la guía interactiva completa ↗</button>
+      <small class="rcc-neo-hint">Puedes volver a esta presentación desde «Presentación RCC».</small>
     </section>
   </div>
 </section>
@@ -598,7 +605,7 @@ window.rccSupabaseReady.catch(() => {});
         </div>
 
         <a class="roblox-follow" href="https://www.roblox.com/share?code=86b2c3c1d4ef024fafa196db62dac9a6&amp;type=Profile&amp;source=ProfileShare&amp;stamp=1793551063604" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1 31 8 24 31 1 24Zm5 10-2 8 8 2 2-8Z"/></svg>Seguime en Roblox<span aria-hidden="true">↗</span></a>
-        <button class="quick-help" id="welcomeHelp" type="button">Tu guía RCC 2</button>
+        <button class="quick-help" id="welcomeHelp" type="button">Presentación RCC</button>
         <div class="auth-controls"><button type="button" id="authEmail" class="btn btn-ghost auth-email" aria-label="Editar tu perfil" hidden></button><button class="btn btn-ghost" id="loginBtn" type="button" aria-haspopup="dialog" aria-controls="authModal" aria-expanded="false">Iniciar sesión</button><span id="loginNotice" class="login-notice" role="status" aria-live="polite" hidden></span><button class="btn btn-ghost" id="logoutBtn" type="button" hidden>Cerrar Sesión</button></div>
         <span class="catalog-free"><span aria-hidden="true"></span> Catálogo gratuito</span>
         <div class="visitor-badge" id="visitorBadge" role="status" aria-live="polite" aria-label="Visitantes únicos">
@@ -799,7 +806,7 @@ window.rccSupabaseReady.catch(() => {});
 
 <link rel="stylesheet" href="assets/member-community.css?v=7.0">
 <script src="assets/member-community.js?v=9.0"></script>
-<script src="assets/rcc-neo.js?v=2" defer></script>
+<script src="assets/rcc-neo.js?v=3" defer></script>
 <script>
 let currentUser = null;
 // Durante el regalo comunitario, todos los scripts se muestran gratis; la sesión sí es obligatoria.

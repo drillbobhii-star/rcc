@@ -315,3 +315,73 @@ body[data-ui="black"].rcc-neo-ui .notification-bell{border-radius:12px}
   body[data-ui="black"].rcc-neo-ui .card,
   body[data-ui="black"].rcc-neo-ui .rcc-neo-mobile-mascot{transition:none!important}
 }
+
+
+/* Secondary action for the full, optional interactive guide. */
+.rcc-neo-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:12px auto 0;padding:9px 15px;border:1px solid rgba(190,183,255,.25);border-radius:12px;background:rgba(255,255,255,.045);color:#d8dff5;font-size:12px;font-weight:700;cursor:pointer}
+.rcc-neo-secondary:hover{border-color:rgba(98,225,232,.5);background:rgba(98,225,232,.08)}
+body:not(.rcc-neo-ui) .rcc-neo-sidebar-widget,body:not(.rcc-neo-ui) .rcc-neo-support,body:not(.rcc-neo-ui) .rcc-neo-mobile-mascot{display:none!important}
+
+
+/* Workbench components are integrated into the NEO visual system. */
+body[data-ui="black"].rcc-neo-ui .wb-menu{
+  margin:12px 13px;padding:11px 12px;border:1px solid var(--rcc-neo-line);
+  border-radius:14px;background:rgba(11,15,31,.48)
+}
+body[data-ui="black"].rcc-neo-ui .wb-menu summary{
+  color:#dbe2f7;font-size:12px;letter-spacing:.02em
+}
+body[data-ui="black"].rcc-neo-ui .wb-categories button,
+body[data-ui="black"].rcc-neo-ui .wb-nav,
+body[data-ui="black"].rcc-neo-ui .wb-chips button{
+  border:1px solid rgba(164,138,255,.16);border-radius:10px;
+  background:rgba(255,255,255,.035);color:#dce2f7
+}
+body[data-ui="black"].rcc-neo-ui .wb-categories button:hover,
+body[data-ui="black"].rcc-neo-ui .wb-nav:hover,
+body[data-ui="black"].rcc-neo-ui .wb-chips button:hover{
+  background:rgba(153,124,255,.13);border-color:rgba(164,138,255,.35)
+}
+body[data-ui="black"].rcc-neo-ui .wb-categories button[aria-pressed="true"]{
+  background:linear-gradient(105deg,rgba(153,124,255,.28),rgba(71,216,233,.1));
+  border-color:rgba(164,138,255,.4);color:#fff
+}
+body[data-ui="black"].rcc-neo-ui .wb-launch{
+  max-width:1480px;margin:18px auto 0;padding:0 18px;gap:14px
+}
+body[data-ui="black"].rcc-neo-ui .wb-panel,
+body[data-ui="black"].rcc-neo-ui #wbDirectory{
+  border:1px solid var(--rcc-neo-line);border-radius:20px;
+  background:linear-gradient(145deg,rgba(23,27,49,.82),rgba(11,15,31,.82));
+  box-shadow:0 13px 35px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);
+  color:#f4f5ff
+}
+body[data-ui="black"].rcc-neo-ui .wb-panel h2,
+body[data-ui="black"].rcc-neo-ui #wbDirectory h2{color:#fff;letter-spacing:-.04em}
+body[data-ui="black"].rcc-neo-ui .wb-panel p,
+body[data-ui="black"].rcc-neo-ui #wbDirectory p{color:#aeb6d1}
+body[data-ui="black"].rcc-neo-ui .wb-label{color:#9be7f1}
+body[data-ui="black"].rcc-neo-ui .wb-input{
+  border:1px solid rgba(177,164,255,.2);border-radius:11px;
+  background:rgba(5,9,22,.68);color:#f4f5ff
+}
+body[data-ui="black"].rcc-neo-ui .wb-input:focus{
+  outline:2px solid rgba(155,140,255,.55);outline-offset:2px
+}
+body[data-ui="black"].rcc-neo-ui .wb-person{
+  border:1px solid rgba(164,138,255,.18);border-radius:16px;
+  background:rgba(7,12,27,.62);color:#f4f5ff
+}
+body[data-ui="black"].rcc-neo-ui .wb-person img{border-color:rgba(98,225,232,.6)}
+body[data-ui="black"].rcc-neo-ui .wb-dialog{
+  border-color:rgba(164,138,255,.38);border-radius:22px;
+  background:linear-gradient(145deg,#1b2138,#0c1224);color:#f4f5ff
+}
+body[data-ui="black"].rcc-neo-ui .wb-dialog .wb-input{
+  border-color:rgba(177,164,255,.22);background:#0b1120;color:#fff
+}
+body[data-ui="black"].rcc-neo-ui .wb-status{color:#aeb6d1}
+@media(max-width:900px){
+  body[data-ui="black"].rcc-neo-ui .wb-launch{grid-template-columns:1fr;padding:0 10px}
+  body[data-ui="black"].rcc-neo-ui #wbDirectory{margin:16px 10px}
+}

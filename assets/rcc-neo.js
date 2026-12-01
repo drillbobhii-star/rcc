@@ -1,5 +1,10 @@
 (() => {
   'use strict';
+  const requestedView = new URLSearchParams(window.location.search).get('view');
+  if (requestedView === 'studio' || requestedView === 'social') {
+    document.body.classList.remove('rcc-neo-ui');
+    return;
+  }
   const $ = id => document.getElementById(id);
   const welcome = $('rccNeoWelcome');
   const companion = $('rccNeoCompanion');
@@ -55,6 +60,10 @@
   });
   welcome?.querySelectorAll('[data-rcc-welcome-close]').forEach(button => button.addEventListener('click', () => closeWelcome()));
   welcome?.querySelectorAll('[data-rcc-welcome-enter]').forEach(button => button.addEventListener('click', goHome));
+  welcome?.querySelector('[data-rcc-open-guided-tour]')?.addEventListener('click', () => {
+    closeWelcome(false);
+    window.RCCGuidedTour?.open?.();
+  });
   welcome?.querySelector('[data-rcc-welcome-next]')?.addEventListener('click', stepTwo);
   welcome?.querySelector('.rcc-neo-welcome-logo')?.addEventListener('click', goHome);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && welcome && !welcome.hidden) closeWelcome(); });
