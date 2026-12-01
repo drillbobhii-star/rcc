@@ -20,6 +20,8 @@
   let allIndexPromise=null;
   let databasePromise=null;
   let indexManifest=null;
+  let facetPromise=null;
+  let facetData=null;
   let legacyMode=false;
   let writesSincePrune=0;
 
@@ -100,6 +102,7 @@
         for(const [key,item] of descriptorMap(value.content_parts,contentPath,'contenido'))contentParts.set(key,item);
       }
       if(!legacyMode&&(!value.facets||!value.facets.stats||value.facets.stats.total!==value.total))throw Error('Facetas del índice inválidas');
+      if(!legacyMode&&value.facets_file!=='catalog-facets.json')throw Error('Referencia de facetas inválida');
       return value;
     })().catch(error=>{manifestPromise=null;indexManifest=null;throw error;});
     return manifestPromise;
@@ -202,6 +205,23 @@
     for(const [key,item] of descriptorMap(manifest.parts,metadataPath,'metadatos'))metadataParts.set(key,item);
     contentParts.clear();
     for(const [key,item] of descriptorMap(manifest.content_parts,contentPath,'contenido'))contentParts.set(key,item);
+  }
+
+  async function loadFacets(){
+    const manifest=await loadManifest();
+    if(legacyMode||manifest.facets_file!=='catalog-facets.json')return {};
+    if(facetData)return facetData;
+    if(!facetPromise){
+      facetPromise=json(manifest.facets_file).then(value=>{
+        if(value.format!=='rcc-catalog-facets-v1')throw Error('Manifiesto de filtros inválido');
+        for(const key of ['tags','executors','games','environments','verifications']){
+          if(!Array.isArray(value[key]))throw Error('Faceta inválida: '+key);
+        }
+        facetData=value;
+        return value;
+      }).catch(error=>{facetPromise=null;throw error;});
+    }
+    return facetPromise;
   }
 
   async function fetchMetadataPart(file){
@@ -364,6 +384,7 @@
     async loadAllIndex(options){return loadAllIndex(options);},
     async loadMetadata(script){return loadMetadata(script);},
     getManifest(){return loadManifest();},
+    loadFacets(){return loadFacets()},
     async loadCode(script){
       if(!script||typeof script.id!=='string')throw Error('Script inválido');
       if(typeof script.code==='string')return script.code;
