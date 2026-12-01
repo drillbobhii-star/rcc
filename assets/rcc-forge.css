@@ -600,3 +600,38 @@ body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .overlay{
   body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-forge-dock *,
   body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .sidebar{transition:none!important}
 }
+
+
+/* Keep the old visitor/free badges out of the refreshed header. */
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .catalog-free,
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .visitor-badge,
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .mobile-visitors{
+  display:none!important;
+}
+
+/* Useful shortcuts give the expanded side rail a clear purpose. */
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-quick-list{
+  display:grid;gap:7px;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-quick-link{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-width:0;padding:10px 11px;
+  border:1px solid rgba(196,245,107,.11);border-radius:12px;
+  background:rgba(255,255,255,.025);color:#eef5e8;text-align:left;cursor:pointer;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-quick-link:hover{
+  border-color:rgba(196,245,107,.34);background:rgba(196,245,107,.075);
+  transform:translateX(2px);
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-quick-copy{
+  display:grid;gap:3px;min-width:0;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-quick-copy strong{
+  font-size:11px;font-weight:800;color:#f2f8eb;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-quick-copy small{
+  font-size:9px;line-height:1.4;color:#98a997;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-quick-arrow{
+  flex:0 0 auto;color:#c4f56b;font-size:14px;
+}
