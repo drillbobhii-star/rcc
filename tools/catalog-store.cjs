@@ -14,6 +14,21 @@ const INDEX_PART_PATTERN=/^catalog-index\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 
 const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
 
+const LOCAL_THUMBNAIL_PATTERN=/^\/assets\/script-thumbnails\/[a-f0-9]{64}\.(?:webp|png|jpe?g)$/i;
+function safeThumbnailUrl(value){
+  if(typeof value!=='string')return '';
+  const candidate=value.trim();
+  if(LOCAL_THUMBNAIL_PATTERN.test(candidate))return candidate;
+  let url;
+  try{url=new URL(candidate);}catch{return '';}
+  if(url.protocol!=='https:')return '';
+  const host=url.hostname.toLowerCase();
+  if(host==='rbxcdn.com'||host.endsWith('.rbxcdn.com'))return url.href;
+  if(host==='scriptblox.com'&&url.pathname.startsWith('/images/'))return url.href;
+  if(host==='rscripts.net'&&/^\/assets\/(games|scripts)\//.test(url.pathname))return url.href;
+  return '';
+}
+
 function compactIndexRow(row,originalOrder,metadataFile,contentPointer){
   const compatibility=row.compatibility||{};
   const review=row.review||null;
@@ -33,6 +48,8 @@ function compactIndexRow(row,originalOrder,metadataFile,contentPointer){
     catalog_section:catalogSection,
     game:row.game||'',
     game_id:row.game_id||'',
+    thumbnail_url:safeThumbnailUrl(row.thumbnail_url||row.image),
+    reference_image:safeThumbnailUrl(row.reference_image),
     remote_loader:/loadstring|httpget/i.test(String(row.code||'')),
     type:row.type,
     device:row.device,
