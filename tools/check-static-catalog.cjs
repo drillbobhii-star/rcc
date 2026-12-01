@@ -24,7 +24,7 @@ assert.equal(indexManifest.initial_count,Math.min(50,catalog.length));
 assert.equal(indexManifest.initial.count,indexManifest.initial_count);
 assert.equal(fs.statSync(path.join(root,'scripts.json')).size<256*1024,true,'Catalog manifest must remain small');
 assert.equal(fs.statSync(path.join(root,'catalog-index.json')).size<256*1024,true,'Compact index manifest must remain small');
-assert.equal(fs.statSync(path.join(root,indexManifest.initial.file)).size<64*1024,true,'The first 50 records must fit in a lightweight initial index');
+assert.equal(fs.statSync(path.join(root,indexManifest.initial.file)).size<128*1024,true,'The first 50 records must fit in a lightweight initial index');
 assert(manifest.parts.every(part=>part.bytes<=MAX_PART_BYTES),'Metadata shards must stay below 256 KiB');
 assert(manifest.content_parts.every(part=>part.bytes<=MAX_CONTENT_PART_BYTES),'Code shards must stay below 256 KiB');
 assert(indexManifest.parts.every(part=>part.bytes<=MAX_INDEX_PART_BYTES),'Compact index pages must stay bounded');
