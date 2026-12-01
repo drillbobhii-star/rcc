@@ -13,3 +13,17 @@ body.studio-layout .app{margin-left:0}body.studio-layout .hero-intro{padding:38p
 .wb-profile-suggestion strong{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wb-profile-suggestion small{font-size:.75rem;color:var(--muted)}
 .wb-profile-suggestion-empty{padding:12px;color:var(--muted);font-size:.82rem}
+
+/* Dedicated, private-count profile directory view. */
+body.rcc-directory-open .rcc-neo-right-rail{display:none!important}
+body.rcc-directory-open .rcc-neo-workspace{grid-template-columns:minmax(0,1fr)!important}
+body.rcc-directory-open .rcc-neo-center>:not(#wbDirectory){display:none!important}
+body.rcc-directory-open .main>header{display:none!important}
+body.rcc-directory-open .main>:not(header):not(.rcc-neo-workspace):not(#wbDirectory){display:none!important}
+body.rcc-directory-open #wbDirectory{display:block!important;width:min(100%,1120px);min-height:calc(100vh - 36px);margin:18px auto;padding:clamp(20px,4vw,42px);border-radius:24px}
+.wb-directory-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wb-directory-back{border:1px solid var(--border-glass);border-radius:9px;padding:9px 13px;background:transparent;color:inherit;cursor:pointer}
+.wb-directory-support{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 12px;padding:16px;border:1px solid var(--border-glass);border-radius:14px;background:linear-gradient(110deg,#b8dc9c14,transparent)}
+.wb-directory-support b,.wb-directory-support small{display:block}.wb-directory-support small{color:var(--muted);margin-top:4px}.wb-directory-support a{display:inline-flex;padding:10px 15px;border-radius:10px;background:var(--accent);color:#172313;text-decoration:none;font-weight:700}
+body.rcc-directory-open .rcc-neo-center{max-width:none!important}
+@media(max-width:900px){body.rcc-directory-open #wbDirectory{margin:0;min-height:100dvh;border-radius:0;padding:22px 16px 100px}.wb-directory-top{align-items:flex-start}}
