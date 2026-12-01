@@ -22,7 +22,8 @@
 - La clasificación automática del texto es orientativa y no constituye una verificación técnica.
 
 ## Integración en la web
-- La página principal enlaza al módulo desde sus accesos de ayuda y desde las acciones de reporte de fichas.
+- La página principal enlaza al módulo desde sus accesos de ayuda, el widget independiente de Rocío y las acciones de reporte de fichas.
+- La experiencia RCC NEO añade una bienvenida de dos pasos y una mascota de navegación; ambas distinguen claramente RCC (biblioteca) de Rocío ayuda (soporte y reportes).
 - soporte.html conserva el formulario y la lógica de envío existentes; su identidad visible pasa a ser Rocío ayuda.
 - soporte-enviado.html confirma el envío bajo la misma identidad.
 - rocio-informacion.html conserva la guía extensa de la biblioteca y enlaza a Rocío ayuda.
