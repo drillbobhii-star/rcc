@@ -142,7 +142,7 @@
     if(/auto.?farm|auto.?win|afk|automat/i.test(text))texts.push(`${title}: anuncia automatización. Si el juego cambió sus eventos, el piloto automático puede quedarse dormido, XD.`);
     if(/aimbot|silent.?aim|\besp\b|kill.?aura/i.test(text))texts.push(`${title}: anuncia ventajas en partidas y puede activar medidas antitrampas. No hay garantía contra sanciones.`);
     if((s.tags||[]).includes('Con clave'))texts.push(`${title}: indica que necesita clave. Sin ella, el menú puede hacerse el misterioso, XD.`);
-    if(s.platform==='roblox'&&/loadstring|httpget/i.test(s.code||''))texts.push(`${title}: no hay evidencia de que este script pueda evitar un baneo.`);
+    if(s.platform==='roblox'&&(s.remote_loader===true||/loadstring|httpget/i.test(s.code||'')))texts.push(`${title}: no hay evidencia de que este script pueda evitar un baneo.`);
     if(s.review?.updateAvailable)texts.push(`${title}: hay una modificación de contenido registrada. Actualizado no significa infalible, XD.`);
     const noteOffset=[...String(s.id||s.name||'rcc')].reduce((n,c)=>(n+c.charCodeAt(0))%rccNotes.length,0);
     texts.push(...rccNotes.slice(noteOffset).concat(rccNotes.slice(0,noteOffset)));

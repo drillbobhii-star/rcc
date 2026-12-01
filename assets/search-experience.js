@@ -20,10 +20,29 @@
       else input.removeAttribute('aria-activedescendant');
     }
     function choose(index){if(!rows[index])return;const row=rows[index];input.value=row.query;close();select(row.query,row);}
+    let updateRevision=0;
+    let indexExpansion=null;
     function update() {
+      const revision=++updateRevision;
       if(document.activeElement!==input)return close();
       host.dataset.query=input.value;
       const ready=window.RCCNavigation.ready();
+      if(ready&&input.value.trim()&&!window.RCCNavigation.complete()){
+        rows=[];active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();
+        status.textContent='Preparando el índice de búsqueda completo…';
+        status.hidden=false;host.hidden=false;input.setAttribute('aria-expanded','true');
+        if(!indexExpansion){
+          indexExpansion=window.RCCNavigation.expandIndex().finally(()=>{indexExpansion=null;});
+        }
+        indexExpansion.then(()=>{
+          if(revision===updateRevision&&document.activeElement===input)update();
+        }).catch(()=>{
+          if(revision!==updateRevision||document.activeElement!==input)return;
+          status.textContent='No se pudo preparar el índice. Vuelve a escribir para reintentar.';
+          status.hidden=false;host.hidden=false;
+        });
+        return;
+      }
       rows=ready?window.RCCNavigation.suggestions(input.value,10):[];
       active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();
       rows.forEach((row,index)=>{

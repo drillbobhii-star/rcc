@@ -10,6 +10,9 @@ on:
       - "scripts.json"
       - "catalog/**"
       - "catalog-content/**"
+      - "catalog-index.json"
+      - "catalog-facets.json"
+      - "catalog-index/**"
 
 permissions:
   contents: write
@@ -64,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scripts.json catalog/ catalog-content/ functions/api/lib/catalog-ids.json
+          git add scripts.json catalog/ catalog-content/ catalog-index.json catalog-index/ catalog-facets.json functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
             echo "Catalog already uses the lazy format."
             exit 0
@@ -83,5 +86,5 @@ jobs:
               --base main \
               --head "$BRANCH" \
               --title "perf(catalog): publish lazy catalog format v2" \
-              --body "## Migración del catálogo RCC\n\n- Separa los metadatos del código fuente de los 54k+ scripts.\n- Mantiene todos los IDs y el contenido original.\n- Verifica checksums, recuentos y compatibilidad del lector antes de proponer el cambio.\n- Permite que el navegador cargue el código solo al abrir una ficha.\n\nEsta migración se propone mediante PR para respetar la protección de `main`."
+              --body "## Migración del catálogo RCC\n\n- Separa los metadatos del código fuente de los 54k+ scripts.\n- Mantiene todos los IDs y el contenido original.\n- Verifica checksums, recuentos y compatibilidad del lector antes de proponer el cambio.\n- Publica un índice ligero con 50 fichas iniciales y páginas compactas bajo demanda.\n- Reduce los fragmentos de metadatos a 256 KiB para no descargar megabytes por una ficha.\n\nEsta migración se propone mediante PR para respetar la protección de `main`."
           fi

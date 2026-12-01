@@ -1,16 +1,33 @@
-// Fast metadata-first catalog loader with per-script IndexedDB caching.
+// Progressive metadata-first catalog loader with per-script IndexedDB code caching.
 (() => {
-  const partPath=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
-  const contentPartPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+  const indexPath=/^catalog-index\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+  const metadataPath=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+  const contentPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const rootPath=file=>'/'+file.replace(/^\/+/, '');
+  const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
+  const indexParts=new Map();
+  const metadataParts=new Map();
   const contentParts=new Map();
+  const indexRequests=new Map();
+  const indexData=new Map();
+  const metadataRequests=new Map();
   const contentRequests=new Map();
+  const contentData=new Map();
+  const MAX_MEMORY_CONTENT_PARTS=8;
+  const metadataById=new Map();
+  let manifestPromise=null;
+  let initialPromise=null;
+  let allIndexPromise=null;
   let databasePromise=null;
+  let indexManifest=null;
+  let facetPromise=null;
+  let facetData=null;
+  let legacyMode=false;
   let writesSincePrune=0;
 
   async function request(file,cache){
     const response=await fetch(rootPath(file),{cache,signal:AbortSignal.timeout(30000)});
-    if(!response.ok)throw Error(`Error ${response.status}: ${file}`);
+    if(!response.ok)throw Error('Error '+response.status+': '+file);
     return response.json();
   }
   async function json(file){return request(file,'no-cache');}
@@ -18,15 +35,229 @@
     try{return await request(file,'force-cache');}
     catch{return request(file,'reload');}
   }
-  function normalizeRow(row){
-    // Older archive imports mislabeled Roblox Studio libraries as game scripts.
+  function descriptorMap(descriptors,pattern,label){
+    const map=new Map();
+    if(!Array.isArray(descriptors))throw Error('Índice inválido: '+label);
+    for(const entry of descriptors){
+      if(!entry||!pattern.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<2||map.has(entry.file))throw Error('Descriptor de '+label+' inválido');
+      map.set(entry.file,entry);
+    }
+    return map;
+  }
+  function normalizeMetadataRow(row){
     if(row?.platform==='roblox'&&row.compatibility?.verification==='source-imported')row.catalog_section='studio';
     return row;
   }
-  const pause=()=>new Promise(resolve=>{
-    if(window.requestIdleCallback)window.requestIdleCallback(resolve,{timeout:300});
-    else setTimeout(resolve,16);
-  });
+  function normalizeIndexRow(row){
+    if(!row||typeof row.id!=='string'||!row.id||typeof row.name!=='string'||!row.name||typeof row.platform!=='string'||typeof row.type!=='string'||typeof row.device!=='string')throw Error('Registro de índice inválido');
+    if(typeof row.record_file!=='string'||!metadataPath.test(row.record_file)||(metadataParts.size&&!metadataParts.has(row.record_file)))throw Error('Referencia de metadatos inválida: '+row.id);
+    if(row.content_file!=null&&(!contentPath.test(row.content_file)||(contentParts.size&&!contentParts.has(row.content_file))||typeof row.content_hash!=='string'||! /^[a-f0-9]{64}$/.test(row.content_hash)))throw Error('Referencia de código inválida: '+row.id);
+    return row;
+  }
+  async function loadManifest(){
+    if(manifestPromise)return manifestPromise;
+    manifestPromise=(async()=>{
+      let value;
+      try{
+        value=await json('catalog-index.json');
+        legacyMode=false;
+      }catch(error){
+        // Compatibility window: before the generated index PR is merged, fall back
+        // to only the first legacy metadata shard instead of downloading all shards.
+        if(!String(error.message||error).includes('404'))throw error;
+        const oldManifest=await json('scripts.json');
+        if(oldManifest.format!=='rcc-catalog-v2'||!Array.isArray(oldManifest.parts)||!Array.isArray(oldManifest.content_parts))throw error;
+        legacyMode=true;
+        value={
+          format:'rcc-catalog-index-legacy',
+          total:oldManifest.total,
+          initial_count:Math.min(50,oldManifest.parts[0]?.count||0),
+          initial:oldManifest.parts[0],
+          parts:oldManifest.parts.slice(1),
+          record_parts:oldManifest.parts,
+          content_parts:oldManifest.content_parts,
+          facets:null
+        };
+      }
+      const validFormat=value.format==='rcc-catalog-index-v1'||value.format==='rcc-catalog-index-legacy';
+      const validInitial=value.initial&&Number.isInteger(value.initial_count)&&value.initial_count>0&&Number.isInteger(value.initial.count)&&value.initial.count>=value.initial_count&&(legacyMode?metadataPath.test(value.initial.file):indexPath.test(value.initial.file));
+      if(!validFormat||!Number.isInteger(value.total)||value.total<1||!validInitial||!Number.isInteger(value.initial.bytes)||value.initial.bytes<2||!Array.isArray(value.parts))throw Error('Manifiesto del índice inválido');
+      if(!legacyMode&&value.initial.count!==value.initial_count)throw Error('El índice inicial debe contener exactamente las fichas iniciales');
+      indexManifest=value;
+      const indexDescriptors=[value.initial,...value.parts];
+      indexParts.clear();
+      for(const entry of indexDescriptors){
+        const pattern=legacyMode?metadataPath:indexPath;
+        if(!entry||!pattern.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<2||indexParts.has(entry.file))throw Error('Fragmento del índice inválido');
+        indexParts.set(entry.file,entry);
+      }
+      if(indexDescriptors.reduce((sum,entry)=>sum+entry.count,0)!==value.total)throw Error('Total del índice inválido');
+      if(!legacyMode&&value.initial.count!==value.initial_count)throw Error('Índice inicial inválido');
+      metadataParts.clear();
+      if(Array.isArray(value.record_parts)){
+        for(const [key,item] of descriptorMap(value.record_parts,metadataPath,'metadatos'))metadataParts.set(key,item);
+      }
+      contentParts.clear();
+      if(Array.isArray(value.content_parts)){
+        for(const [key,item] of descriptorMap(value.content_parts,contentPath,'contenido'))contentParts.set(key,item);
+      }
+      if(!legacyMode&&(!value.facets||!value.facets.stats||value.facets.stats.total!==value.total))throw Error('Facetas del índice inválidas');
+      if(!legacyMode&&value.facets_file!=='catalog-facets.json')throw Error('Referencia de facetas inválida');
+      return value;
+    })().catch(error=>{manifestPromise=null;indexManifest=null;throw error;});
+    return manifestPromise;
+  }
+
+  async function fetchIndexPart(file,descriptor){
+    if(indexData.has(file))return indexData.get(file);
+    let promise=indexRequests.get(file);
+    if(!promise){
+      promise=part(file).then(rows=>{
+        if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento del índice inválido: '+file);
+        const ids=new Set();
+        return rows.map((row,index)=>{
+          let item;
+          if(legacyMode){
+            if(!row||typeof row.id!=='string'||typeof row.name!=='string')throw Error('Registro antiguo inválido: '+file);
+            metadataById.set(row.id,normalizeMetadataRow(row));
+            const compatibility=row.compatibility||{};
+            const catalogSection=row.platform==='roblox'&&compatibility.verification==='source-imported'?'studio':(row.catalog_section||'all');
+            const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
+            const search=normalizeSearch([row.name,row.game,row.platform,catalogSection,row.type,row.device,...(row.tags||[]),...(row.executors||[]),compatibility.runtime,compatibility.context,row.description].filter(Boolean).join(' '));
+            item={...row,catalog_section:catalogSection,description,search,game_id:row.game_id||'',remote_loader:/loadstring|httpget/i.test(String(row.code||'')),record_file:file,original_order:index};
+          }else{
+            item=normalizeIndexRow(row);
+          }
+          if(ids.has(item.id))throw Error('ID duplicado en índice: '+item.id);
+          ids.add(item.id);
+          return item;
+        });
+      }).then(rows=>{
+        indexData.set(file,rows);
+        return rows;
+      }).finally(()=>indexRequests.delete(file));
+      indexRequests.set(file,promise);
+    }
+    return promise;
+  }
+
+  async function loadInitial(){
+    const manifest=await loadManifest();
+    if(!initialPromise){
+      initialPromise=fetchIndexPart(manifest.initial.file,manifest.initial).catch(error=>{initialPromise=null;throw error;});
+    }
+    return (await initialPromise).slice(0,manifest.initial_count);
+  }
+
+  async function loadRange(offset=0,limit=50){
+    const manifest=await loadManifest();
+    offset=Math.max(0,Math.floor(Number(offset)||0));
+    limit=Math.max(1,Math.min(500,Math.floor(Number(limit)||50)));
+    if(offset>=manifest.total)return [];
+    const end=Math.min(manifest.total,offset+limit);
+    const result=[];
+    let cursor=0;
+    const descriptors=[manifest.initial,...manifest.parts];
+    for(const descriptor of descriptors){
+      const partStart=cursor;
+      const partEnd=cursor+descriptor.count;
+      cursor=partEnd;
+      if(partEnd<=offset||partStart>=end)continue;
+      const rows=await fetchIndexPart(descriptor.file,descriptor);
+      const from=Math.max(0,offset-partStart);
+      const to=Math.min(rows.length,end-partStart);
+      result.push(...rows.slice(from,to));
+    }
+    return result;
+  }
+
+  async function loadAllIndex({onProgress,onBatch}={}){
+    const manifest=await loadManifest();
+    if(allIndexPromise)return allIndexPromise;
+    allIndexPromise=(async()=>{
+      const firstPart=await fetchIndexPart(manifest.initial.file,manifest.initial);
+      const all=firstPart.slice(0,manifest.initial_count);
+      const seen=new Set(all.map(row=>row.id));
+      if(legacyMode)for(const row of firstPart.slice(manifest.initial_count)){if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);seen.add(row.id);all.push(row);}
+      onProgress?.({loaded:all.length,total:manifest.total});
+      if(all.length)onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
+      for(let offset=0;offset<manifest.parts.length;offset+=8){
+        const batch=manifest.parts.slice(offset,offset+8);
+        const values=await Promise.all(batch.map(entry=>fetchIndexPart(entry.file,entry)));
+        for(const rows of values)for(const row of rows){
+          if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);
+          seen.add(row.id);all.push(row);
+        }
+        onProgress?.({loaded:all.length,total:manifest.total});
+        onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
+      }
+      if(all.length!==manifest.total)throw Error('Índice incompleto');
+      return all;
+    })().catch(error=>{allIndexPromise=null;throw error;});
+    return allIndexPromise;
+  }
+
+  async function ensureDetailManifest(){
+    if(metadataParts.size&&contentParts.size)return;
+    const manifest=await json('scripts.json');
+    if(manifest.format!=='rcc-catalog-v2'||!Array.isArray(manifest.parts)||!Array.isArray(manifest.content_parts))throw Error('Manifiesto completo del catálogo inválido');
+    metadataParts.clear();
+    for(const [key,item] of descriptorMap(manifest.parts,metadataPath,'metadatos'))metadataParts.set(key,item);
+    contentParts.clear();
+    for(const [key,item] of descriptorMap(manifest.content_parts,contentPath,'contenido'))contentParts.set(key,item);
+  }
+
+  async function loadFacets(){
+    const manifest=await loadManifest();
+    if(legacyMode||manifest.facets_file!=='catalog-facets.json')return {};
+    if(facetData)return facetData;
+    if(!facetPromise){
+      facetPromise=json(manifest.facets_file).then(value=>{
+        if(value.format!=='rcc-catalog-facets-v1')throw Error('Manifiesto de filtros inválido');
+        for(const key of ['tags','executors','games','environments','verifications']){
+          if(!Array.isArray(value[key]))throw Error('Faceta inválida: '+key);
+        }
+        facetData=value;
+        return value;
+      }).catch(error=>{facetPromise=null;throw error;});
+    }
+    return facetPromise;
+  }
+
+  async function fetchMetadataPart(file){
+    const descriptor=metadataParts.get(file);
+    if(!descriptor)throw Error('Fragmento de metadatos no declarado: '+file);
+    let promise=metadataRequests.get(file);
+    if(!promise){
+      promise=part(file).then(rows=>{
+        if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento de metadatos inválido: '+file);
+        for(const row of rows){
+          if(!row||typeof row.id!=='string'||metadataById.has(row.id))continue;
+          metadataById.set(row.id,normalizeMetadataRow(row));
+        }
+        return rows;
+      }).finally(()=>metadataRequests.delete(file));
+      metadataRequests.set(file,promise);
+    }
+    return promise;
+  }
+
+  async function loadMetadata(script){
+    if(!script||typeof script.id!=='string')throw Error('Script inválido');
+    if(script.__detailsLoaded===true)return script;
+    await ensureDetailManifest();
+    const cached=metadataById.get(script.id);
+    if(cached){
+      Object.assign(script,cached,{__detailsLoaded:true});
+      return script;
+    }
+    const rows=await fetchMetadataPart(script.record_file);
+    const record=rows.find(row=>row.id===script.id);
+    if(!record)throw Error('No se encontró la ficha completa: '+script.id);
+    if(record.content_file!==script.content_file||record.content_hash!==script.content_hash)throw Error('La ficha no coincide con el índice: '+script.id);
+    Object.assign(script,record,{__detailsLoaded:true});
+    return script;
+  }
 
   function openDatabase(){
     if(!window.indexedDB)return Promise.resolve(null);
@@ -81,9 +312,7 @@
         try{
           const tx=db.transaction('scripts','readwrite');
           tx.objectStore('scripts').put({
-            id:script.id,
-            hash:script.content_hash,
-            code,
+            id:script.id,hash:script.content_hash,code,
             bytes:new TextEncoder().encode(code).byteLength,
             usedAt:Date.now()
           });
@@ -126,6 +355,11 @@
   }
 
   async function fetchContentPart(file,descriptor){
+    if(contentData.has(file)){
+      const cached=contentData.get(file);
+      contentData.delete(file);contentData.set(file,cached);
+      return cached;
+    }
     let promise=contentRequests.get(file);
     if(!promise){
       promise=part(file).then(rows=>{
@@ -135,6 +369,8 @@
           if(!row||typeof row.id!=='string'||ids.has(row.id)||typeof row.code!=='string'||typeof row.hash!=='string'||! /^[a-f0-9]{64}$/.test(row.hash))throw Error('Contenido de script inválido: '+file);
           ids.add(row.id);
         }
+        contentData.set(file,rows);
+        while(contentData.size>MAX_MEMORY_CONTENT_PARTS)contentData.delete(contentData.keys().next().value);
         return rows;
       }).finally(()=>contentRequests.delete(file));
       contentRequests.set(file,promise);
@@ -143,76 +379,26 @@
   }
 
   window.RCCCatalogLoader={
-    async load({onProgress,onBatch}={}){
-      const manifest=await json('scripts.json');
-      const legacy=manifest.format==='rcc-catalog-v1';
-      const modern=manifest.format==='rcc-catalog-v2';
-      if((!legacy&&!modern)||!Array.isArray(manifest.parts)||!Number.isInteger(manifest.total))throw Error('Manifiesto inválido');
-      for(const entry of manifest.parts){
-        if(!partPath.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<1)throw Error('Parte de catálogo inválida');
-      }
-      if(manifest.parts.reduce((n,p)=>n+p.count,0)!==manifest.total)throw Error('Total de catálogo inválido');
-
-      contentParts.clear();
-      if(modern){
-        if(!Array.isArray(manifest.content_parts)||!Number.isInteger(manifest.content_total)||manifest.content_total<0)throw Error('Manifiesto de contenido inválido');
-        for(const entry of manifest.content_parts){
-          if(!contentPartPath.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<1)throw Error('Parte de contenido inválida');
-          if(contentParts.has(entry.file))throw Error('Parte de contenido duplicada');
-          contentParts.set(entry.file,entry);
-        }
-        if(manifest.content_parts.reduce((n,p)=>n+p.count,0)!==manifest.content_total)throw Error('Total de contenido inválido');
-      }
-
-      const all=[],ids=new Set();
-      let contentReferences=0;
-      let offset=0;
-      while(offset<manifest.parts.length){
-        // The first small metadata part unlocks the interface; later requests are bounded.
-        const batch=manifest.parts.slice(offset,offset+(offset===0?1:3));
-        const results=await Promise.all(batch.map(async entry=>{
-          try{
-            const rows=await part(entry.file);
-            if(!Array.isArray(rows)||rows.length!==entry.count)throw Error('Recuento inválido');
-            return rows;
-          }catch(error){throw Error('No se pudo cargar una parte del catálogo',{cause:error});}
-        }));
-        for(const rows of results)for(const original of rows){
-          if(!original||typeof original.id!=='string'||ids.has(original.id))throw Error('Identificador de catálogo inválido');
-          ids.add(original.id);
-          const row=normalizeRow(original);
-          if(modern&&row.content_file!=null){
-            if(!contentPartPath.test(row.content_file)||!contentParts.has(row.content_file)||typeof row.content_hash!=='string'||! /^[a-f0-9]{64}$/.test(row.content_hash))throw Error('Referencia de contenido inválida: '+row.id);
-            contentReferences++;
-          }
-          all.push(row);
-        }
-        offset+=batch.length;
-        onBatch?.({scripts:all.slice(),total:manifest.total,complete:offset===manifest.parts.length});
-        onProgress?.({loaded:all.length,total:manifest.total});
-        if(onBatch&&offset<manifest.parts.length)await pause();
-      }
-      if(modern&&contentReferences!==manifest.content_total)throw Error('Referencias de contenido incompletas');
-      return all;
-    },
-
+    async loadInitial(){return loadInitial();},
+    async loadRange(offset,limit){return loadRange(offset,limit);},
+    async loadAllIndex(options){return loadAllIndex(options);},
+    async loadMetadata(script){return loadMetadata(script);},
+    getManifest(){return loadManifest();},
+    loadFacets(){return loadFacets()},
     async loadCode(script){
       if(!script||typeof script.id!=='string')throw Error('Script inválido');
       if(typeof script.code==='string')return script.code;
       if(!script.content_file)return '';
       const descriptor=contentParts.get(script.content_file);
-      if(!descriptor)throw Error('El contenido de este script no está disponible en el manifiesto.');
-
+      if(!descriptor)throw Error('El contenido de este script no está disponible en el índice.');
       const cached=await readCachedCode(script);
       if(cached!==null)return cached;
-
       const rows=await fetchContentPart(script.content_file,descriptor);
       const entry=rows.find(row=>row.id===script.id);
       if(!entry||entry.hash!==script.content_hash)throw Error('No se pudo verificar el contenido de este script.');
       await cacheCode(script,entry.code);
       return entry.code;
     },
-
     async clearLocalCache(){
       try{
         const db=await openDatabase();
