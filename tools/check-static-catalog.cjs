@@ -36,7 +36,7 @@ const newLoader=(fetch,globals={})=>{const wrappedFetch=(url,options)=>fetch(Str
 const plain=value=>JSON.parse(JSON.stringify(value));
 const assertBrowserCatalog=loaded=>{
   assert.equal(loaded.length,expectedLoaded.length);
-  assert.deepEqual(loaded.map(row=>row.id),expectedLoaded.map(row=>row.id));
+  assert.deepEqual(plain(loaded.map(row=>row.id)),expectedLoaded.map(row=>row.id));
   if(manifest.format==='rcc-catalog-v1'){
     assert.deepEqual(plain(loaded),expectedLoaded);
     return;
