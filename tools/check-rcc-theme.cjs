@@ -13,6 +13,16 @@ assert.match(html, /<body[^>]*data-rcc-layout="forge"/, 'The NEO shell must use 
 assert.doesNotMatch(html, /data-rcc-theme="forge"/, 'The old Forge theme marker must be removed.');
 assert.doesNotMatch(neo + forge, /data-rcc-theme="forge"/, 'Visual CSS must not depend on the old Forge theme marker.');
 assert.match(personalization, /setThemeToken\('--accent-secondary'/, 'Secondary accent tokens must be applied at runtime.');
+assert.match(personalization, /document\.addEventListener\('DOMContentLoaded', initializeAppearance/,
+  'Saved appearance must be restored after the document is ready.');
+assert.match(personalization, /localStorage\.getItem\('rcc_appearance'\)/,
+  'Appearance preferences must be restored from localStorage.');
+assert.match(personalization, /function persistAppearance\(\)/,
+  'Appearance changes must use an explicit persistence helper.');
+assert.match(personalization, /localStorage\.setItem\('rcc_appearance', JSON\.stringify\(\{\.\.\.state, paletteVersion:2\}\)\)/,
+  'Appearance preferences must be saved with the current palette version.');
+assert.match(personalization, /const persisted = save \? persistAppearance\(\) : false;/,
+  'Appearance preferences must be persisted before DOM mutations.');
 assert.match(personalization, /setThemeToken\('--accent-tertiary'/, 'Tertiary accent tokens must be applied at runtime.');
 assert.doesNotMatch(personalization, /panel\.scrollIntoView/, 'Opening appearance settings must not force page scrolling.');
 assert.match(studio, /var\(--bg-decoration-color,var\(--accent\)\)/, 'Decorative lettering must use the selected custom color.');
