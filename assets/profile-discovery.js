@@ -20,6 +20,8 @@
   const description = root.querySelector('p');
   const label = root.querySelector('label');
   if (!heading || !description || !label) return;
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
   root.classList.add('rcc-profile-directory-content');
 
   const FIELDS = 'user_id,display_name,avatar_url,bio,roblox_username,roblox_id,show_roblox,banner_url,is_creator,created_at';
@@ -41,9 +43,11 @@
 
   const panelHeader = make('header', null, 'rcc-profile-directory-header');
   const panelHeading = make('div', null, 'rcc-profile-directory-heading');
+  const panelTitle = make('h2', 'Buscar perfiles', 'rcc-profile-panel-title');
+  panelTitle.id = 'rccProfilePanelTitle';
   panelHeading.append(
     make('span', 'COMUNIDAD RCC', 'wb-label'),
-    make('h2', 'Buscar perfiles', 'rcc-profile-panel-title'),
+    panelTitle,
     make('p', 'Encuentra miembros, abre sus perfiles y descubre a los más recientes.')
   );
   const liveStatus = make('span', 'En espera', 'rcc-profile-live-status');
@@ -56,9 +60,11 @@
 
   const accessGate = make('section', null, 'rcc-profile-access-gate');
   accessGate.setAttribute('aria-labelledby', 'rccProfileAccessTitle');
+  const accessTitle = make('h3', 'Inicia sesión para ver los perfiles', 'rcc-profile-access-title');
+  accessTitle.id = 'rccProfileAccessTitle';
   accessGate.append(
     make('span', 'ÁREA DE LA COMUNIDAD', 'wb-label'),
-    make('h3', 'Inicia sesión para ver los perfiles', 'rcc-profile-access-title'),
+    accessTitle,
     make('p', 'La búsqueda de perfiles está disponible para miembros con sesión iniciada. Inicia sesión en RCC para continuar.')
   );
   const loginButton = make('button', 'Iniciar sesión', 'rcc-profile-access-login');
