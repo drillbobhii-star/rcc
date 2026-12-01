@@ -3,10 +3,15 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const root=$('wbDirectory'),box=$('wbProfiles'),status=$('wbProfilesStatus'),input=$('wbProfileQuery');
+  // This discovery module is shared across RCC views. Do nothing when this view
+  // does not include the directory markup instead of crashing the rest of the page.
+  if(!root||!box||!status||!input)return;
+  const heading=root.querySelector('h2'),description=root.querySelector('p'),label=root.querySelector('label');
+  if(!heading||!description||!label)return;
   const fields='user_id,display_name,avatar_url,bio,roblox_username,roblox_id,show_roblox,banner_url,is_creator,created_at';
-  root.querySelector('h2').textContent='Descubre a tu comunidad.';
-  root.querySelector('p').textContent='Busca personas registradas, encuentra al creador y guarda tus perfiles favoritos.';
-  root.querySelector('label').textContent='Buscar personas';
+  heading.textContent='Descubre a tu comunidad.';
+  description.textContent='Busca personas registradas, encuentra al creador y guarda tus perfiles favoritos.';
+  label.textContent='Buscar personas';
   input.placeholder='Buscar nombre o usuario de Roblox…';input.autocomplete='off';input.setAttribute('aria-controls','wbProfileSuggestions');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
   let view='all',saved=new Set(),ready=false,revision=0,timer,controller,suggestionsRevision=0,suggestedProfiles=[];
   const quickBox=$('wbProfileSuggestions');
