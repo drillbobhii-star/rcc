@@ -920,7 +920,9 @@ function populateCatalogFacets(){
   tags.forEach(entry=>tagSelect.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value)));
   const gameFilter=document.getElementById('gameFilter');
   gameFilter.options.length=1;
-  const games=facets.games||[...new Map(scripts.filter(script=>script.catalog_section==='games'&&script.game).map(script=>[script.game,(scripts.filter(item=>item.catalog_section==='games'&&item.game===script.game).length)])).map(([value,count])=>({value,count}));
+  const gameCounts=new Map();
+  for(const script of scripts)if(script.catalog_section==='games'&&script.game)gameCounts.set(script.game,(gameCounts.get(script.game)||0)+1);
+  const games=facets.games||[...gameCounts].map(([value,count])=>({value,count}));
   games.forEach(entry=>gameFilter.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value)));
   document.getElementById('webCount').textContent='· '+catalogFacetCount('sections','web');
   document.getElementById('javaCount').textContent='· '+catalogFacetCount('sections','java');
