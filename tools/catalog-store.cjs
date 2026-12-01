@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const defaultRoot=path.resolve(__dirname,'..');
-const MAX_PART_BYTES=2*1024*1024;
+const MAX_PART_BYTES=256*1024;
 const MAX_CONTENT_PART_BYTES=256*1024;
 const PART_PATTERN=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 const CONTENT_PART_PATTERN=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
@@ -215,7 +215,7 @@ function writeCatalog(rows,root=defaultRoot){
     const hash=sha256(row.code);
     const json=JSON.stringify({id:row.id,hash,code:row.code});
     const size=Buffer.byteLength(json);
-    if(size+2>MAX_PART_BYTES)throw Error('Catalog content entry exceeds the part limit: '+row.id);
+    if(size+2>MAX_CONTENT_PART_BYTES)throw Error('Catalog content entry exceeds the part limit: '+row.id);
     if(contentItems.length&&contentBytes+size+1>MAX_CONTENT_PART_BYTES)flushContent();
     contentBytes+=size+(contentItems.length?1:0);
     contentItems.push({id:row.id,hash,json});
