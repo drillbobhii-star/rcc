@@ -142,9 +142,9 @@ function writeCatalog(rows,root=defaultRoot){
   fs.writeFileSync(path.join(root,'scripts.json'),JSON.stringify(manifest,null,2)+'\n');
 
   const keepMetadata=new Set(parts.map(part=>path.basename(part.file)));
-  for(const file of fs.readdirSync(catalogDir))if(/^part-\\d{3,}-[a-f0-9]{16}\\.json$/.test(file)&&!keepMetadata.has(file))fs.unlinkSync(path.join(catalogDir,file));
+  for(const file of fs.readdirSync(catalogDir))if(/^part-\d{3,}-[a-f0-9]{16}\.json$/.test(file)&&!keepMetadata.has(file))fs.unlinkSync(path.join(catalogDir,file));
   const keepContent=new Set(contentParts.map(part=>path.basename(part.file)));
-  for(const file of fs.readdirSync(contentDir))if(/^part-\\d{3,}-[a-f0-9]{16}\\.json$/.test(file)&&!keepContent.has(file))fs.unlinkSync(path.join(contentDir,file));
+  for(const file of fs.readdirSync(contentDir))if(/^part-\d{3,}-[a-f0-9]{16}\.json$/.test(file)&&!keepContent.has(file))fs.unlinkSync(path.join(contentDir,file));
 
   const idsFile=path.join(root,'functions/api/lib/catalog-ids.json');
   if(fs.existsSync(path.dirname(idsFile)))fs.writeFileSync(idsFile,JSON.stringify(rows.map(row=>row.id))+'\n');
