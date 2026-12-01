@@ -117,9 +117,9 @@
       const sb=await window.rccSupabaseReady,ownId=await getSessionId(sb);
       let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id');
       if(ownId)q=q.neq('user_id',ownId);
-      const {data,error}=await q.range(suggestionPage*20,suggestionPage*20+20).abortSignal(AbortSignal.timeout(10000));
+      const {data,error}=await q.range(suggestionPage*20,suggestionPage*20+19).abortSignal(AbortSignal.timeout(10000));
       await prefs;if(rev!==suggestionsRevision)return;if(error)throw error;
-      const featured=(data||[]).slice(0,20),hasMore=(data||[]).length>20;
+      const featured=(data||[]).slice(0,20),hasMore=featured.length===20;
       if(!append)target.replaceChildren();
       target.append(...featured.map(profile=>profileCard(profile,true)));
       suggestionPage++;
