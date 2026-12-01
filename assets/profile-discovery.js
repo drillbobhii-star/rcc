@@ -71,7 +71,9 @@
 
   let activeSession = null;
   let activeUserId = null;
+  let supabaseClient = null;
   let authSubscription = null;
+  let pinnedProfileIds = [];
   let profileChannel = null;
   let realtimeTimer = null;
   let searchTimer = null;
@@ -319,6 +321,7 @@
     let featured = [];
 
     if (!append) {
+      pinnedProfileIds = [];
       pageCursor = 0;
       rangeStart = 0;
       skeleton(box, 6);
@@ -342,12 +345,14 @@
           return;
         }
         query = query.in('user_id', [...saved]);
-      } else if (!append && !searchTerm()) {
-        featured = await loadFeaturedProfiles(sb, signal);
-        const featuredIds = featured.map(profile => profile.user_id);
-        limit = Math.max(1, PAGE_SIZE - featured.length);
-        if (featuredIds.length) {
-          query = query.not('user_id', 'in', '(' + featuredIds.join(',') + ')');
+      } else if (!searchTerm() && view === 'all') {
+        if (!append) {
+          featured = await loadFeaturedProfiles(sb, signal);
+          pinnedProfileIds = featured.map(profile => profile.user_id);
+          limit = Math.max(1, PAGE_SIZE - featured.length);
+        }
+        if (pinnedProfileIds.length) {
+          query = query.not('user_id', 'in', '(' + pinnedProfileIds.join(',') + ')');
         }
       }
 
@@ -531,7 +536,7 @@
     }
   }
 
-  function stopRealtime(sb) {
+  function stopRealtime(sb = supabaseClient) {
     window.clearTimeout(realtimeTimer);
     realtimeTimer = null;
     if (profileChannel && sb) void sb.removeChannel(profileChannel);
@@ -582,6 +587,7 @@
   panel.addEventListener('close', () => {
     stopRealtime();
     controller?.abort();
+    listRevision++;
     window.clearTimeout(searchTimer);
     if (IS_SOCIAL_VIEW) document.body.classList.remove('social-people');
   });
@@ -599,6 +605,7 @@
   // Auth is checked before any directory query. The initial session check does
   // not fetch profiles; profile data is loaded only while the panel is open.
   window.rccSupabaseReady.then(async sb => {
+    supabaseClient = sb;
     const { data: authListener } = sb.auth.onAuthStateChange((_event, session) => {
       window.setTimeout(() => setSession(session, sb), 0);
     });
