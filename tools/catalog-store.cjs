@@ -9,8 +9,8 @@ const PART_PATTERN=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 const CONTENT_PART_PATTERN=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 const INDEX_PART_SIZE=500;
 const INITIAL_INDEX_SIZE=50;
-const INDEX_PART_PATTERN=/^catalog-index\\/part-\\d{3,}-[a-f0-9]{16}\\.json$/;
-const INDEX_ENTRY_PATTERN=INDEX_PART_PATTERN;
+const INDEX_PART_PATTERN=/^catalog-index\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+
 const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
 
 function compactIndexRow(row,originalOrder,metadataFile){
