@@ -433,7 +433,6 @@ window.rccSupabaseReady = Promise.resolve().then(() => {
 window.rccSupabaseReady.catch(() => {});
 </script>
 <script src="assets/member-access.js?v=4.0"></script>
-<link rel="stylesheet" href="assets/rcc-neo.css?v=1">
 <link rel="stylesheet" href="assets/community.css">
 <link rel="stylesheet" href="assets/social-refresh.css?v=2">
 <style>
@@ -475,6 +474,7 @@ window.rccSupabaseReady.catch(() => {});
 .rocio-help-link{display:inline-flex!important;align-items:center;gap:8px}
 .rocio-help-link img{width:22px;height:22px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 8px rgba(142,124,255,.35))}
 </style>
+<link rel="stylesheet" href="assets/rcc-neo.css?v=1">
 </head>
 <body data-ui="black" class="rcc-neo-ui">
 
@@ -496,7 +496,7 @@ window.rccSupabaseReady.catch(() => {});
     <section id="rccNeoWelcomeTwo" hidden>
       <span class="rcc-neo-kicker">ANTES DE EXPLORAR</span>
       <div class="rcc-neo-info-mark" aria-hidden="true">RCC</div>
-      <h2>¿Qué es RCC realmente?</h2>
+      <h2 id="rccNeoWelcomeStepTwoTitle">¿Qué es RCC realmente?</h2>
       <p><strong>RCC no es una inteligencia artificial.</strong> Es una biblioteca y plataforma comunitaria para descubrir recursos, ejemplos, herramientas e información relacionada con Roblox y otros entornos de programación.</p>
       <div class="rcc-neo-points">
         <div><b>Biblioteca abierta</b><span>Explora recursos y revisa sus descripciones, requisitos, origen y compatibilidad.</span></div>
