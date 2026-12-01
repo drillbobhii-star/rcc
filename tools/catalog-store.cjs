@@ -102,12 +102,12 @@ function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defa
   }
   const facets={
     platforms:countValues(rows,row=>row.platform),
-    sections:countValues(rows,row=>row.catalog_section||'all'),
+    sections:countValues(rows,row=>row.platform==='roblox'&&row.compatibility?.verification==='source-imported'?'studio':(row.catalog_section||'all')),
     types:countValues(rows,row=>row.type),
     devices:countValues(rows,row=>row.device),
     tags:countValues(rows,row=>row.tags||[]),
     executors:countValues(rows,row=>row.executors||[]),
-    games:countValues(rows,row=>row.catalog_section==='games'?row.game||'':[]),
+    games:countValues(rows,row=>row.catalog_section==='games'&&!(row.platform==='roblox'&&row.compatibility?.verification==='source-imported')?row.game||'':[]),
     environments:countValues(rows,row=>row.compatibility?.environment||'legacy'),
     verifications:countValues(rows,row=>row.compatibility?.verification||'unverified'),
     stats:{
