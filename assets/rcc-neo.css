@@ -1,20 +1,20 @@
 /* RCC NEO — capa visual accesible sobre la interfaz real */
 body.rcc-neo-welcome-open{overflow:hidden}
-body.rcc-neo-ui .sidebar{background:linear-gradient(180deg,rgba(17,21,39,.94),rgba(7,10,20,.97));border-right-color:rgba(153,139,255,.18);box-shadow:12px 0 50px rgba(0,0,0,.22)}
-body.rcc-neo-ui .brand{padding-bottom:20px}
-body.rcc-neo-ui .brand-symbol{filter:drop-shadow(0 0 12px rgba(153,139,255,.28))}
-body.rcc-neo-ui .brand-symbol svg{animation:rccNeoLogoFloat 5s ease-in-out infinite}
-body.rcc-neo-ui .sidebar .games-nav,body.rcc-neo-ui .sidebar .nav-item{border-radius:13px;transition:background .2s ease,border-color .2s ease,transform .2s ease}
-body.rcc-neo-ui .sidebar .games-nav:hover,body.rcc-neo-ui .sidebar .nav-item:hover{transform:translateX(3px)}
-body.rcc-neo-ui .card{border-radius:22px;border-color:rgba(160,151,255,.16);box-shadow:0 14px 42px rgba(0,0,0,.16)}
-body.rcc-neo-ui .card:hover{border-color:rgba(135,215,255,.42);box-shadow:0 20px 48px rgba(0,0,0,.28),0 0 28px rgba(123,141,255,.08)}
-body.rcc-neo-ui .topbar{gap:12px}
-body.rcc-neo-ui .search-top input{border-radius:16px}
-body.rcc-neo-ui .hero{padding-top:36px}
-body.rcc-neo-ui .hero h2{letter-spacing:-.035em}
-body.rcc-neo-ui .section-tabs{gap:8px}
-body.rcc-neo-ui .section-tabs button,body.rcc-neo-ui .section-tabs a{border-radius:999px}
-body.rcc-neo-ui .modal-box{border-radius:26px;border-color:rgba(160,151,255,.25)}
+body[data-ui="black"].rcc-neo-ui .sidebar{background:linear-gradient(180deg,rgba(17,21,39,.94),rgba(7,10,20,.97));border-right-color:rgba(153,139,255,.18);box-shadow:12px 0 50px rgba(0,0,0,.22)}
+body[data-ui="black"].rcc-neo-ui .brand{padding-bottom:20px}
+body[data-ui="black"].rcc-neo-ui .brand-symbol{filter:drop-shadow(0 0 12px rgba(153,139,255,.28))}
+body[data-ui="black"].rcc-neo-ui .brand-symbol svg{animation:rccNeoLogoFloat 5s ease-in-out infinite}
+body[data-ui="black"].rcc-neo-ui .sidebar .games-nav,body[data-ui="black"].rcc-neo-ui .sidebar .nav-item{border-radius:13px;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+body[data-ui="black"].rcc-neo-ui .sidebar .games-nav:hover,body[data-ui="black"].rcc-neo-ui .sidebar .nav-item:hover{transform:translateX(3px)}
+body[data-ui="black"].rcc-neo-ui .card{border-radius:22px;border-color:rgba(160,151,255,.16);box-shadow:0 14px 42px rgba(0,0,0,.16)}
+body[data-ui="black"].rcc-neo-ui .card:hover{border-color:rgba(135,215,255,.42);box-shadow:0 20px 48px rgba(0,0,0,.28),0 0 28px rgba(123,141,255,.08)}
+body[data-ui="black"].rcc-neo-ui .topbar{gap:12px}
+body[data-ui="black"].rcc-neo-ui .search-top input{border-radius:16px}
+body[data-ui="black"].rcc-neo-ui .hero{padding-top:36px}
+body[data-ui="black"].rcc-neo-ui .hero h2{letter-spacing:-.035em}
+body[data-ui="black"].rcc-neo-ui .section-tabs{gap:8px}
+body[data-ui="black"].rcc-neo-ui .section-tabs button,body[data-ui="black"].rcc-neo-ui .section-tabs a{border-radius:999px}
+body[data-ui="black"].rcc-neo-ui .modal-box{border-radius:26px;border-color:rgba(160,151,255,.25)}
 .rcc-neo-sidebar-widget{margin:10px 13px 0;border:1px solid rgba(151,139,255,.23);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,rgba(117,93,222,.12),rgba(71,216,233,.08))}
 .rcc-neo-widget-trigger,.rcc-neo-rocio-widget>a{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:0;background:transparent;text-align:left;color:var(--text);text-decoration:none}
 .rcc-neo-widget-trigger{cursor:pointer}
