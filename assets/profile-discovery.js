@@ -10,6 +10,7 @@
   input.placeholder='Buscar nombre o usuario de Roblox…';input.autocomplete='off';input.setAttribute('aria-controls','wbProfileSuggestions');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
   let view='all',saved=new Set(),ready=false,revision=0,timer,controller,suggestionsRevision=0,suggestedProfiles=[];
   const quickBox=$('wbProfileSuggestions');
+  const PROFILE_PAGE_SIZE=500;
   let page=0,totalProfiles=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
   const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
   const searchTerm=()=>input.value.trim().replace(/[^\p{L}\p{N}\s@._\-]/gu,'').replace(/^@/,'').slice(0,80).replace(/_/g,'\\_');
@@ -89,11 +90,11 @@
         if(!saved.size){box.replaceChildren();status.textContent='Todavía no guardaste perfiles.';return;}
         q=q.in('user_id',[...saved]);
       }
-      const {data,error,count}=await q.range(page*48,page*48+48).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+      const {data,error,count}=await q.range(page*PROFILE_PAGE_SIZE,page*PROFILE_PAGE_SIZE+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
       if(rev!==revision)return;if(error)throw error;
-      const profiles=(data||[]).slice(0,48);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
+      const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
       const shown=box.querySelectorAll('.social-person-card').length;
-      const hasMore=Number.isInteger(count)?shown<count:(data||[]).length>48;
+      const hasMore=Number.isInteger(count)?shown<count:(data||[]).length>PROFILE_PAGE_SIZE;
       const remaining=Number.isInteger(count)?Math.max(0,count-shown):null;
       more.hidden=!hasMore;
       more.textContent=hasMore?'Cargar más perfiles'+(remaining===null?'':' ('+remaining+' restantes)'):'Cargar más perfiles';
