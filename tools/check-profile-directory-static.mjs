@@ -46,6 +46,8 @@ assert.match(neo, /label: 'Perfiles'/, 'Bottom navigation must label the profile
 
 assert.match(forge, /\.rcc-profile-directory-dialog/, 'Dedicated panel must be styled');
 assert.match(forge, /\.rcc-profile-access-gate/, 'Sign-in gate must be styled');
+assert.match(migration, /revoke all on table public\\.rcc_public_profiles from public, anon/i, 'Anonymous users must not query the profile directory view');
+assert.match(migration, /grant select on table public\\.rcc_public_profiles to authenticated/i, 'Signed-in users must retain profile directory access');
 assert.match(migration, /enable row level security/i, 'Realtime revision table must enable RLS');
 assert.match(migration, /to authenticated/i, 'Realtime revision access must be limited to signed-in users');
 assert.match(migration, /revoke all on table public\.rcc_profile_directory_revision from public, anon, authenticated/i, 'Realtime revision table must not grant public access');
