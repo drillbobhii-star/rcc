@@ -1,4 +1,8 @@
--- Publish a minimal, authenticated-only revision event for the public profile directory.
+-- Keep the profile directory view private to signed-in members; other profile surfaces are unchanged.
+revoke all on table public.rcc_public_profiles from public, anon;
+grant select on table public.rcc_public_profiles to authenticated;
+
+-- Publish a minimal, authenticated-only revision event for the profile directory.
 -- Do not subscribe browser clients to public.profiles: that table contains private columns.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
