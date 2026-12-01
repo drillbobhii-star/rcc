@@ -315,3 +315,9 @@ body[data-ui="black"].rcc-neo-ui .notification-bell{border-radius:12px}
   body[data-ui="black"].rcc-neo-ui .card,
   body[data-ui="black"].rcc-neo-ui .rcc-neo-mobile-mascot{transition:none!important}
 }
+
+
+/* Secondary action for the full, optional interactive guide. */
+.rcc-neo-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:12px auto 0;padding:9px 15px;border:1px solid rgba(190,183,255,.25);border-radius:12px;background:rgba(255,255,255,.045);color:#d8dff5;font-size:12px;font-weight:700;cursor:pointer}
+.rcc-neo-secondary:hover{border-color:rgba(98,225,232,.5);background:rgba(98,225,232,.08)}
+body:not(.rcc-neo-ui) .rcc-neo-sidebar-widget,body:not(.rcc-neo-ui) .rcc-neo-support,body:not(.rcc-neo-ui) .rcc-neo-mobile-mascot{display:none!important}
