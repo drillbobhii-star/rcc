@@ -1584,6 +1584,8 @@ function getNavigationSearchIndex() {
 }
 window.RCCNavigation = {
   ready: () => catalogStatus === 'ready' && !catalogLoading,
+  complete: () => catalogIndexComplete,
+  expandIndex: () => ensureCompleteCatalogIndex(),
   status: () => catalogStatus,
   state: () => ({section:catalogSection, studio:studioOnly, view:releaseView, query:searchInput.value, scroll:scrollY, limit:visibleLimit,
     device:filterDevice, platform:filterPlatform, executor:filterExecutor, type:filterType,
