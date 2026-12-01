@@ -11,6 +11,7 @@ on:
       - "catalog/**"
       - "catalog-content/**"
       - "catalog-index.json"
+      - "catalog-facets.json"
       - "catalog-index/**"
 
 permissions:
@@ -66,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scripts.json catalog/ catalog-content/ catalog-index.json catalog-index/ functions/api/lib/catalog-ids.json
+          git add scripts.json catalog/ catalog-content/ catalog-index.json catalog-index/ catalog-facets.json functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
             echo "Catalog already uses the lazy format."
             exit 0
