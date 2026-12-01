@@ -87,6 +87,9 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   assert.equal(requests.length,beforeRange+1);
   assert(requests.at(-1).startsWith('catalog-index/'));
   assert(!requests.some(file=>file.startsWith('catalog/')));
+  const cachedPageRequestCount=requests.length;
+  await loader.loadRange(50,50);
+  assert.equal(requests.length,cachedPageRequestCount,'Previously loaded compact pages must stay in memory');
 
   // Searching can expand all compact pages, but must not download all full metadata.
   const all=await loader.loadAllIndex();
@@ -116,6 +119,10 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   assert.equal(code,expected.code,'On-demand source must match the catalog source');
   assert.equal(requests.filter(file=>file.startsWith('catalog-content/')).length,sourceRequestsBefore+1,
     'Opening a code must request only its referenced source shard');
+  const contentRequestCount=requests.filter(file=>file.startsWith('catalog-content/')).length;
+  assert.equal(await loader.loadCode(sample),expected.code);
+  assert.equal(requests.filter(file=>file.startsWith('catalog-content/')).length,contentRequestCount,
+    'Recently used content shards must stay in memory');
 
   // A missing index page must fail as one request, never silently truncate search results.
   if(indexManifest.parts.length){
