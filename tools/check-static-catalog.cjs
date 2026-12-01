@@ -9,6 +9,8 @@ const root=path.resolve(__dirname,'..');
 // Regenerate the derived index and small metadata shards in the test workspace.
 // This is the same deterministic step run by the catalog migration workflow.
 const catalog=readCatalog();
+const localThumbnailPattern=/^\/assets\/script-thumbnails\/[a-f0-9]{64}\.(?:webp|png|jpe?g)$/i;
+const expectedLocalThumbnails=new Map(catalog.filter(row=>localThumbnailPattern.test(row.image||'')).map(row=>[row.id,row.image]));
 const manifest=writeCatalog(catalog,root);
 const indexManifest=JSON.parse(fs.readFileSync(path.join(root,'catalog-index.json'),'utf8'));
 const facetsManifest=JSON.parse(fs.readFileSync(path.join(root,'catalog-facets.json'),'utf8'));
@@ -42,6 +44,12 @@ for(const file of files){
   if(fs.existsSync(target)&&fs.statSync(target).isFile())assert(fs.statSync(target).size<=25*1024*1024,file+': exceeds Cloudflare 25 MiB per-file limit');
 }
 const source=fs.readFileSync(path.join(root,'assets/catalog-loader.js'),'utf8');
+const imageSource=fs.readFileSync(path.join(root,'assets/game-reference.js'),'utf8');
+assert.match(source,/safeThumbnailUrl/,'The progressive loader must sanitize compact thumbnail URLs');
+assert.match(imageSource,/script\.thumbnail_url/,'Game reference cards must use the compact thumbnail URL');
+assert.match(imageSource,/image\.loading='lazy'/,'Reference images must stay lazy-loaded');
+assert.match(imageSource,/script-thumbnails/,'Reference cards must accept local script thumbnails');
+
 assert.match(source,/json\('catalog-index\.json'\)/,'The browser must begin with the compact index manifest');
 assert.match(source,/async loadInitial\(\)/,'The loader must expose a first-page path');
 assert.match(source,/async loadRange\(offset,limit\)/,'The loader must page index records on demand');
@@ -95,6 +103,13 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   const all=await loader.loadAllIndex();
   assert.equal(all.length,catalog.length);
   assert.equal(new Set(all.map(row=>row.id)).size,catalog.length);
+  const indexedLocalThumbnails=all.filter(row=>localThumbnailPattern.test(row.thumbnail_url||''));
+  assert.equal(indexedLocalThumbnails.length,expectedLocalThumbnails.size,'Every local catalog thumbnail must survive compact-index generation');
+  for(const row of indexedLocalThumbnails){
+    assert.equal(row.thumbnail_url,expectedLocalThumbnails.get(row.id),'Thumbnail must remain attached to the correct script ID');
+    assert(fs.existsSync(path.join(root,row.thumbnail_url.slice(1))),'Referenced local thumbnail must exist: '+row.thumbnail_url);
+  }
+  assert(initial.some(row=>row.thumbnail_url),'The first 50 records should include any available reference thumbnails');
   const indexedCodeRows=all.filter(row=>typeof row.content_file==='string');
   assert.equal(indexedCodeRows.length,manifest.content_total,'Compact index must preserve every code-shard reference');
   assert(indexedCodeRows.every(row=>typeof row.content_hash==='string'&&/^[a-f0-9]{64}$/.test(row.content_hash)));
@@ -179,8 +194,8 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'rcc-catalog-'));
   try{
     const sampleRows=[
-      {id:'one',name:'Uno',description:'Ejemplo Unicode ñ',platform:'python',device:'pc',type:'source',level:'free',file_extension:'py',executors:[],tags:['RCC','Python'],created_at:'2026-11-18',version:'2.0',catalog_section:'all',compatibility:{environment:'standalone',verification:'unverified'},code:'-- áéíóú'.repeat(12000)},
-      {id:'two',name:'Dos',description:'Segundo ejemplo',platform:'web',device:'both',type:'source',level:'free',file_extension:'js',executors:[],tags:['Web'],created_at:'2026-11-19',version:'1.0',catalog_section:'web',compatibility:{environment:'browser',verification:'js-syntax'},code:'// Unicode ñ'.repeat(12000)}
+      {id:'one',name:'Uno',description:'Ejemplo Unicode ñ',platform:'python',device:'pc',type:'source',level:'free',file_extension:'py',executors:[],tags:['RCC','Python'],created_at:'2026-11-18',version:'2.0',catalog_section:'all',image:'/assets/script-thumbnails/'+ 'a'.repeat(64)+'.webp',compatibility:{environment:'standalone',verification:'unverified'},code:'-- áéíóú'.repeat(12000)},
+      {id:'two',name:'Dos',description:'Segundo ejemplo',platform:'web',device:'both',type:'source',level:'free',file_extension:'js',executors:[],tags:['Web'],created_at:'2026-11-19',version:'1.0',catalog_section:'web',image:'javascript:alert(1)',compatibility:{environment:'browser',verification:'js-syntax'},code:'// Unicode ñ'.repeat(12000)}
     ];
     const written=writeCatalog(sampleRows,temp);
     assert.equal(written.format,'rcc-catalog-v2');
@@ -193,6 +208,8 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
     const fixtureLoader=newLoader(async file=>({ok:true,json:async()=>readJsonFrom(temp,file)}));
     const fixtureInitial=await fixtureLoader.loadInitial();
     assert.equal(fixtureInitial.length,2);
+    assert.equal(fixtureInitial.find(row=>row.id==='one').thumbnail_url,'/assets/script-thumbnails/'+'a'.repeat(64)+'.webp');
+    assert.equal(fixtureInitial.find(row=>row.id==='two').thumbnail_url,'','Unsafe thumbnail URLs must be discarded');
     const detail=await fixtureLoader.loadMetadata(fixtureInitial[0]);
     assert.equal(detail.description,'Ejemplo Unicode ñ');
     assert.equal(await fixtureLoader.loadCode(detail),sampleRows[0].code);
