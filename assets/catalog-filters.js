@@ -25,7 +25,7 @@
       const text=typeof script.search==='string'&&script.search
         ? script.search
         : [script.name,script.description,script.game,script.platform,script.type,script.device,script.device==='both'?'pc mobile':'',script.compatibility?.runtime,script.compatibility?.context,...(script.tags||[]),...(script.executors||[])].join(' ');
-      cache.set(script,normalize(text).replace(/[^\\p{L}\\p{N}]+/gu,' '));
+      cache.set(script,normalize(text).replace(/[^\p{L}\p{N}]+/gu,' '));
     }
     return cache.get(script);
   }
