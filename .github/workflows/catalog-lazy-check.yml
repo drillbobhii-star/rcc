@@ -6,12 +6,15 @@ on:
     paths:
       - "index.html"
       - "assets/catalog-loader.js"
+      - "assets/catalog-filters.js"
       - "tools/catalog-store.cjs"
       - "tools/check-static-catalog.cjs"
       - "tools/check-catalog.cjs"
       - "scripts.json"
       - "catalog/**"
       - "catalog-content/**"
+      - "catalog-index.json"
+      - "catalog-index/**"
       - ".github/workflows/catalog-lazy-check.yml"
 
 permissions:
