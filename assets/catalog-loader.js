@@ -91,7 +91,7 @@
       for(const [key,item] of descriptorMap(value.record_parts,metadataPath,'metadatos'))metadataParts.set(key,item);
       contentParts.clear();
       for(const [key,item] of descriptorMap(value.content_parts,contentPath,'contenido'))contentParts.set(key,item);
-      if(!value.facets||!value.facets.stats||value.facets.stats.total!==value.total)throw Error('Facetas del índice inválidas');
+      if(!legacyMode&&(!value.facets||!value.facets.stats||value.facets.stats.total!==value.total))throw Error('Facetas del índice inválidas');
       return value;
     })().catch(error=>{manifestPromise=null;indexManifest=null;throw error;});
     return manifestPromise;
