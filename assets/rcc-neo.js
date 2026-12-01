@@ -266,14 +266,16 @@
     const mobileBar = document.createElement('nav');
     mobileBar.className = 'rcc-neo-mobilebar';
     mobileBar.setAttribute('aria-label', 'Navegación principal');
+    mobileBar.classList.add('rcc-neo-bottom-dock');
     const mobileItems = [
       { id: 'home', icon: '⌂', label: 'Inicio', run: () => $('libraryTab')?.click() },
-      { id: 'search', icon: '⌕', label: 'Buscar', run: () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        $('search')?.focus({ preventScroll: true });
-      } },
       { id: 'explore', icon: '✧', label: 'Explorar', run: () => $('trendingTab')?.click() },
-      { id: 'settings', icon: '⚙', label: 'Ajustes', run: () => $('appearanceToggle')?.click() }
+      { id: 'community', icon: '◉', label: 'Comunidad', run: () => {
+        if (window.RCCPeople?.open) window.RCCPeople.open();
+        else directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } },
+      { id: 'favorites', icon: '♡', label: 'Favoritos', run: () => $('favoritesBtn')?.click() },
+      { id: 'more', icon: '⋯', label: 'Más', run: () => $('hamburger')?.click() }
     ];
     mobileItems.forEach((item, index) => {
       const button = document.createElement('button');
@@ -281,6 +283,7 @@
       button.className = index === 0 ? 'is-active' : '';
       button.dataset.mobileNav = item.id;
       button.setAttribute('aria-label', item.label);
+      if (item.id === 'more') button.setAttribute('aria-controls', 'sidebar');
       const icon = document.createElement('span');
       icon.setAttribute('aria-hidden', 'true');
       icon.textContent = item.icon;
@@ -289,6 +292,7 @@
       button.append(icon, label);
       button.addEventListener('click', () => {
         item.run();
+        if (item.id === 'more') return;
         mobileBar.querySelectorAll('button').forEach(node => {
           node.classList.toggle('is-active', node === button);
         });
@@ -296,6 +300,15 @@
       mobileBar.append(button);
     });
     document.body.append(mobileBar);
+    const sidebarPanel = $('sidebar');
+    if (sidebarPanel && typeof MutationObserver === 'function') {
+      const syncMoreState = () => {
+        const more = mobileBar.querySelector('[data-mobile-nav="more"]');
+        more?.classList.toggle('is-active', sidebarPanel.classList.contains('open'));
+      };
+      new MutationObserver(syncMoreState).observe(sidebarPanel, { attributes: true, attributeFilter: ['class'] });
+      syncMoreState();
+    }
 
     document.body.classList.add('rcc-neo-layout-ready');
   }

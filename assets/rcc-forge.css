@@ -522,3 +522,168 @@ body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .discord-panel a{
     animation:none!important;transition:none!important;scroll-behavior:auto!important;
   }
 }
+
+
+/* RCC bottom-first layout: no permanent vertical sidebar or desktop rail. */
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .app{
+  display:block!important;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .main{
+  width:100%!important;
+  margin-left:0!important;
+  padding:0 26px calc(124px + env(safe-area-inset-bottom))!important;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .hamburger{
+  display:none!important;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .sidebar{
+  position:fixed!important;
+  top:auto!important;
+  right:auto!important;
+  bottom:calc(88px + env(safe-area-inset-bottom))!important;
+  left:50%!important;
+  width:min(620px,calc(100vw - 28px))!important;
+  height:auto!important;
+  max-height:min(72dvh,680px)!important;
+  padding:18px 0!important;
+  border:1px solid var(--forge-line)!important;
+  border-radius:24px!important;
+  transform:translate(-50%,calc(100% + 34px))!important;
+  z-index:1360!important;
+  overflow-y:auto!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.62),0 0 44px rgba(196,245,107,.08)!important;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .sidebar::before{
+  content:"";
+  display:block;
+  width:46px;
+  height:5px;
+  margin:0 auto 13px;
+  border-radius:99px;
+  background:rgba(196,245,107,.55);
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .sidebar.open{
+  transform:translate(-50%,0)!important;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .overlay{
+  z-index:1340!important;
+  background:rgba(2,8,4,.64)!important;
+  backdrop-filter:blur(7px);
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-workspace{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:25px!important;
+  width:100%;
+  max-width:1660px;
+  margin:0 auto;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail{
+  position:static!important;
+  top:auto!important;
+  display:grid!important;
+  grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  align-content:stretch;
+  gap:14px!important;
+  min-width:0;
+  max-height:none!important;
+  overflow:visible!important;
+  margin:4px 0 22px!important;
+  padding:0 0 18px!important;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail::before{
+  content:"MÁS DE RCC";
+  grid-column:1/-1;
+  color:var(--forge-lime);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.22em;
+  padding:2px 4px 0;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-account-card{grid-column:span 3}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>#wbDirectory{grid-column:span 6}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-rail-community{grid-column:span 3}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-rocio-widget{grid-column:span 6}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-rail-support{grid-column:span 6}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-mobilebar{
+  display:flex!important;
+  position:fixed!important;
+  z-index:1450!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  width:min(590px,calc(100vw - 24px))!important;
+  height:72px!important;
+  padding:7px!important;
+  border:1px solid rgba(196,245,107,.22)!important;
+  border-radius:22px!important;
+  background:rgba(8,16,11,.94)!important;
+  box-shadow:0 16px 48px rgba(0,0,0,.55),0 0 28px rgba(196,245,107,.07)!important;
+  backdrop-filter:blur(24px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+  justify-content:space-around!important;
+  gap:4px!important;
+  transform:translateX(-50%)!important;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-mobilebar button{
+  display:grid!important;
+  flex:1 1 0!important;
+  place-items:center;
+  align-content:center;
+  gap:3px;
+  min-width:0;
+  min-height:0;
+  padding:4px 2px!important;
+  border:0!important;
+  border-radius:14px!important;
+  background:transparent!important;
+  color:#a8b8a5!important;
+  font:inherit;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-mobilebar button>span{
+  font-size:20px!important;
+  line-height:1.05;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-mobilebar button small{
+  color:inherit;
+  font-size:9px!important;
+  line-height:1.2;
+  white-space:nowrap;
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-mobilebar button.is-active{
+  color:var(--forge-lime)!important;
+  background:rgba(196,245,107,.11)!important;
+  box-shadow:inset 0 0 0 1px rgba(196,245,107,.12);
+}
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .catalog-free,
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .visitor-badge,
+body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .mobile-visitors{
+  display:none!important;
+}
+@media(max-width:1200px){
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-account-card,
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-rail-community,
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-rocio-widget,
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>.rcc-neo-rail-support{grid-column:span 1}
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>#wbDirectory{grid-column:1/-1}
+}
+@media(max-width:700px){
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .main{
+    padding:0 10px calc(118px + env(safe-area-inset-bottom))!important;
+  }
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+  }
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-right-rail>*{
+    grid-column:1/-1!important;
+  }
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .sidebar{
+    width:calc(100vw - 20px)!important;
+    max-height:min(76dvh,680px)!important;
+    bottom:calc(88px + env(safe-area-inset-bottom))!important;
+  }
+}
