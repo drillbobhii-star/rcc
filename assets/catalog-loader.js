@@ -181,8 +181,8 @@
       if(legacyMode)for(const row of firstPart.slice(manifest.initial_count)){if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);seen.add(row.id);all.push(row);}
       onProgress?.({loaded:all.length,total:manifest.total});
       if(all.length)onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
-      for(let offset=0;offset<manifest.parts.length;offset+=3){
-        const batch=manifest.parts.slice(offset,offset+3);
+      for(let offset=0;offset<manifest.parts.length;offset+=8){
+        const batch=manifest.parts.slice(offset,offset+8);
         const values=await Promise.all(batch.map(entry=>fetchIndexPart(entry.file,entry)));
         for(const rows of values)for(const row of rows){
           if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);
