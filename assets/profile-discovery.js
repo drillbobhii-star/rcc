@@ -23,7 +23,8 @@
     let triedRoblox=false;
     const useRobloxFallback=async()=>{
       const id=String(profile.roblox_id||'');
-      if(triedRoblox||!/^\\d+$/.test(id)){img.onerror=null;img.src=fallback;return;}
+      const numericId=id.length>0&&Array.from(id).every(char=>char>='0'&&char<='9');
+      if(triedRoblox||!numericId){img.onerror=null;img.src=fallback;return;}
       triedRoblox=true;
       try{
         const endpoint='https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds='+encodeURIComponent(id)+'&size=150x150&format=Png&isCircular=false';
@@ -31,7 +32,7 @@
         if(!response.ok)throw new Error('Roblox thumbnail unavailable');
         const result=await response.json();
         const url=result?.data?.[0]?.imageUrl;
-        if(result?.data?.[0]?.state!=='Completed'||typeof url!=='string'||!/^https:\\/\\//i.test(url))throw new Error('Roblox avatar unavailable');
+        if(result?.data?.[0]?.state!=='Completed'||typeof url!=='string'||url.indexOf('https://')!==0)throw new Error('Roblox avatar unavailable');
         img.onerror=()=>{img.onerror=null;img.src=fallback;};
         img.src=url;
       }catch{img.onerror=null;img.src=fallback;}
