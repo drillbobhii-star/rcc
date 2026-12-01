@@ -31,6 +31,8 @@ function compactIndexRow(row,originalOrder,metadataFile){
     platform:row.platform,
     catalog_section:catalogSection,
     game:row.game||'',
+    game_id:row.game_id||'',
+    remote_loader:/loadstring|httpget/i.test(String(row.code||'')),
     type:row.type,
     device:row.device,
     created_at:row.created_at||'',
