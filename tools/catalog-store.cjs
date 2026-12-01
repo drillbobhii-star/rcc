@@ -5,8 +5,8 @@ const crypto=require('node:crypto');
 const defaultRoot=path.resolve(__dirname,'..');
 const MAX_PART_BYTES=2*1024*1024;
 const MAX_CONTENT_PART_BYTES=256*1024;
-const PART_PATTERN=/^catalog\\/part-\\d{3,}-[a-f0-9]{16}\\.json$/;
-const CONTENT_PART_PATTERN=/^catalog-content\\/part-\\d{3,}-[a-f0-9]{16}\\.json$/;
+const PART_PATTERN=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
+const CONTENT_PART_PATTERN=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
 
 function readJsonPart(root,part,pattern,label){
