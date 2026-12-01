@@ -1,121 +1,186 @@
-// Verify static assets and browser loading without a build or external dependencies.
+// Verify the compact index, progressive paging, on-demand metadata and per-script code cache.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const vm=require('node:vm'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
-const {readCatalog,writeCatalog,MAX_PART_BYTES}=require('./catalog-store.cjs');
+const store=require('./catalog-store.cjs');
+const {readCatalog,writeCatalog,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES}=store;
 const root=path.resolve(__dirname,'..');
-const manifest=JSON.parse(fs.readFileSync(path.join(root,'scripts.json'),'utf8'));
+
+// Regenerate the derived index and small metadata shards in the test workspace.
+// This is the same deterministic step run by the catalog migration workflow.
 const catalog=readCatalog();
+const manifest=writeCatalog(catalog,root);
+const indexManifest=JSON.parse(fs.readFileSync(path.join(root,'catalog-index.json'),'utf8'));
 const expectedLoaded=catalog.map(row=>row?.platform==='roblox'&&row.compatibility?.verification==='source-imported'?{...row,catalog_section:'studio'}:row);
-assert(['rcc-catalog-v1','rcc-catalog-v2'].includes(manifest.format));
+assert.equal(manifest.format,'rcc-catalog-v2');
 assert.equal(manifest.total,catalog.length);
-assert(fs.statSync(path.join(root,'scripts.json')).size<256*1024,'Manifest must remain bounded and lightweight');
-assert(manifest.parts.every(p=>p.bytes<=MAX_PART_BYTES));
-if(manifest.format==='rcc-catalog-v2'){
-  assert(Array.isArray(manifest.content_parts));
-  assert(manifest.content_parts.every(p=>p.bytes<=MAX_PART_BYTES));
-  assert.equal(manifest.content_parts.reduce((sum,p)=>sum+p.count,0),manifest.content_total);
-  assert.equal(catalog.filter(row=>typeof row.code==='string').length,manifest.content_total);
-}
-assert(manifest.parts.reduce((sum,p)=>sum+p.count,0)===catalog.length);
+assert.equal(indexManifest.format,'rcc-catalog-index-v1');
+assert.equal(indexManifest.total,catalog.length);
+assert.equal(indexManifest.initial_count,Math.min(50,catalog.length));
+assert.equal(indexManifest.initial.count,indexManifest.initial_count);
+assert.equal(fs.statSync(path.join(root,'scripts.json')).size<256*1024,true,'Catalog manifest must remain small');
+assert.equal(fs.statSync(path.join(root,'catalog-index.json')).size<256*1024,true,'Compact index manifest must remain small');
+assert.equal(fs.statSync(path.join(root,indexManifest.initial.file)).size<64*1024,true,'The first 50 records must fit in a lightweight initial index');
+assert(manifest.parts.every(part=>part.bytes<=MAX_PART_BYTES),'Metadata shards must stay below 256 KiB');
+assert(manifest.content_parts.every(part=>part.bytes<=MAX_CONTENT_PART_BYTES),'Code shards must stay below 256 KiB');
+assert(indexManifest.parts.every(part=>part.bytes<=512*1024),'Compact index pages must stay bounded');
+assert.equal(manifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
+assert.equal(indexManifest.initial.count+indexManifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
+assert.equal(indexManifest.record_parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
+assert.equal(indexManifest.facets.stats.total,catalog.length);
+assert.equal(catalog.filter(row=>typeof row.code==='string').length,manifest.content_total);
 const ids=JSON.parse(fs.readFileSync(path.join(root,'functions/api/lib/catalog-ids.json'),'utf8'));
-assert.deepEqual(catalog.map(s=>s.id),ids);
-// Inspect publishable source files only, never dependency, environment or git internals.
+assert.deepEqual(catalog.map(row=>row.id),ids);
+
+// Inspect publishable source files only, never dependencies, environment files or git internals.
 const files=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
 for(const file of files){
   const target=path.join(root,file);
-  if(fs.existsSync(target)&&fs.statSync(target).isFile())assert(fs.statSync(target).size<=25*1024*1024,`${file}: exceeds Cloudflare's 25 MiB limit`);
+  if(fs.existsSync(target)&&fs.statSync(target).isFile())assert(fs.statSync(target).size<=25*1024*1024,file+': exceeds Cloudflare 25 MiB per-file limit');
 }
 const source=fs.readFileSync(path.join(root,'assets/catalog-loader.js'),'utf8');
-assert.match(source,/json\('scripts\.json'\)/,'Mutable manifest must be fetched with the default revalidation policy');
-assert.match(source,/request\(file,'force-cache'\)/,'Content-addressed catalog parts should reuse the browser cache');
+assert.match(source,/json\('catalog-index\.json'\)/,'The browser must begin with the compact index manifest');
+assert.match(source,/async loadInitial\(\)/,'The loader must expose a first-page path');
+assert.match(source,/async loadRange\(offset,limit\)/,'The loader must page index records on demand');
+assert.match(source,/async loadAllIndex\(options\)/,'Search and filters must be able to expand only the compact index');
+assert.match(source,/async loadMetadata\(script\)/,'Full metadata must be fetched only for a selected record');
+assert.match(source,/request\(file,'force-cache'\)/,'Content-addressed files should reuse the browser cache');
 assert.match(source,/request\(file,'reload'\)/,'A failed cached response must retry from the network');
-assert.match(source,/rootPath=file=>.*file\.replace/,'Catalog requests must resolve from the site root');
-assert.match(source,/const partPath=/,'Catalog part paths must remain explicitly restricted');
-const newLoader=(fetch,globals={})=>{const wrappedFetch=(url,options)=>fetch(String(url).replace(/^\/+/,''),options);const context=vm.createContext({window:{},fetch:wrappedFetch,AbortController,AbortSignal,setTimeout,...globals});vm.runInContext(source,context);return context.window.RCCCatalogLoader;};
-const plain=value=>JSON.parse(JSON.stringify(value));
-const assertBrowserCatalog=loaded=>{
-  assert.equal(loaded.length,expectedLoaded.length);
-  assert.deepEqual(plain(loaded.map(row=>row.id)),expectedLoaded.map(row=>row.id));
-  if(manifest.format==='rcc-catalog-v1'){
-    assert.deepEqual(plain(loaded),expectedLoaded);
-    return;
-  }
-  for(let i=0;i<loaded.length;i++){
-    const actual={...loaded[i]},expected={...expectedLoaded[i]};
-    delete actual.content_file;delete actual.content_hash;
-    if(typeof expectedLoaded[i].code==='string'){
-      assert.equal(typeof actual.code,'undefined','Script code must stay out of the metadata response');
-      delete expected.code;
-    }
-    assert.deepEqual(plain(actual),expected);
-  }
+assert.match(source,/openDatabase\(\)/,'Per-script source caching must use IndexedDB');
+assert.match(source,/store\.put\(\{/,'Opened source must be stored in IndexedDB');
+assert.match(source,/record_file/,'Every index entry must point to its full metadata shard');
+assert.match(source,/const indexPath=/,'Index paths must be restricted');
+assert.match(source,/const metadataPath=/,'Metadata paths must be restricted');
+assert.match(source,/const contentPath=/,'Code paths must be restricted');
+
+const newLoader=(fetch,globals={})=>{
+  const wrappedFetch=(url,options)=>fetch(String(url).replace(/^\/+/,''),options);
+  const context=vm.createContext({window:{},fetch:wrappedFetch,AbortController,AbortSignal,TextEncoder,setTimeout,...globals});
+  vm.runInContext(source,context);
+  return context.window.RCCCatalogLoader;
 };
+const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 (async()=>{
- let active=0,peak=0;const progress=[];
- const loader=newLoader(async file=>{
-   active++;peak=Math.max(peak,active);
-   await new Promise(resolve=>setTimeout(resolve,file===manifest.parts[0].file?5:1));active--;
-   return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))};
- });
- const loaded=await loader.load({onProgress:p=>progress.push(p)});
- assertBrowserCatalog(loaded);
- assert(peak<=3&&peak>1,'Part requests must use bounded parallelism');
- let firstBatchRequests=0;let requests=0;let batchCount=0;
- const progressive=newLoader(async file=>{requests++;return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))};});
- const progressivelyLoaded=await progressive.load({onBatch:batch=>{
-   batchCount++;
-   if(batchCount===1){firstBatchRequests=requests;assert.equal(batch.scripts.length,manifest.parts[0].count);assert.equal(batch.complete,false);}
-   assert.equal(batch.total,catalog.length);
- }});
- assert.equal(firstBatchRequests,2,'First results must appear after only the manifest and first part');
- assert(batchCount>1);assertBrowserCatalog(progressivelyLoaded);
- const sampleScript=progressivelyLoaded.find(row=>typeof expectedLoaded.find(item=>item.id===row.id)?.code==='string');
- if(sampleScript){
-   const loadedCode=await progressive.loadCode(sampleScript);
-   assert.equal(loadedCode,expectedLoaded.find(item=>item.id===sampleScript.id).code,'On-demand code must match the catalog source');
- }
- // A real browser must finish loading without a click, search or custom event.
- const browserLoader=newLoader(async file=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))}),{
-   document:{createElement:()=>({addEventListener(){},remove(){}}),addEventListener(){},removeEventListener(){},getElementById:()=>null,querySelector:()=>null}
- });
- let browserTimer;
- try{
-   const browserRows=await Promise.race([browserLoader.load({onBatch(){}}),new Promise((_,reject)=>{browserTimer=setTimeout(()=>reject(Error('Browser catalog load stalled waiting for user interaction')),5000);})]);
-   assertBrowserCatalog(browserRows);
- }finally{clearTimeout(browserTimer);}
- assert.equal(progress.at(-1).loaded,catalog.length);assert.equal(progress.at(-1).total,catalog.length);
- // A missing file must fail as a whole, so UI retry can never silently lose scripts.
- let failing=true;
- const retryFile=manifest.parts[Math.min(1,manifest.parts.length-1)].file;
- const retryLoader=newLoader(async file=>({ok:!(failing&&file===retryFile),json:async()=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))}));
- await assert.rejects(()=>retryLoader.load(),/cargar una parte/);
- failing=false;assert.equal((await retryLoader.load()).length,catalog.length);
- // Invalid paths cannot make the loader request unrelated URLs.
- const invalid=plain(manifest);invalid.parts[0].file='https://unrelated.test/data.json';
- const invalidLoader=newLoader(async file=>{assert.equal(file,'scripts.json');return {ok:true,json:async()=>invalid};});
- await assert.rejects(()=>invalidLoader.load(),/Parte de catálogo inválida/);
- // Reject missing records and ID collisions rather than displaying a partial catalog.
- for(const mutation of ['missing','duplicate']){
-   const brokenLoader=newLoader(async file=>({ok:true,json:async()=>{
-     const data=JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
-     if(file===manifest.parts[0].file){if(mutation==='missing')data.pop();else data[1].id=data[0].id;}
-     return data;
-   }}));
-   await assert.rejects(()=>brokenLoader.load());
- }
- // Future catalog edits keep the same small-file format, without a build-time step.
- const temp=fs.mkdtempSync(path.join(os.tmpdir(),'rcc-catalog-'));
- try{
-   const sample=[{id:'one',code:'-- áéíóú'.repeat(130000)},{id:'two',code:'-- Unicode ñ'.repeat(130000)}];
-   const first=writeCatalog(sample,temp);assert.equal(first.format,'rcc-catalog-v2');assert.equal(first.parts.length,1);assert.equal(first.content_parts.length,2);assert.deepEqual(readCatalog(temp),sample);
-   const fixtureLoader=newLoader(async file=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(temp,file),'utf8'))}));
-   const metadata=await fixtureLoader.load();
-   assert.equal(metadata.length,sample.length);
-   assert.equal(typeof metadata[0].code,'undefined','Metadata must not include script source');
-   assert.equal(await fixtureLoader.loadCode(metadata[0]),sample[0].code,'Browser must fetch and resolve content from a separate shard');
-   const second=writeCatalog(sample.slice(0,1),temp);assert.equal(second.parts.length,1);assert.equal(fs.readdirSync(path.join(temp,'catalog')).length,1);assert.equal(fs.readdirSync(path.join(temp,'catalog-content')).length,1);
-   assert.throws(()=>writeCatalog([{id:'large',code:'x'.repeat(MAX_PART_BYTES)}],temp),/exceeds the part limit/);
- }finally{fs.rmSync(temp,{recursive:true,force:true});}
- console.log(`Static catalog OK: ${catalog.length} entries, ${manifest.parts.length} parts, max ${(Math.max(...manifest.parts.map(p=>p.bytes))/1024/1024).toFixed(3)} MiB; full browser load, failure/retry, integrity and 25 MiB source limit.`);
+  // Initial render must request only the index manifest and the first 50 compact records.
+  const requests=[];
+  const loader=newLoader(async file=>{
+    requests.push(file);
+    return {ok:true,json:async()=>readJson(file)};
+  });
+  const initial=await loader.loadInitial();
+  assert.equal(initial.length,50);
+  assert.equal(requests.length,2,'The first render must require two network requests');
+  assert.deepEqual(requests,['catalog-index.json',indexManifest.initial.file]);
+  assert(!requests.some(file=>file.startsWith('catalog/')||file.startsWith('catalog-content/')),
+    'Initial load must not download full metadata or source code');
+  assert(initial.every(row=>typeof row.id==='string'&&typeof row.name==='string'&&typeof row.record_file==='string'));
+
+  // Scrolling requests only the next compact index page; no full metadata shard is fetched.
+  const beforeRange=requests.length;
+  const next=await loader.loadRange(50,50);
+  assert.equal(next.length,50);
+  assert.equal(requests.length,beforeRange+1);
+  assert(requests.at(-1).startsWith('catalog-index/'));
+  assert(!requests.some(file=>file.startsWith('catalog/')));
+
+  // Searching can expand all compact pages, but must not download all full metadata.
+  const all=await loader.loadAllIndex();
+  assert.equal(all.length,catalog.length);
+  assert.equal(new Set(all.map(row=>row.id)).size,catalog.length);
+  assert(!requests.some(file=>file.startsWith('catalog/')),'Expanding the search index must not fetch the full metadata catalog');
+  const expectedFirst=expectedLoaded.find(row=>row.id===all[0].id);
+  assert.equal(all[0].catalog_section,expectedFirst.catalog_section,'Roblox Studio imports must retain their normalized section');
+  assert.equal(typeof all[0].search,'string');
+  assert(all[0].search.includes(String(all[0].name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')));
+
+  // Opening one ficha loads only its metadata shard and its one content shard.
+  const sample=all.find(row=>typeof row.content_file==='string');
+  assert(sample,'Expected a script with a separate content shard');
+  const metadataFile=sample.record_file;
+  await loader.loadMetadata(sample);
+  assert.equal(sample.__detailsLoaded,true);
+  assert(requests.includes(metadataFile),'Opening a ficha must fetch its metadata shard');
+  const expected=expectedLoaded.find(row=>row.id===sample.id);
+  assert.equal(sample.description,expected.description);
+  const sourceRequestsBefore=requests.filter(file=>file.startsWith('catalog-content/')).length;
+  const code=await loader.loadCode(sample);
+  assert.equal(code,expected.code,'On-demand source must match the catalog source');
+  assert.equal(requests.filter(file=>file.startsWith('catalog-content/')).length,sourceRequestsBefore+1,
+    'Opening a code must request only its referenced source shard');
+
+  // A missing index page must fail as one request, never silently truncate search results.
+  if(indexManifest.parts.length){
+    const failedFile=indexManifest.parts[0].file;
+    const failingLoader=newLoader(async file=>({
+      ok:file!==failedFile,
+      status:file===failedFile?503:200,
+      json:async()=>readJson(file)
+    }));
+    await assert.rejects(()=>failingLoader.loadAllIndex(),/Error 503|índice|Índice/i);
+  }
+
+  // Path validation must reject arbitrary URLs before the loader requests them.
+  const invalidManifest=JSON.parse(JSON.stringify(indexManifest));
+  if(invalidManifest.parts.length)invalidManifest.parts[0].file='https://unrelated.test/data.json';
+  const invalidLoader=newLoader(async file=>{
+    assert.equal(file,'catalog-index.json');
+    return {ok:true,json:async()=>invalidManifest};
+  });
+  await assert.rejects(()=>invalidLoader.loadInitial(),/Fragmento del índice inválido/);
+
+  // Duplicate records inside an index shard must be rejected.
+  if(indexManifest.parts.length){
+    const duplicateFile=indexManifest.parts[0].file;
+    const duplicateLoader=newLoader(async file=>{
+      if(file==='catalog-index.json')return {ok:true,json:async()=>indexManifest};
+      const values=readJson(file);
+      if(file===duplicateFile&&values.length>1)values[1].id=values[0].id;
+      return {ok:true,json:async()=>values};
+    });
+    await assert.rejects(()=>duplicateLoader.loadRange(50,50),/ID duplicado/);
+  }
+
+  // Backward compatibility before the generated index asset is merged:
+  // load just the first old metadata shard, not all 54+ shards.
+  const legacyRequests=[];
+  const legacyLoader=newLoader(async file=>{
+    legacyRequests.push(file);
+    if(file==='catalog-index.json')return {ok:false,status:404,json:async()=>({})};
+    return {ok:true,json:async()=>readJson(file)};
+  });
+  const legacyInitial=await legacyLoader.loadInitial();
+  assert.equal(legacyInitial.length,50);
+  assert(legacyRequests.includes('scripts.json'));
+  assert.equal(legacyRequests.filter(file=>file.startsWith('catalog/')).length,1,
+    'Legacy fallback may fetch only the first metadata shard on initial page load');
+  assert(!legacyRequests.some(file=>file.startsWith('catalog-content/')));
+
+  // The writer must produce a usable compact index for future imports and catalog updates.
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'rcc-catalog-'));
+  try{
+    const sampleRows=[
+      {id:'one',name:'Uno',description:'Ejemplo Unicode ñ',platform:'python',device:'pc',type:'source',level:'free',file_extension:'py',executors:[],tags:['RCC','Python'],created_at:'2026-11-18',version:'2.0',catalog_section:'all',compatibility:{environment:'standalone',verification:'unverified'},code:'-- áéíóú'.repeat(130000)},
+      {id:'two',name:'Dos',description:'Segundo ejemplo',platform:'web',device:'both',type:'source',level:'free',file_extension:'js',executors:[],tags:['Web'],created_at:'2026-11-19',version:'1.0',catalog_section:'web',compatibility:{environment:'browser',verification:'js-syntax'},code:'// Unicode ñ'.repeat(130000)}
+    ];
+    const written=writeCatalog(sampleRows,temp);
+    assert.equal(written.format,'rcc-catalog-v2');
+    assert.equal(written.total,2);
+    assert.equal(written.content_parts.length,2);
+    assert.deepEqual(readCatalog(temp),sampleRows);
+    const generatedIndex=readJsonFrom(temp,'catalog-index.json');
+    assert.equal(generatedIndex.format,'rcc-catalog-index-v1');
+    assert.equal(generatedIndex.initial_count,2);
+    const fixtureLoader=newLoader(async file=>({ok:true,json:async()=>readJsonFrom(temp,file)}));
+    const fixtureInitial=await fixtureLoader.loadInitial();
+    assert.equal(fixtureInitial.length,2);
+    const detail=await fixtureLoader.loadMetadata(fixtureInitial[0]);
+    assert.equal(detail.description,'Ejemplo Unicode ñ');
+    assert.equal(await fixtureLoader.loadCode(detail),sampleRows[0].code);
+    assert.throws(()=>writeCatalog([{...sampleRows[0],id:'too-large',code:'x'.repeat(MAX_CONTENT_PART_BYTES)}],temp),/exceeds the part limit/);
+  }finally{fs.rmSync(temp,{recursive:true,force:true});}
+  console.log('Progressive catalog OK: '+catalog.length+' records; initial 50-only index, on-demand pages/metadata/source, 256 KiB metadata shards and IndexedDB code cache.');
 })().catch(error=>{console.error(error.stack||error.message);process.exitCode=1;});
+
+function readJsonFrom(base,file){
+  return JSON.parse(fs.readFileSync(path.join(base,file),'utf8'));
+}
