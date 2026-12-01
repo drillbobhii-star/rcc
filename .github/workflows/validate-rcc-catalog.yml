@@ -33,6 +33,8 @@ jobs:
         run: npm ci
       - name: Normalize RCC tags for the catalog validation run
         run: node tools/tag-rcc-catalog.cjs
+      - name: Validate RCC theme tokens and layout separation
+        run: node tools/check-rcc-theme.cjs
       - name: Run RCC regression suite
         run: npm test
         env:
