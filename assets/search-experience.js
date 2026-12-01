@@ -55,18 +55,22 @@
     window.addEventListener('rcc:results',()=>{if(!host.hidden)schedule();});
     return {close};
   }
-  const main=autocomplete($('search'),'catalogSearch',query=>{
+  const searchInput=$('search');
+  const assistantInput=$('assistantQuery');
+  const assistantForm=$('assistantForm');
+  const main=searchInput ? autocomplete(searchInput,'catalogSearch',query=>{
     window.RCCNavigation.search(query);
-    $('catalogHeading').focus({preventScroll:true});
-    $('catalogHeading').scrollIntoView({block:'start',behavior:'instant'});
-  });
-  const helper=autocomplete($('assistantQuery'),'helperSearch',query=>{
+    $('catalogHeading')?.focus({preventScroll:true});
+    $('catalogHeading')?.scrollIntoView({block:'start',behavior:'instant'});
+  }) : {close(){}};
+  const helper=assistantInput ? autocomplete(assistantInput,'helperSearch',query=>{
     window.RCCNavigation.search(query);
-    window.RCCStudio.reply(`Buscando «${query}» en las fichas publicadas. Revisa el entorno y la compatibilidad antes de copiar.`);
-  });
+    window.RCCStudio?.reply?.(`Buscando «${query}» en las fichas publicadas. Revisa el entorno y la compatibilidad antes de copiar.`);
+  }) : {close(){}};
+  // The catalog and assistant search fields are optional on views that do not render them.
   // Pressing Enter without a selected suggestion performs a normal library search.
-  $('search').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.defaultPrevented){main.close();$('catalogHeading').scrollIntoView({block:'start',behavior:'instant'});}});
-  $('assistantForm').addEventListener('submit',()=>helper.close());
+  searchInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.defaultPrevented){main.close();$('catalogHeading')?.scrollIntoView({block:'start',behavior:'instant'});}});
+  assistantForm?.addEventListener('submit',()=>helper.close());
 
   const clip=document.querySelector('.hero-intro .code-preview');
   if(!clip)return;
