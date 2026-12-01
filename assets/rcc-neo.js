@@ -270,7 +270,10 @@
     const dockItems = [
       { id: 'home', icon: '⌂', label: 'Inicio', run: () => $('libraryTab')?.click() },
       { id: 'explore', icon: '✧', label: 'Explorar', run: () => $('trendingTab')?.click() },
-      { id: 'community', icon: '◎', label: 'Comunidad', run: () => actionMap.people?.() },
+      { id: 'community', icon: '◎', label: 'Comunidad', run: () => {
+        if (window.RCCPeople?.open) window.RCCPeople.open();
+        else document.querySelector('.studio-community')?.click();
+      } },
       { id: 'favorites', icon: '♡', label: 'Favoritos', run: () => $('favoritesBtn')?.click() },
       { id: 'more', icon: '☰', label: 'Más', run: () => {
         const menu = $('sidebar'), trigger = $('hamburger');
