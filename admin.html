@@ -94,7 +94,7 @@
       <label><input type="checkbox" name="collectorScheduleTarget" value="expansion" checked> Multiplataforma</label>
       <label><input type="checkbox" name="collectorScheduleTarget" value="sources" checked> Fuentes configuradas</label>
     </div>
-    <div class="collector-actions"><button id="saveCollectorSchedule" class="small-btn" type="button">Guardar programación</button><button id="disableCollectorSchedule" class="small-btn" type="button">Desactivar</button></div>
+    <div class="collector-actions"><button id="saveCollectorSchedule" class="small-btn" type="button">Guardar programación</button><button id="disableCollectorSchedule" class="small-btn" type="button">Desactivar</button><button id="dispatchSelectedCollectors" class="small-btn" type="button">🔎 Buscar ahora</button></div>
     <p id="collectorScheduleInfo" class="hint" role="status">La próxima ejecución aparecerá aquí cuando guardes.</p>
   </div>
   <div id="collectorGrid" class="collector-grid"></div>
@@ -142,7 +142,7 @@ window.rccAdminSupabaseReady = Promise.resolve().then(() => {
 });
 window.rccAdminSupabaseReady.catch(() => {});
 </script>
-<script src="assets/admin-dashboard.js?v=7"></script>
+<script src="assets/admin-dashboard.js?v=8"></script>
 <script src="assets/admin-chat.js?v=2"></script>
 </body>
 </html>
