@@ -459,7 +459,7 @@
     if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
   });
 
-  function setSession(session, sb) {
+  function setSession(session, sb, options = {}) {
     const nextUserId = session?.user?.id || null;
     const changed = nextUserId !== activeUserId;
     activeSession = session?.user ? session : null;
@@ -485,7 +485,7 @@
     if (changed) {
       preferencesReady = false;
       saved = new Set();
-      if (panel.open) void loadPanelData(sb);
+      if (panel.open && options.loadWhenPanelOpen !== false) void loadPanelData(sb);
       else if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
     }
   }
@@ -556,7 +556,7 @@
       const sb = await window.rccSupabaseReady;
       const { data, error } = await sb.auth.getSession();
       if (error) throw error;
-      setSession(data.session, sb);
+      setSession(data.session, sb, { loadWhenPanelOpen: false });
       if (!data.session?.user?.id) {
         accessGate.hidden = false;
         root.hidden = true;
