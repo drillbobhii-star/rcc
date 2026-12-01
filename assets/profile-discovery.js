@@ -90,6 +90,7 @@
   let view = 'all';
   let saved = new Set();
   let preferencesReady = false;
+  let preferencesAvailable = false;
   let preferencesPromise = null;
   let featuredProfilesCache = null;
   const more = make('button', 'Cargar más perfiles', 'social-retry');
@@ -132,16 +133,23 @@
   }
 
   async function loadPreferences() {
-    if (preferencesReady) return;
+    if (preferencesReady) return preferencesAvailable;
     if (!preferencesPromise) {
       preferencesPromise = preferences()
         .then(data => {
           saved = new Set(data.profiles || []);
           preferencesReady = true;
+          preferencesAvailable = true;
+        })
+        .catch(() => {
+          saved = new Set();
+          preferencesReady = true;
+          preferencesAvailable = false;
         })
         .finally(() => { preferencesPromise = null; });
     }
     await preferencesPromise;
+    return preferencesAvailable;
   }
 
   function avatar(profile) {
@@ -336,6 +344,11 @@
     try {
       const sb = await window.rccSupabaseReady;
       await loadPreferences();
+      if (view === 'saved' && !preferencesAvailable) {
+        if (!append) box.replaceChildren();
+        status.textContent = 'Los perfiles guardados no están disponibles ahora mismo. Inténtalo de nuevo.';
+        return;
+      }
       let query = matchingQuery(sb);
 
       if (view === 'creator') {
@@ -441,6 +454,7 @@
 
     if (changed) {
       preferencesReady = false;
+      preferencesAvailable = false;
       featuredProfilesCache = null;
       pinnedProfileIds = [];
       saved = new Set();
