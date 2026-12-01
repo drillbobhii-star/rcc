@@ -4,7 +4,7 @@ body.studio-layout .app{margin-left:0}body.studio-layout .hero-intro{padding:38p
 
 /* Quick profile suggestions shown when the community search receives focus. */
 .wb-profile-search{position:relative;z-index:12}
-.wb-profile-suggestions{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;max-height:min(420px,60vh);overflow:auto;padding:7px;border:1px solid var(--border-glass);border-radius:14px;background:#17231c;box-shadow:0 18px 45px #0009}
+.wb-profile-suggestions{position:fixed;top:0;left:0;right:auto;z-index:9999;max-height:min(420px,60vh);overflow:auto;padding:7px;border:1px solid var(--border-glass);border-radius:14px;background:#17231c;box-shadow:0 18px 45px #0009}
 .wb-profile-suggestions[hidden]{display:none}
 .wb-profile-suggestion{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
 .wb-profile-suggestion:hover,.wb-profile-suggestion:focus-visible{background:#b8dc9c18;outline:0}
@@ -34,3 +34,6 @@ body.rcc-directory-open .social-feed>:not(#wbDirectory){display:none!important}
 body.rcc-directory-open .social-right{display:none!important}
 body.rcc-directory-open .social-feed #wbDirectory{display:block!important;width:min(100%,1120px);margin:18px auto;min-height:calc(100vh - 36px)}
 @media(max-width:720px){body.rcc-directory-open .social-feed #wbDirectory{margin:0;min-height:calc(100dvh - 76px)}}
+
+/* Main-screen support link and catalog performance note. */
+.wb-support-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--border-glass);border-radius:10px;color:var(--text);text-decoration:none;font-weight:700;background:rgba(184,220,156,.09)}.wb-support-link:hover{border-color:#b8dc9c;background:rgba(184,220,156,.16)}.wb-performance-note{margin:16px 0 0;padding:11px 14px;border-left:3px solid #b8dc9c88;border-radius:0 10px 10px 0;background:rgba(184,220,156,.055);color:var(--muted);font-size:.78rem;line-height:1.65}
