@@ -85,7 +85,7 @@ function getDiscordAvatarHash(user: AuthUser): string | null {
   return candidates.find(value => typeof value === "string" && /^(?:a_)?[a-f0-9]{32}$/i.test(value)) as string | undefined || null;
 }
 async function loadDashboard(env: Env) {
-  const [authUsers, profiles] = await Promise.all([listAuthUsers(env), pagedRest<Record<string, unknown>>(env, "profiles?select=user_id,display_name,avatar_url,discord_id,roblox_username,roblox_id,show_roblox,is_creator,has_banner,is_banned&order=user_id.asc")]);
+  const [authUsers, profiles] = await Promise.all([listAuthUsers(env), pagedRest<Record<string, unknown>>(env, "profiles?select=*&order=user_id.asc")]);
   const profileMap = new Map(profiles.map(profile => [String(profile.user_id), profile]));
   const users = authUsers.map(user => { const profile = profileMap.get(user.id); return {
     user_id: user.id, email: user.email || "", created_at: user.created_at || "",
