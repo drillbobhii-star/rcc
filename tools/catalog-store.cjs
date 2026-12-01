@@ -100,7 +100,7 @@ function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defa
   for(let offset=INITIAL_INDEX_SIZE;offset<ordered.length;offset+=INDEX_PART_SIZE){
     writePart(ordered.slice(offset,offset+INDEX_PART_SIZE),indexParts.length+1);
   }
-  const facets={
+  const allFacets={
     platforms:countValues(rows,row=>row.platform),
     sections:countValues(rows,row=>row.platform==='roblox'&&row.compatibility?.verification==='source-imported'?'studio':(row.catalog_section||'all')),
     types:countValues(rows,row=>row.type),
@@ -116,12 +116,28 @@ function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defa
       mobile:rows.filter(row=>row.device==='mobile'||row.device==='both').length
     }
   };
+  const facets={
+    platforms:allFacets.platforms,
+    sections:allFacets.sections,
+    types:allFacets.types,
+    devices:allFacets.devices,
+    stats:allFacets.stats
+  };
+  fs.writeFileSync(path.join(root,'catalog-facets.json'),JSON.stringify({
+    format:'rcc-catalog-facets-v1',
+    tags:allFacets.tags,
+    executors:allFacets.executors,
+    games:allFacets.games,
+    environments:allFacets.environments,
+    verifications:allFacets.verifications
+  },null,2)+'\n');
   const manifest={
     format:'rcc-catalog-index-v1',
     total:rows.length,
     initial_count:Math.min(INITIAL_INDEX_SIZE,rows.length),
     initial,
     parts:indexParts.slice(1),
+    facets_file:'catalog-facets.json',
     facets
   };
   fs.writeFileSync(path.join(root,'catalog-index.json'),JSON.stringify(manifest,null,2)+'\n');
