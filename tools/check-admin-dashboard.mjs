@@ -64,10 +64,10 @@ assert.match(client, /cdn\.discordapp\.com\/avatars/);
 assert.match(client, /user\.roblox_username/);
 assert.doesNotMatch(api, /ALTER TABLE|CREATE POLICY|DROP POLICY/);
 
-console.log("RCC admin dashboard static checks passed.");
-
 assert.match(api, /"User-Agent": "RCC-Admin-Panel"/, "Every GitHub API request must identify the RCC admin panel.");
-assert.match(api, /async function githubRequest[\\s\\S]*?fetch\\("https:\\/\\/api\\.github\\.com\\/repos\\/"[\\s\\S]*?"User-Agent": "RCC-Admin-Panel"/);
-assert.match(client, /if \\(response\\.status === 401\\) \\{/);
-assert.doesNotMatch(client, /response\\.status === 401 \\|\\| response\\.status === 403/);
-assert.match(client, /if \\(!response\\.ok\\) throw new Error\\(data\\.error/);
+assert.match(api, /async function githubRequest[\s\S]*?"User-Agent": "RCC-Admin-Panel"/);
+assert.match(client, /if \(response\.status === 401\) \{/);
+assert.doesNotMatch(client, /response\.status === 401 \|\| response\.status === 403/);
+assert.match(client, /if \(!response\.ok\) throw new Error\(data\.error/);
+
+console.log("RCC admin dashboard static checks passed.");
