@@ -822,6 +822,10 @@ let catalogStatus = 'loading';
 let catalogLoading = false;
 let catalogTotal = 0;
 let catalogLoadError = false;
+let catalogIndexManifest = null;
+let catalogIndexComplete = false;
+let catalogIndexPromise = null;
+let catalogMoreLoading = false;
 
 // Desactivación temporal del gating del catálogo: no bloquear scripts por ID.
 function rccIsGateCandidate(script) {
@@ -840,7 +844,7 @@ let filterPlatform = 'all';
 let filterExecutor = 'all';
 let filterType = 'all';
 let showRecent = false;
-let visibleLimit = 36;
+let visibleLimit = 50;
 
 let recentIds = [];
 try { const saved = JSON.parse(localStorage.getItem('rcc_recent')); if (Array.isArray(saved)) recentIds = saved.filter(id => typeof id === 'string').slice(0,10); } catch {}
@@ -881,41 +885,126 @@ const activeFilters = document.getElementById('activeFilters');
 const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
 
+function catalogFacetCount(group,value){
+  const entries=catalogIndexManifest?.facets?.[group]||[];
+  const found=entries.find(entry=>entry.value===value);
+  return found?.count||0;
+}
+
+function populateCatalogFacets(){
+  const facets=catalogIndexManifest?.facets||{};
+  const tagSelect=document.getElementById('tagFilter');
+  tagSelect.options.length=1;
+  const tags=facets.tags||[...new Set(scripts.flatMap(s=>s.tags||[]))].sort((a,b)=>a.localeCompare(b,'es')).map(value=>({value,count:0}));
+  tags.forEach(entry=>tagSelect.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value)));
+  const gameFilter=document.getElementById('gameFilter');
+  gameFilter.options.length=1;
+  (facets.games||[]).forEach(entry=>gameFilter.add(new Option(entry.value+' ('+entry.count+')',entry.value)));
+  document.getElementById('webCount').textContent='· '+catalogFacetCount('sections','web');
+  document.getElementById('javaCount').textContent='· '+catalogFacetCount('sections','java');
+  document.getElementById('fivemCount').textContent='· '+catalogFacetCount('platforms','fivem');
+  document.getElementById('gamesCount').textContent='· '+catalogFacetCount('sections','games');
+  document.getElementById('studioCount').textContent='· '+Math.max(0,catalogFacetCount('platforms','roblox')-catalogFacetCount('sections','games'));
+  document.querySelectorAll('[data-platform-shortcut]').forEach(button=>button.disabled=false);
+}
+
+async function ensureCompleteCatalogIndex(){
+  if(catalogIndexComplete)return scripts;
+  if(catalogIndexPromise)return catalogIndexPromise;
+  catalogLoading=true;
+  document.getElementById('resultCount').textContent='Ampliando el índice ligero para buscar en todo RCC…';
+  catalogIndexPromise=window.RCCCatalogLoader.loadAllIndex({
+    onProgress:({loaded,total})=>{
+      document.getElementById('resultCount').textContent='Preparando búsqueda: '+loaded.toLocaleString('es')+' de '+total.toLocaleString('es')+' registros compactos…';
+    }
+  }).then(all=>{
+    scripts=all;
+    catalogIndexComplete=true;
+    catalogLoading=false;
+    populateCatalogFacets();
+    buildSidebar();
+    return scripts;
+  }).catch(error=>{
+    catalogLoading=false;
+    catalogLoadError=true;
+    catalogIndexPromise=null;
+    console.error('No se pudo ampliar el índice del catálogo:',error);
+    throw error;
+  });
+  return catalogIndexPromise;
+}
+
+function catalogNeedsCompleteIndex(){
+  return Boolean(
+    searchInput.value.trim() ||
+    studioOnly ||
+    catalogSection!=='all' ||
+    showRecent ||
+    showFavorites ||
+    releaseView ||
+    filterDevice!=='all' ||
+    filterPlatform!=='all' ||
+    filterExecutor!=='all' ||
+    filterType!=='all' ||
+    document.getElementById('tagFilter').value ||
+    document.getElementById('environmentFilter').value!=='all' ||
+    document.getElementById('verificationFilter').value!=='all' ||
+    document.getElementById('reviewFilter').value!=='all' ||
+    document.getElementById('gameFilter').value!=='all' ||
+    document.getElementById('originFilter').value!=='all' ||
+    document.getElementById('sortOrder').value!=='newest'
+  );
+}
+
+async function loadMoreCatalog(){
+  if(catalogMoreLoading||catalogStatus!=='ready')return;
+  if(!catalogIndexComplete&&scripts.length>=catalogTotal){catalogIndexComplete=true;}
+  if(catalogIndexComplete){
+    visibleLimit=Math.min(visibleLimit+50,catalogTotal);
+    render('append');
+    return;
+  }
+  catalogMoreLoading=true;
+  const button=document.getElementById('loadMore');
+  button.disabled=true;
+  button.textContent='Cargando más fichas…';
+  try{
+    const next=await window.RCCCatalogLoader.loadRange(scripts.length,50);
+    if(!next.length){catalogIndexComplete=true;}
+    else{
+      const seen=new Set(scripts.map(script=>script.id));
+      for(const script of next)if(!seen.has(script.id)){scripts.push(script);seen.add(script.id);}
+      visibleLimit+=next.length;
+    }
+    if(scripts.length>=catalogTotal)catalogIndexComplete=true;
+    render('append');
+  }catch(error){
+    console.error('No se pudo ampliar el catálogo:',error);
+    showToast('No se pudieron cargar más fichas. Inténtalo otra vez.');
+  }finally{
+    catalogMoreLoading=false;
+    button.disabled=false;
+  }
+}
+
 async function loadScripts(){
   catalogLoading=true;catalogLoadError=false;catalogStatus='loading';render();
-  try {
-    const data=await window.RCCCatalogLoader.load({onBatch:batch=>{
-      catalogTotal=batch.total;
-      scripts=batch.scripts;
-      if(catalogStatus==='ready')render(false);
-      if(catalogStatus!=='ready'){
-        scripts=batch.scripts;catalogStatus='ready';buildSidebar();render();
-      }
-    },onProgress:({loaded,total})=>{
-      document.getElementById('resultCount').textContent=`Preparando catálogo: ${loaded.toLocaleString('es')} de ${total.toLocaleString('es')} fichas.`;
-    }});
-    scripts=data;catalogLoading=false;catalogStatus='ready';
-    const tagSelect = document.getElementById('tagFilter');
-    tagSelect.options.length=1;document.getElementById('gameFilter').options.length=1;
-    [...new Set(scripts.flatMap(s=>s.tags || []))].sort((a,b)=>a.localeCompare(b,'es')).forEach(tag=>tagSelect.add(new Option(tag,tag)));
-    document.getElementById('webCount').textContent='· '+scripts.filter(s=>s.catalog_section==='web').length;
-    document.getElementById('javaCount').textContent='· '+scripts.filter(s=>s.catalog_section==='java').length;
-    document.getElementById('fivemCount').textContent='· '+scripts.filter(s=>s.platform==='fivem').length;
-    const games=scripts.filter(s=>s.catalog_section==='games');
-    document.getElementById('gamesCount').textContent='· '+games.length;
-    document.getElementById('studioCount').textContent='· '+scripts.filter(s=>s.platform==='roblox'&&s.catalog_section!=='games').length;
-    const gameCounts=new Map();
-    for(const game of games)gameCounts.set(game.game,(gameCounts.get(game.game)||0)+1);
-    [...gameCounts].sort(([a],[b])=>a.localeCompare(b,'es')).forEach(([name,count])=>document.getElementById('gameFilter').add(new Option(name+' ('+count+')',name)));
-    document.querySelectorAll('[data-platform-shortcut]').forEach(button => button.disabled = false);
+  try{
+    catalogIndexManifest=await window.RCCCatalogLoader.getManifest();
+    catalogTotal=catalogIndexManifest.total;
+    scripts=await window.RCCCatalogLoader.loadInitial();
+    catalogIndexComplete=scripts.length>=catalogTotal;
+    catalogLoading=false;catalogStatus='ready';
+    populateCatalogFacets();
     updateRecentCount();
     buildSidebar();
     render(false);
     openSharedScript();
-  } catch (err) {
+  }catch(err){
     console.error(err);
     catalogLoading=false;catalogLoadError=true;
-    catalogStatus=scripts.length?'ready':'error';render(false);
+    catalogStatus=scripts.length?'ready':'error';
+    render(false);
   }
 }
 
@@ -928,72 +1017,66 @@ document.getElementById('recentBtn').onclick = () => {
 };
 
 function buildSidebar(){
-  typeList.innerHTML = '';
-  const allTypes = document.createElement('div');
-  allTypes.className = 'nav-item' + (filterType==='all' && !showRecent ?' active':'');
-  allTypes.innerHTML = `<span class="ico">📄</span>Todos<span class="count">${scripts.length}</span>`;
-  allTypes.onclick = ()=>selectSection('all');
-
+  const facets=catalogIndexManifest?.facets||{};
+  const count=(group,value)=>catalogFacetCount(group,value);
+  const total=catalogTotal||scripts.length;
+  typeList.innerHTML='';
+  const allTypes=document.createElement('div');
+  allTypes.className='nav-item'+(filterType==='all'&&!showRecent?' active':'');
+  allTypes.innerHTML='<span class="ico">📄</span>Todos<span class="count">'+total.toLocaleString('es')+'</span>';
+  allTypes.onclick=()=>selectSection('all');
   typeList.appendChild(allTypes);
 
-  const loadstringCount = scripts.filter(s => s.type === 'loadstring').length;
-  const sourceCount = scripts.filter(s => s.type === 'source').length;
-
-  if (loadstringCount > 0) {
-    const loadstringItem = document.createElement('div');
-    loadstringItem.className = 'nav-item' + (filterType==='loadstring' && !showRecent ?' active':'');
-    loadstringItem.innerHTML = `<span class="ico">🔗</span>Loadstrings<span class="count">${loadstringCount}</span>`;
-    loadstringItem.onclick = ()=>selectSection('all', {type:'loadstring'});
-
-    typeList.appendChild(loadstringItem);
+  const typeCounts=facets.types||[];
+  const loadstringCount=count('types','loadstring')||scripts.filter(s=>s.type==='loadstring').length;
+  const sourceCount=count('types','source')||scripts.filter(s=>s.type==='source').length;
+  if(loadstringCount>0){
+    const item=document.createElement('div');
+    item.className='nav-item'+(filterType==='loadstring'&&!showRecent?' active':'');
+    item.innerHTML='<span class="ico">🔗</span>Loadstrings<span class="count">'+loadstringCount+'</span>';
+    item.onclick=()=>selectSection('all',{type:'loadstring'});
+    typeList.appendChild(item);
+  }
+  if(sourceCount>0){
+    const item=document.createElement('div');
+    item.className='nav-item'+(filterType==='source'&&!showRecent?' active':'');
+    item.innerHTML='<span class="ico">📝</span>Fuente (Source)<span class="count">'+sourceCount+'</span>';
+    item.onclick=()=>selectSection('all',{type:'source'});
+    typeList.appendChild(item);
   }
 
-  if (sourceCount > 0) {
-    const sourceItem = document.createElement('div');
-    sourceItem.className = 'nav-item' + (filterType==='source' && !showRecent ?' active':'');
-    sourceItem.innerHTML = `<span class="ico">📝</span>Fuente (Source)<span class="count">${sourceCount}</span>`;
-    sourceItem.onclick = ()=>selectSection('all', {type:'source'});
-
-    typeList.appendChild(sourceItem);
-  }
-
-  platformList.innerHTML = '';
-  const allP = document.createElement('div');
-  allP.className = 'nav-item' + (filterPlatform==='all' && !showRecent ?' active':'');
-  allP.innerHTML = `<span class="ico">📁</span>Todas<span class="count">${scripts.length}</span>`;
-  allP.onclick = ()=>selectSection('all');
-
-  platformList.appendChild(allP);
-
-  PLATFORMS.forEach(p=>{
-    const count = scripts.filter(s=>s.platform===p.id).length;
-    if (count === 0) return;
-    const item = document.createElement('div');
-    item.className = 'nav-item' + (filterPlatform===p.id && !showRecent ?' active':'');
-    item.innerHTML = `<span class="ico">${p.icon}</span>${p.name}<span class="count">${count}</span>`;
-    item.onclick = ()=>selectSection('all', {platform:p.id});
-
+  platformList.innerHTML='';
+  const allPlatforms=document.createElement('div');
+  allPlatforms.className='nav-item'+(filterPlatform==='all'&&!showRecent?' active':'');
+  allPlatforms.innerHTML='<span class="ico">📁</span>Todas<span class="count">'+total.toLocaleString('es')+'</span>';
+  allPlatforms.onclick=()=>selectSection('all');
+  platformList.appendChild(allPlatforms);
+  PLATFORMS.forEach(platform=>{
+    const amount=count('platforms',platform.id)||(!catalogIndexManifest?.facets?scripts.filter(s=>s.platform===platform.id).length:0);
+    if(!amount)return;
+    const item=document.createElement('div');
+    item.className='nav-item'+(filterPlatform===platform.id&&!showRecent?' active':'');
+    item.innerHTML='<span class="ico">'+platform.icon+'</span>'+platform.name+'<span class="count">'+amount.toLocaleString('es')+'</span>';
+    item.onclick=()=>selectSection('all',{platform:platform.id});
     platformList.appendChild(item);
   });
 
-  executorList.innerHTML = '';
-  const allE = document.createElement('div');
-  allE.className = 'nav-item' + (filterExecutor==='all' && !showRecent ?' active':'');
-  allE.innerHTML = `<span class="ico">⚡</span>Todos`;
-  allE.onclick = ()=>selectSection('all');
-
-  executorList.appendChild(allE);
-
-  const candidates = scripts.filter(s=>filterDevice==='all' || s.device===filterDevice || s.device==='both');
-  const names=[...new Set(candidates.flatMap(s=>s.executors||[]))].sort((a,b)=>a.localeCompare(b,'es'));
-  names.forEach(name=>{
+  executorList.innerHTML='';
+  const allExecutors=document.createElement('div');
+  allExecutors.className='nav-item'+(filterExecutor==='all'&&!showRecent?' active':'');
+  allExecutors.innerHTML='<span class="ico">⚡</span>Todos';
+  allExecutors.onclick=()=>selectSection('all');
+  executorList.appendChild(allExecutors);
+  const executors=facets.executors||[...new Set(scripts.flatMap(s=>s.executors||[]))].sort((a,b)=>a.localeCompare(b,'es')).map(value=>({value,count:0}));
+  executors.forEach(entry=>{
     const item=document.createElement('button');
-    item.type='button'; item.className='nav-item'+(filterExecutor===name?' active':'');
-    item.classList.add('executor-option');
-    item.textContent=name;
-    const count=document.createElement('span');count.className='count';
-    count.textContent=candidates.filter(s=>(s.executors||[]).includes(name)).length;item.appendChild(count);
-    item.onclick=()=>selectSection('all', {executor:name});
+    item.type='button';
+    item.className='nav-item executor-option'+(filterExecutor===entry.value?' active':'');
+    item.textContent=entry.value;
+    const badge=document.createElement('span');
+    badge.className='count';badge.textContent=entry.count||'';
+    item.appendChild(badge);
+    item.onclick=()=>selectSection('all',{executor:entry.value});
     executorList.appendChild(item);
   });
 }
