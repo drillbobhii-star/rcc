@@ -60,6 +60,7 @@
     favorites: () => $('favoritesBtn')?.click(),
     settings: () => $('appearanceToggle')?.click(),
     profile: () => { const profile = $('authEmail'); (profile && !profile.hidden ? profile : $('loginBtn'))?.click(); },
+    notifications: () => { const bell = document.querySelector('.notification-bell'); if (bell) bell.click(); else $('loginBtn')?.click(); },
     lab: () => { if (typeof window.openRccLab === 'function') window.openRccLab(); else window.location.hash = 'analysis'; },
     compare: () => { const panel = $('codeCompare'); if (panel) { panel.open = true; panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   };
