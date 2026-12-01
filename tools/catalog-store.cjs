@@ -122,8 +122,6 @@ function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defa
     initial_count:Math.min(INITIAL_INDEX_SIZE,rows.length),
     initial,
     parts:indexParts.slice(1),
-    record_parts:recordParts,
-    content_parts:contentParts,
     facets
   };
   fs.writeFileSync(path.join(root,'catalog-index.json'),JSON.stringify(manifest,null,2)+'\n');
