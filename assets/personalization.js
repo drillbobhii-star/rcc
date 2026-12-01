@@ -1,5 +1,6 @@
 /* Browser appearance preferences are optional; unavailable storage never blocks the catalog. */
 (() => {
+  function initializeAppearance() {
   const presets = {
     orange: {name:'Naranja y blanco', accent:'#ad4515', accentSecondary:'#e28c47', accentTertiary:'#557c8a', bg:'#fff6ee', surface:'#fffdf9', text:'#3c291d', muted:'#8b6b59', radius:'24px', colorScheme:'light'},
     sky: {name:'Cielo', accent:'#24618e', accentSecondary:'#68a4ca', accentTertiary:'#c48b4c', bg:'#eff7fc', surface:'#ffffff', text:'#20384d', muted:'#5c7183', radius:'24px', colorScheme:'light'},
@@ -74,7 +75,19 @@
   const glass = document.getElementById('glassAmount');
   const density = document.getElementById('density');
   const motion = document.getElementById('motionEnabled');
+  function persistAppearance() {
+    try {
+      localStorage.setItem('rcc_appearance', JSON.stringify({...state, paletteVersion:2}));
+      return true;
+    } catch (error) {
+      console.warn('No se pudieron guardar las preferencias de apariencia:', error);
+      return false;
+    }
+  }
   function apply(save = true) {
+    if (!presets[state.theme]) state.theme = 'black';
+    // Persist first so a later UI/rendering error cannot discard the user's selection.
+    const persisted = save ? persistAppearance() : false;
     const preset = presets[state.theme];
     document.body.dataset.ui = state.theme;
     document.body.dataset.density = state.density;
@@ -134,10 +147,9 @@
     density.value = state.density; motion.checked = state.motion;
     document.querySelectorAll('[data-theme]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === state.theme)));
     let message = 'Estilo ' + preset.name + ' activo.';
-    if (save) {
-      try { localStorage.setItem('rcc_appearance', JSON.stringify(state)); message += ' Preferencias guardadas.'; }
-      catch { message += ' Preferencias aplicadas durante esta visita.'; }
-    }
+    if (save) message += persisted
+      ? ' Preferencias guardadas.'
+      : ' Preferencias aplicadas durante esta visita; no se pudieron guardar.';
     document.getElementById('appearanceStatus').textContent = message;
   }
   document.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => {
@@ -191,4 +203,13 @@
   });
   panel.addEventListener('toggle', () => trigger.setAttribute('aria-expanded', String(panel.open)));
   apply(false);
+  }
+
+  // This script is deferred in index.html; wait for the full DOM before
+  // restoring localStorage and wiring the appearance controls.
+  if (document.readyState === 'loading' || document.readyState === 'interactive') {
+    document.addEventListener('DOMContentLoaded', initializeAppearance, { once: true });
+  } else {
+    initializeAppearance();
+  }
 })();
