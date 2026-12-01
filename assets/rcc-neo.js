@@ -225,16 +225,6 @@
     }
 
     const directory = center.querySelector('#wbDirectory');
-    document.querySelectorAll('[data-open-profiles]').forEach(button => {
-      button.addEventListener('click', () => {
-        if (window.RCCPeople?.open) {
-          window.RCCPeople.open();
-          return;
-        }
-        directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        $('wbProfileQuery')?.focus({ preventScroll: true });
-      });
-    });
     if (directory) {
       directory.classList.add('rcc-neo-rail-directory');
       rail.append(directory);
