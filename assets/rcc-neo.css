@@ -1,0 +1,70 @@
+/* RCC NEO — capa visual accesible sobre la interfaz real */
+body.rcc-neo-ui .sidebar{background:linear-gradient(180deg,rgba(17,21,39,.94),rgba(7,10,20,.97));border-right-color:rgba(153,139,255,.18);box-shadow:12px 0 50px rgba(0,0,0,.22)}
+body.rcc-neo-ui .brand{padding-bottom:20px}
+body.rcc-neo-ui .brand-symbol{filter:drop-shadow(0 0 12px rgba(153,139,255,.28))}
+body.rcc-neo-ui .brand-symbol svg{animation:rccNeoLogoFloat 5s ease-in-out infinite}
+body.rcc-neo-ui .sidebar .games-nav,body.rcc-neo-ui .sidebar .nav-item{border-radius:13px;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+body.rcc-neo-ui .sidebar .games-nav:hover,body.rcc-neo-ui .sidebar .nav-item:hover{transform:translateX(3px)}
+body.rcc-neo-ui .card{border-radius:22px;border-color:rgba(160,151,255,.16);box-shadow:0 14px 42px rgba(0,0,0,.16)}
+body.rcc-neo-ui .card:hover{border-color:rgba(135,215,255,.42);box-shadow:0 20px 48px rgba(0,0,0,.28),0 0 28px rgba(123,141,255,.08)}
+body.rcc-neo-ui .topbar{gap:12px}
+body.rcc-neo-ui .search-top input{border-radius:16px}
+body.rcc-neo-ui .hero{padding-top:36px}
+body.rcc-neo-ui .hero h2{letter-spacing:-.035em}
+body.rcc-neo-ui .section-tabs{gap:8px}
+body.rcc-neo-ui .section-tabs button,body.rcc-neo-ui .section-tabs a{border-radius:999px}
+body.rcc-neo-ui .modal-box{border-radius:26px;border-color:rgba(160,151,255,.25)}
+.rcc-neo-sidebar-widget{margin:10px 13px 0;border:1px solid rgba(151,139,255,.23);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,rgba(117,93,222,.12),rgba(71,216,233,.08))}
+.rcc-neo-widget-trigger,.rcc-neo-rocio-widget>a{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:0;background:transparent;text-align:left;color:var(--text);text-decoration:none}
+.rcc-neo-widget-trigger{cursor:pointer}
+.rcc-neo-mascot-art{width:43px;height:43px;flex:none;display:grid;place-items:center}
+.rcc-neo-mascot-art svg{width:100%;height:100%;animation:rccNeoMascotFloat 3.2s ease-in-out infinite}
+.rcc-neo-widget-trigger b,.rcc-neo-rocio-widget b{display:block;font-size:11px}
+.rcc-neo-widget-trigger small,.rcc-neo-rocio-widget small{display:block;font-size:9px;color:var(--muted);line-height:1.4;margin-top:3px}
+.rcc-neo-widget-trigger em,.rcc-neo-rocio-widget em{display:block;font-size:9px;color:#8be9ff;font-style:normal;margin-top:4px}
+.rcc-neo-rocio-widget{border-color:rgba(139,233,255,.25);background:linear-gradient(135deg,rgba(139,233,255,.08),rgba(155,140,255,.12))}
+.rcc-neo-rocio-widget img{width:43px;height:43px;flex:none;object-fit:contain;filter:drop-shadow(0 0 9px rgba(155,140,255,.28))}
+.rcc-neo-support{display:flex;align-items:center;gap:10px;margin:10px 13px 16px;padding:12px;border:1px solid rgba(255,203,115,.25);border-radius:14px;background:linear-gradient(120deg,rgba(255,190,95,.12),rgba(255,129,171,.07));color:var(--text);text-decoration:none}
+.rcc-neo-support>span:first-child{font-size:22px;color:#ffd18a}
+.rcc-neo-support b{display:block;font-size:11px}.rcc-neo-support small{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.rcc-neo-welcome[hidden]{display:none!important}
+.rcc-neo-welcome{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:22px;overflow:auto;background:radial-gradient(ellipse at 15% 15%,rgba(112,73,217,.28),transparent 35%),radial-gradient(ellipse at 85% 20%,rgba(24,205,224,.18),transparent 32%),rgba(4,6,15,.96);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#f5f5ff}
+.rcc-neo-welcome-orbit{position:absolute;width:min(70vw,620px);aspect-ratio:1;border:1px solid rgba(155,140,255,.14);border-radius:50%;pointer-events:none;animation:rccNeoOrbit 28s linear infinite}
+.rcc-neo-orbit-a{transform:scaleY(.43) rotate(24deg)}.rcc-neo-orbit-b{transform:scaleY(.7) rotate(-34deg);animation-direction:reverse}
+.rcc-neo-welcome-card{position:relative;width:min(560px,100%);padding:34px 28px 26px;border:1px solid rgba(190,183,255,.22);border-radius:28px;background:linear-gradient(145deg,rgba(24,29,54,.97),rgba(8,12,25,.98));box-shadow:0 30px 100px #000a,0 0 55px rgba(120,100,255,.1);text-align:center}
+.rcc-neo-close{position:absolute;right:13px;top:13px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff24;background:#ffffff0c;color:#e6e6ff;font-size:23px;line-height:1;cursor:pointer}
+.rcc-neo-kicker{display:block;color:#9be7f1;font:800 10px/1.4 ui-monospace,monospace;letter-spacing:.18em}
+.rcc-neo-welcome-logo{display:grid;place-items:center;width:118px;height:118px;margin:22px auto 12px;border:0;background:transparent;cursor:pointer;animation:rccNeoMascotFloat 3.5s ease-in-out infinite}
+.rcc-neo-welcome-logo svg{width:100%;height:100%;filter:drop-shadow(0 0 25px rgba(155,140,255,.35))}
+.rcc-neo-welcome-mascot{width:72px;height:72px;margin:0 auto 12px;animation:rccNeoMascotFloat 3s ease-in-out infinite}
+.rcc-neo-welcome-mascot svg{width:100%;height:100%}
+.rcc-neo-eye{transform-box:fill-box;transform-origin:center;animation:rccNeoBlink 5s infinite}
+.rcc-neo-welcome h1,.rcc-neo-welcome h2{color:#fff;font-size:clamp(26px,5vw,36px);letter-spacing:-.04em;line-height:1.12;margin:10px 0}
+.rcc-neo-welcome p{max-width:460px;margin:0 auto 18px;color:#bac4df;font-size:14px;line-height:1.75}
+.rcc-neo-welcome p strong{color:#fff}
+.rcc-neo-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:12px 20px;border:0;border-radius:14px;background:linear-gradient(120deg,#9d89ff,#54dce8);color:#091322;font-weight:850;cursor:pointer;box-shadow:0 10px 28px rgba(98,122,255,.2)}
+.rcc-neo-hint{display:block;margin-top:15px;color:#8e9ab9;font-size:10px}
+.rcc-neo-info-mark{width:76px;height:76px;display:grid;place-items:center;margin:22px auto 14px;border:1px solid #9b8cff77;border-radius:23px;background:linear-gradient(145deg,#22234a,#122b3c);color:#d8d0ff;font-weight:950;letter-spacing:.1em;box-shadow:0 0 30px #8d80ff20}
+.rcc-neo-points{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0 22px;text-align:left}
+.rcc-neo-points>div{padding:12px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff07}
+.rcc-neo-points b{display:block;color:#fff;font-size:11px;margin-bottom:5px}
+.rcc-neo-points span{display:block;color:#b5bfd9;font-size:10px;line-height:1.55}
+.rcc-neo-companion{width:min(620px,calc(100% - 24px));max-height:min(84vh,760px);padding:0;border:1px solid rgba(155,140,255,.35);border-radius:24px;background:#0c1122;color:#f4f5ff;box-shadow:0 28px 90px #000b}
+.rcc-neo-companion::backdrop{background:rgba(2,4,12,.78);backdrop-filter:blur(12px)}
+.rcc-neo-companion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px;border-bottom:1px solid #ffffff15;background:linear-gradient(120deg,#1e2142,#102c3a)}
+.rcc-neo-companion-head h2{font-size:22px;margin:6px 0}.rcc-neo-companion-head p{font-size:12px;color:#b7c2dc;line-height:1.5}
+.rcc-neo-companion-head>button{width:34px;height:34px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff10;color:white;font-size:22px;cursor:pointer}
+.rcc-neo-companion-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:18px}
+.rcc-neo-companion-grid button{padding:13px;text-align:left;border:1px solid #ffffff17;border-radius:13px;background:#ffffff08;color:#f5f5ff;cursor:pointer}
+.rcc-neo-companion-grid button:hover{border-color:#9b8cff99;background:#9b8cff18}
+.rcc-neo-companion-grid b{display:block;font-size:12px}.rcc-neo-companion-grid small{display:block;margin-top:4px;color:#aeb9d8;font-size:10px}
+.rcc-neo-companion-foot{display:flex;flex-wrap:wrap;gap:16px;padding:14px 18px;border-top:1px solid #ffffff15;font-size:11px}
+.rcc-neo-companion-foot a{display:inline-flex;align-items:center;gap:6px;color:#bfc8e5;text-decoration:none}.rcc-neo-companion-foot img{width:22px;height:22px}
+.rcc-neo-mobile-mascot{display:none}
+@keyframes rccNeoLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes rccNeoMascotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes rccNeoBlink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+@keyframes rccNeoOrbit{to{transform:rotate(360deg) scaleY(.55)}}
+@media(max-width:900px){.rcc-neo-sidebar-widget,.rcc-neo-support{display:none}.rcc-neo-mobile-mascot{display:grid;place-items:center;position:fixed;right:14px;bottom:22px;z-index:1200;width:58px;height:58px;border:1px solid #9b8cff88;border-radius:19px;background:#11172cf2;box-shadow:0 8px 30px #0009;cursor:pointer;animation:rccNeoMascotFloat 3s ease-in-out infinite}.rcc-neo-mobile-mascot svg{width:48px;height:48px}}
+@media(max-width:560px){.rcc-neo-welcome-card{padding:30px 18px 22px}.rcc-neo-points{grid-template-columns:1fr}.rcc-neo-companion-grid{grid-template-columns:1fr}.rcc-neo-companion-foot{gap:10px}.rcc-neo-welcome-logo{width:100px;height:100px}}
+@media(prefers-reduced-motion:reduce){.rcc-neo-welcome *, .rcc-neo-mascot-art svg,.rcc-neo-mobile-mascot,.rcc-neo-eye,.brand-symbol svg{animation:none!important;transition:none!important}.rcc-neo-welcome-orbit{display:none}}
