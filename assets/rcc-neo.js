@@ -24,6 +24,7 @@
   function stepTwo() {
     $('rccNeoWelcomeOne').hidden = true;
     $('rccNeoWelcomeTwo').hidden = false;
+    welcome?.setAttribute('aria-labelledby', 'rccNeoWelcomeStepTwoTitle');
     $('rccNeoWelcomeTwo button[data-rcc-welcome-enter]')?.focus({ preventScroll: true });
   }
   function goHome() {
@@ -84,6 +85,7 @@
     welcome.hidden = false;
     $('rccNeoWelcomeOne').hidden = false;
     $('rccNeoWelcomeTwo').hidden = true;
+    welcome.setAttribute('aria-labelledby', 'rccNeoWelcomeTitle');
     document.body.classList.add('rcc-neo-welcome-open');
     $('rccNeoWelcomeOne').querySelector('[data-rcc-welcome-next]')?.focus({ preventScroll: true });
   });
