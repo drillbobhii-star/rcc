@@ -32,6 +32,7 @@
     const style = el("style");
     style.textContent = [
       "#rccChatLauncher{position:fixed;left:22px;bottom:22px;z-index:9500;border:1px solid #ffffff30;border-radius:999px;padding:14px 18px;background:linear-gradient(130deg,#715be0,#2488a5);color:#fff;font:700 14px system-ui;box-shadow:0 12px 38px #0008;cursor:pointer}",
+      ".discord-panel .discord-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.discord-panel #rccChatLauncher{position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:13px 18px;border:1px solid #ffffff30;border-radius:10px;background:linear-gradient(130deg,#715be0,#2488a5);color:#fff;font:700 14px system-ui;box-shadow:0 8px 24px #0005;white-space:nowrap}.discord-panel #rccChatLauncher:hover{filter:brightness(1.12);transform:translateY(-1px)}@media(max-width:600px){.discord-panel .discord-actions{width:100%;display:grid;grid-template-columns:1fr}.discord-panel .discord-actions>a,.discord-panel .discord-actions>#rccChatLauncher{width:100%;text-align:center;justify-content:center}}",
       "#rccChatPanel{position:fixed;left:22px;bottom:86px;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100vh - 120px));z-index:9510;display:flex;flex-direction:column;border:1px solid #a8a5ff42;border-radius:20px;background:rgba(12,15,27,.97);color:#f5f6ff;box-shadow:0 22px 70px #000b;backdrop-filter:blur(22px);overflow:hidden;font-family:Inter,system-ui,sans-serif}",
       "#rccChatPanel[hidden],#rccChatLauncher[hidden]{display:none}",
       ".rcc-chat-head{display:flex;align-items:center;justify-content:space-between;padding:15px;background:linear-gradient(120deg,#48398a,#1b6276);font-weight:800}",
@@ -69,7 +70,22 @@
     panel.append(head,messagesEl,composer,pushButton,status);
     const toast = el("div", { id:"rccChatToast", hidden:true, role:"alert" });
     const globalOverlay=el("div",{id:"rccGlobalChatOverlay",hidden:true,role:"status"});const overlayCard=el("div");overlayCard.append(el("div",{},"✉"),el("div",{},"Creador desactivó el chat"),el("span",{},"La mensajería está temporalmente pausada para todos."));globalOverlay.append(overlayCard);
-    document.head.append(style); document.body.append(launcher,panel,toast,globalOverlay);
+    document.head.append(style);
+    const communityPanel = document.querySelector(".discord-panel");
+    if (communityPanel) {
+      const discordLink = communityPanel.querySelector('a[href*="discord.gg"]');
+      const actionsGroup = el("div", { class:"discord-actions" });
+      if (discordLink) {
+        discordLink.before(actionsGroup);
+        actionsGroup.append(discordLink, launcher);
+      } else {
+        communityPanel.append(actionsGroup);
+        actionsGroup.append(launcher);
+      }
+    } else {
+      document.body.append(launcher);
+    }
+    document.body.append(panel,toast,globalOverlay);
     launcher.addEventListener("click", () => setOpen(true));
     head.querySelector("button").addEventListener("click", () => setOpen(false));
     send.addEventListener("click", sendMessage);
