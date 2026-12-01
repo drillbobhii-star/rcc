@@ -539,12 +539,13 @@ body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rail-community a{
   width:100%;text-align:center;border-radius:11px;padding:11px 13px;
   background:linear-gradient(100deg,#9e83ff,#52dce6);color:#080d1b;font-size:10px;font-weight:900;
 }
-body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rocio-widget,
-body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rail-support{
+body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rocio-widget{
   display:block;width:100%;margin:0;border-radius:18px;
 }
 body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rocio-widget>a{padding:13px}
-body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rail-support{padding:13px}
+body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rail-support{
+  display:flex;width:100%;margin:0;padding:13px;border-radius:18px;
+}
 body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .hero{
   max-width:none;margin:0;padding:29px 28px 22px;min-height:0;overflow:hidden;
   border:1px solid rgba(164,138,255,.31);border-radius:29px;
