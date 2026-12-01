@@ -8,8 +8,11 @@
   const metadataParts=new Map();
   const contentParts=new Map();
   const indexRequests=new Map();
+  const indexData=new Map();
   const metadataRequests=new Map();
   const contentRequests=new Map();
+  const contentData=new Map();
+  const MAX_MEMORY_CONTENT_PARTS=8;
   const metadataById=new Map();
   let manifestPromise=null;
   let initialPromise=null;
@@ -98,6 +101,7 @@
   }
 
   async function fetchIndexPart(file,descriptor){
+    if(indexData.has(file))return indexData.get(file);
     let promise=indexRequests.get(file);
     if(!promise){
       promise=part(file).then(rows=>{
@@ -119,6 +123,9 @@
           ids.add(item.id);
           return item;
         });
+      }).then(rows=>{
+        indexData.set(file,rows);
+        return rows;
       }).finally(()=>indexRequests.delete(file));
       indexRequests.set(file,promise);
     }
@@ -311,6 +318,11 @@
   }
 
   async function fetchContentPart(file,descriptor){
+    if(contentData.has(file)){
+      const cached=contentData.get(file);
+      contentData.delete(file);contentData.set(file,cached);
+      return cached;
+    }
     let promise=contentRequests.get(file);
     if(!promise){
       promise=part(file).then(rows=>{
@@ -320,6 +332,8 @@
           if(!row||typeof row.id!=='string'||ids.has(row.id)||typeof row.code!=='string'||typeof row.hash!=='string'||! /^[a-f0-9]{64}$/.test(row.hash))throw Error('Contenido de script inválido: '+file);
           ids.add(row.id);
         }
+        contentData.set(file,rows);
+        while(contentData.size>MAX_MEMORY_CONTENT_PARTS)contentData.delete(contentData.keys().next().value);
         return rows;
       }).finally(()=>contentRequests.delete(file));
       contentRequests.set(file,promise);
