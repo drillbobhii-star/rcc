@@ -16,7 +16,7 @@
   let view='all',saved=new Set(),ready=false,revision=0,timer,controller,suggestionsRevision=0,suggestedProfiles=[];
   const quickBox=$('wbProfileSuggestions');
   const PROFILE_PAGE_SIZE=24;
-  let page=0,totalProfiles=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
+  let page=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
   const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
   const searchTerm=()=>input.value.trim().replace(/[^\p{L}\p{N}\s@._\-]/gu,'').replace(/^@/,'').slice(0,80).replace(/_/g,'\\_');
   function matchingQuery(sb){let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id');const term=searchTerm();if(term)q=q.or('display_name.ilike.%'+term+'%,and(show_roblox.eq.true,roblox_username.ilike.%'+term+'%)');return q;}
@@ -80,7 +80,7 @@
     save.onclick=async()=>{save.disabled=true;try{const data=await preferences({toggleProfile:profile.user_id});saved=new Set(data.profiles||[]);ready=true;document.querySelectorAll('[data-profile-save]').forEach(b=>{const selected=saved.has(b.dataset.profileSave);b.textContent=selected?'Guardado':'Guardar';b.setAttribute('aria-pressed',String(selected));});if(view==='saved')loadProfiles();}catch{(compact?$('socialSuggestionStatus'):status).textContent='No se pudo guardar el perfil. Inténtalo de nuevo.';}finally{save.disabled=false;}};
     card.append(photo,identity);if(!compact){card.append(make('p',profile.bio||'Un espacio para compartir ideas y descubrir código.','social-person-bio'));const visit=make('button','Ver perfil','social-person-visit');visit.type='button';visit.onclick=()=>openProfile(profile);card.append(visit);}card.append(save);return card;
   }
-  const publicQuery=sb=>sb.from('rcc_public_profiles').select(fields,{count:'exact'});
+  const publicQuery=sb=>sb.from('rcc_public_profiles').select(fields);
   async function getSessionId(sb){try{return (await sb.auth.getSession()).data.session?.user?.id;}catch{return null;}}
   function skeleton(target,count){target.replaceChildren(...Array.from({length:count},()=>make('div',null,'social-skeleton')));target.setAttribute('aria-busy','true');}
   async function loadProfiles(append=false){
@@ -95,15 +95,14 @@
         if(!saved.size){box.replaceChildren();status.textContent='Todavía no guardaste perfiles.';return;}
         q=q.in('user_id',[...saved]);
       }
-      const {data,error,count}=await q.range(page*PROFILE_PAGE_SIZE,page*PROFILE_PAGE_SIZE+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+      const {data,error}=await q.range(page*PROFILE_PAGE_SIZE,page*PROFILE_PAGE_SIZE+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
       if(rev!==revision)return;if(error)throw error;
       const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
       const shown=box.querySelectorAll('.social-person-card').length;
-      const hasMore=Number.isInteger(count)?shown<count:(data||[]).length>PROFILE_PAGE_SIZE;
-      const remaining=Number.isInteger(count)?Math.max(0,count-shown):null;
+      const hasMore=(data||[]).length>PROFILE_PAGE_SIZE;
       more.hidden=!hasMore;
-      more.textContent=hasMore?'Cargar más perfiles'+(remaining===null?'':' ('+remaining+' restantes)'):'Cargar más perfiles';
-      status.textContent=shown?(Number.isInteger(count)?'Mostrando '+shown+' de '+count+' usuarios registrados'+(remaining?' · '+remaining+' pendientes':''):'Usuarios registrados · '+shown+(hasMore?' · Hay más perfiles disponibles':'')):'No encontramos personas con esos filtros.';
+      more.textContent='Cargar más perfiles';
+      status.textContent=shown?'Perfiles actualizados.':'No encontramos perfiles con esos filtros.';
     }catch(error){if(rev===revision){if(!append)box.replaceChildren();else{more.hidden=false;more.textContent='Reintentar cargar más perfiles';}const missingView=error?.code==='PGRST205'||/rcc_public_profiles|schema cache|does not exist/i.test(error?.message||'');status.textContent=missingView?'Falta aplicar en Supabase la migración 20261118150000_secure_public_profile_directory.sql. Después pulsa Actualizar.':'No se pudieron cargar los perfiles. Pulsa Actualizar para reintentar.';}}
     finally{if(rev===revision){box.setAttribute('aria-busy','false');more.disabled=false;}}
   }
@@ -118,13 +117,13 @@
       const sb=await window.rccSupabaseReady,ownId=await getSessionId(sb);
       let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id').range(suggestionPage*20,suggestionPage*20+19);
       if(ownId)q=q.neq('user_id',ownId);
-      const {data,error}=await q.abortSignal(AbortSignal.timeout(10000));
+      const {data,error}=await q.range(suggestionPage*20,suggestionPage*20+20).abortSignal(AbortSignal.timeout(10000));
       await prefs;if(rev!==suggestionsRevision)return;if(error)throw error;
-      const featured=data||[];
+      const featured=(data||[]).slice(0,20),hasMore=(data||[]).length>20;
       if(!append)target.replaceChildren();
       target.append(...featured.map(profile=>profileCard(profile,true)));
       suggestionPage++;
-      if(featured.length===20){
+      if(hasMore){
         const moreSuggestions=make('button','Cargar más sugerencias','social-retry');
         moreSuggestions.type='button';moreSuggestions.dataset.suggestionMore='true';
         moreSuggestions.onclick=()=>suggestions(true);target.append(moreSuggestions);
@@ -154,7 +153,7 @@
   input.oninput=()=>{clearTimeout(timer);clearTimeout(quickTimer);quickController?.abort();quickRevision++;controller?.abort();revision++;quickBox.hidden=false;input.setAttribute('aria-expanded','true');suggestedProfiles=[];quickLoading=true;renderQuickSuggestions();quickTimer=setTimeout(()=>loadQuickSuggestions(),220);timer=setTimeout(()=>loadProfiles(),280);};
   document.addEventListener('pointerdown',event=>{if(!event.target.closest('.wb-profile-search'))hideQuickSuggestions();});
   $('wbRefresh').onclick=()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();};
-  function open(query=''){document.body.classList.add('social-people');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});}
+  function open(query=''){document.body.classList.add('social-people','rcc-directory-open');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');document.body.classList.add('rcc-directory-open');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});}
   window.RCCPeople={open,refresh:()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();}};
   $('wbCommunity').onclick=()=>open();
   suggestions();
