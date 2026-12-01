@@ -118,5 +118,189 @@
       ['--rcc-card-rx', '--rcc-card-ry'].forEach(name => card.style.removeProperty(name));
     });
   }
+
+  // Port the approved NEO composition onto RCC's real DOM and live features.
+  function installApprovedNeoLayout() {
+    const main = document.querySelector('.main');
+    if (!main || main.querySelector(':scope > .rcc-neo-workspace')) return;
+
+    const header = main.querySelector(':scope > header');
+    if (!header) return;
+
+    const originalChildren = [...main.children].filter(child => child !== header);
+    const workspace = document.createElement('div');
+    workspace.className = 'rcc-neo-workspace';
+    workspace.id = 'rccNeoWorkspace';
+    const center = document.createElement('div');
+    center.className = 'rcc-neo-center';
+    const rail = document.createElement('aside');
+    rail.className = 'rcc-neo-right-rail';
+    rail.id = 'rccNeoRightRail';
+    rail.setAttribute('aria-label', 'Cuenta, comunidad y ayuda RCC');
+
+    main.append(workspace);
+    workspace.append(center, rail);
+    originalChildren.forEach(child => center.append(child));
+
+    const hero = center.querySelector(':scope > .hero');
+    const stats = hero?.querySelector(':scope > .stats');
+    const sectionTabs = hero?.querySelector(':scope > .section-tabs');
+
+    if (stats && hero) {
+      stats.classList.add('rcc-neo-live-stats');
+      hero.after(stats);
+    }
+
+    if (sectionTabs) {
+      const explore = document.createElement('section');
+      explore.className = 'rcc-neo-explore';
+      explore.setAttribute('aria-label', 'Accesos a las secciones de RCC');
+      const kicker = document.createElement('div');
+      kicker.className = 'rcc-neo-explore-kicker';
+      kicker.textContent = 'EXPLORA RCC';
+      explore.append(kicker, sectionTabs);
+      if (stats) stats.after(explore);
+      else if (hero) hero.after(explore);
+      else center.prepend(explore);
+    }
+
+    const account = document.createElement('section');
+    account.className = 'rcc-neo-rail-card rcc-neo-account-card';
+    account.setAttribute('aria-label', 'Estado de tu cuenta RCC');
+    const accountHeading = document.createElement('div');
+    accountHeading.className = 'rcc-neo-rail-kicker';
+    accountHeading.textContent = 'TU CUENTA';
+    const accountProfile = document.createElement('div');
+    accountProfile.className = 'rcc-neo-account-profile';
+    const accountAvatar = document.createElement('span');
+    accountAvatar.className = 'rcc-neo-account-avatar';
+    accountAvatar.setAttribute('aria-hidden', 'true');
+    accountAvatar.textContent = 'R';
+    const accountIdentity = document.createElement('span');
+    accountIdentity.className = 'rcc-neo-account-identity';
+    const accountName = document.createElement('strong');
+    accountName.textContent = 'Tu espacio RCC';
+    const accountStatus = document.createElement('small');
+    accountIdentity.append(accountName, accountStatus);
+    accountProfile.append(accountAvatar, accountIdentity);
+    const accountAction = document.createElement('button');
+    accountAction.type = 'button';
+    accountAction.className = 'rcc-neo-rail-action';
+    accountAction.addEventListener('click', () => {
+      const profileButton = $('authEmail');
+      const loginButton = $('loginBtn');
+      if (profileButton && !profileButton.hidden) profileButton.click();
+      else loginButton?.click();
+    });
+    account.append(accountHeading, accountProfile, accountAction);
+    rail.append(account);
+
+    const syncAccount = () => {
+      const profileButton = $('authEmail');
+      const loginButton = $('loginBtn');
+      const signedIn = Boolean((profileButton && !profileButton.hidden) || (loginButton && loginButton.hidden));
+      accountStatus.textContent = signedIn
+        ? 'Sesión iniciada · tu cuenta está conectada'
+        : 'Inicia sesión para guardar tus scripts';
+      accountAction.textContent = signedIn ? 'Abrir mi cuenta ↗' : 'Iniciar sesión ↗';
+      account.classList.toggle('is-signed-in', signedIn);
+    };
+    syncAccount();
+    const authControls = document.querySelector('.auth-controls');
+    if (authControls && typeof MutationObserver === 'function') {
+      new MutationObserver(syncAccount).observe(authControls, {
+        attributes: true, childList: true, characterData: true, subtree: true
+      });
+    }
+
+    const directory = center.querySelector('#wbDirectory');
+    if (directory) {
+      directory.classList.add('rcc-neo-rail-directory');
+      rail.append(directory);
+    }
+
+    const community = center.querySelector('.discord-panel');
+    if (community) {
+      community.classList.add('rcc-neo-rail-community');
+      rail.append(community);
+    }
+
+    const sidebar = $('sidebar');
+    const rocio = sidebar?.querySelector('.rcc-neo-rocio-widget');
+    const support = sidebar?.querySelector('.rcc-neo-support');
+    if (rocio) {
+      rocio.classList.add('rcc-neo-rail-card');
+      rail.append(rocio);
+    }
+    if (support) {
+      support.classList.add('rcc-neo-rail-support');
+      rail.append(support);
+    }
+
+    const peopleShortcut = $('wbCommunity');
+    if (peopleShortcut) {
+      peopleShortcut.onclick = () => {
+        if (window.RCCPeople?.open) window.RCCPeople.open();
+        else directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    }
+
+    actionMap.people = () => {
+      if (window.RCCPeople?.open) window.RCCPeople.open();
+      else directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const companionGrid = companion?.querySelector('.rcc-neo-companion-grid');
+    if (companionGrid && !companionGrid.querySelector('[data-rcc-action="people"]')) {
+      const peopleButton = document.createElement('button');
+      peopleButton.type = 'button';
+      peopleButton.dataset.rccAction = 'people';
+      peopleButton.innerHTML = '<b>◉ Comunidad</b><small>Descubre perfiles registrados</small>';
+      peopleButton.addEventListener('click', () => {
+        closeCompanion();
+        if (window.RCCPeople?.open) window.RCCPeople.open();
+        else directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      companionGrid.append(peopleButton);
+    }
+
+    const mobileBar = document.createElement('nav');
+    mobileBar.className = 'rcc-neo-mobilebar';
+    mobileBar.setAttribute('aria-label', 'Navegación principal');
+    const mobileItems = [
+      { id: 'home', icon: '⌂', label: 'Inicio', run: () => $('libraryTab')?.click() },
+      { id: 'search', icon: '⌕', label: 'Buscar', run: () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        $('search')?.focus({ preventScroll: true });
+      } },
+      { id: 'explore', icon: '✧', label: 'Explorar', run: () => $('trendingTab')?.click() },
+      { id: 'settings', icon: '⚙', label: 'Ajustes', run: () => $('appearanceToggle')?.click() }
+    ];
+    mobileItems.forEach((item, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = index === 0 ? 'is-active' : '';
+      button.dataset.mobileNav = item.id;
+      button.setAttribute('aria-label', item.label);
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = item.icon;
+      const label = document.createElement('small');
+      label.textContent = item.label;
+      button.append(icon, label);
+      button.addEventListener('click', () => {
+        item.run();
+        mobileBar.querySelectorAll('button').forEach(node => {
+          node.classList.toggle('is-active', node === button);
+        });
+      });
+      mobileBar.append(button);
+    });
+    document.body.append(mobileBar);
+
+    document.body.classList.add('rcc-neo-layout-ready');
+  }
+
+
+  installApprovedNeoLayout();
   showWelcome();
 })();
