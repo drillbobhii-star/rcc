@@ -254,6 +254,7 @@
         const data = await preferences({ toggleProfile: profile.user_id });
         saved = new Set(data.profiles || []);
         preferencesReady = true;
+        preferencesAvailable = true;
         document.querySelectorAll('[data-profile-save]').forEach(button => {
           const selected = saved.has(button.dataset.profileSave);
           button.textContent = selected ? 'Guardado' : 'Guardar';
@@ -427,7 +428,11 @@
       void loadProfiles();
     }, 240);
   });
-  $('wbRefresh')?.addEventListener('click', () => { void loadProfiles(); });
+  $('wbRefresh')?.addEventListener('click', () => {
+    preferencesReady = false;
+    preferencesAvailable = false;
+    void loadProfiles();
+  });
 
   function setSession(session, sb, options = {}) {
     const nextUserId = session?.user?.id || null;
