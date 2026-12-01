@@ -47,4 +47,7 @@ assert.match(api, /GITHUB_PAT/);
 assert.ok(api.includes("/actions/workflows/") && api.includes("/dispatches"));
 assert.ok(api.includes("requireAdmin(request, env)"));
 
+assert.ok(api.includes(String.raw`match(/^Bearer\s+(.+)$/i)`), "Admin API must parse a normal Bearer authorization header.");
+assert.ok(!api.includes(String.raw`match(/^Bearer\\s+(.+)$/i)`), "Admin API must not double-escape the whitespace matcher.");
+
 console.log("RCC admin dashboard static checks passed.");
