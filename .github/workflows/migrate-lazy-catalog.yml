@@ -48,6 +48,11 @@ jobs:
           );
           NODE
 
+      - name: Verify the migrated catalog and browser loader
+        run: |
+          node tools/check-static-catalog.cjs
+          node tools/check-catalog.cjs
+
       - name: Commit the migrated catalog
         run: |
           git config user.name "github-actions[bot]"
