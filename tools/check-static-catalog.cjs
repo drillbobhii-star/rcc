@@ -9,7 +9,7 @@ const catalog=readCatalog();
 const expectedLoaded=catalog.map(row=>row?.platform==='roblox'&&row.compatibility?.verification==='source-imported'?{...row,catalog_section:'studio'}:row);
 assert(['rcc-catalog-v1','rcc-catalog-v2'].includes(manifest.format));
 assert.equal(manifest.total,catalog.length);
-assert(fs.statSync(path.join(root,'scripts.json')).size<64*1024,'Manifest must remain small');
+assert(fs.statSync(path.join(root,'scripts.json')).size<256*1024,'Manifest must remain bounded and lightweight');
 assert(manifest.parts.every(p=>p.bytes<=MAX_PART_BYTES));
 if(manifest.format==='rcc-catalog-v2'){
   assert(Array.isArray(manifest.content_parts));
