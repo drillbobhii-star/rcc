@@ -199,7 +199,7 @@
         if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento de metadatos inválido: '+file);
         for(const row of rows){
           if(!row||typeof row.id!=='string'||metadataById.has(row.id))continue;
-          metadataById.set(row.id,row);
+          metadataById.set(row.id,normalizeMetadataRow(row));
         }
         return rows;
       }).finally(()=>metadataRequests.delete(file));
