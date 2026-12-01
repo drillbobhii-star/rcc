@@ -11,10 +11,14 @@ const root=path.resolve(__dirname,'..');
 const catalog=readCatalog();
 const manifest=writeCatalog(catalog,root);
 const indexManifest=JSON.parse(fs.readFileSync(path.join(root,'catalog-index.json'),'utf8'));
+const facetsManifest=JSON.parse(fs.readFileSync(path.join(root,'catalog-facets.json'),'utf8'));
 const expectedLoaded=catalog.map(row=>row?.platform==='roblox'&&row.compatibility?.verification==='source-imported'?{...row,catalog_section:'studio'}:row);
 assert.equal(manifest.format,'rcc-catalog-v2');
 assert.equal(manifest.total,catalog.length);
 assert.equal(indexManifest.format,'rcc-catalog-index-v1');
+assert.equal(indexManifest.facets_file,'catalog-facets.json');
+assert.equal(facetsManifest.format,'rcc-catalog-facets-v1');
+assert.equal(fs.statSync(path.join(root,'catalog-facets.json')).size<5*1024*1024,true,'Optional filter facets must stay bounded');
 assert.equal(indexManifest.total,catalog.length);
 assert.equal(indexManifest.initial_count,Math.min(50,catalog.length));
 assert.equal(indexManifest.initial.count,indexManifest.initial_count);
@@ -73,6 +77,8 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   assert(!requests.some(file=>file.startsWith('catalog/')||file.startsWith('catalog-content/')),
     'Initial load must not download full metadata or source code');
   assert(initial.every(row=>typeof row.id==='string'&&typeof row.name==='string'&&typeof row.record_file==='string'));
+  assert(!requests.includes('catalog-facets.json'),'Initial render must not fetch optional filter facets');
+
 
   // Scrolling requests only the next compact index page; no full metadata shard is fetched.
   const beforeRange=requests.length;
@@ -87,6 +93,10 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   assert.equal(all.length,catalog.length);
   assert.equal(new Set(all.map(row=>row.id)).size,catalog.length);
   assert(!requests.some(file=>file.startsWith('catalog/')),'Expanding the search index must not fetch the full metadata catalog');
+  const fullFacets=await loader.loadFacets();
+  assert(requests.includes('catalog-facets.json'),'Filter facets must load only when requested');
+  assert(Array.isArray(fullFacets.tags)&&Array.isArray(fullFacets.games)&&Array.isArray(fullFacets.executors));
+
   const expectedFirst=expectedLoaded.find(row=>row.id===all[0].id);
   assert.equal(all[0].catalog_section,expectedFirst.catalog_section,'Roblox Studio imports must retain their normalized section');
   assert.equal(typeof all[0].search,'string');
