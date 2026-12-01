@@ -55,25 +55,29 @@
     window.addEventListener('rcc:results',()=>{if(!host.hidden)schedule();});
     return {close};
   }
-  const main=autocomplete($('search'),'catalogSearch',query=>{
+  const searchInput=$('search');
+  const assistantInput=$('assistantQuery');
+  const assistantForm=$('assistantForm');
+  const main=searchInput ? autocomplete(searchInput,'catalogSearch',query=>{
     window.RCCNavigation.search(query);
-    $('catalogHeading').focus({preventScroll:true});
-    $('catalogHeading').scrollIntoView({block:'start',behavior:'instant'});
-  });
-  const helper=autocomplete($('assistantQuery'),'helperSearch',query=>{
+    $('catalogHeading')?.focus({preventScroll:true});
+    $('catalogHeading')?.scrollIntoView({block:'start',behavior:'instant'});
+  }) : {close(){}};
+  const helper=assistantInput ? autocomplete(assistantInput,'helperSearch',query=>{
     window.RCCNavigation.search(query);
-    window.RCCStudio.reply(`Buscando «${query}» en las fichas publicadas. Revisa el entorno y la compatibilidad antes de copiar.`);
-  });
+    window.RCCStudio?.reply?.(`Buscando «${query}» en las fichas publicadas. Revisa el entorno y la compatibilidad antes de copiar.`);
+  }) : {close(){}};
+  // The catalog and assistant search fields are optional on views that do not render them.
   // Pressing Enter without a selected suggestion performs a normal library search.
-  $('search').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.defaultPrevented){main.close();$('catalogHeading').scrollIntoView({block:'start',behavior:'instant'});}});
-  $('assistantForm').addEventListener('submit',()=>helper.close());
+  searchInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.defaultPrevented){main.close();$('catalogHeading')?.scrollIntoView({block:'start',behavior:'instant'});}});
+  assistantForm?.addEventListener('submit',()=>helper.close());
 
   const clip=document.querySelector('.hero-intro .code-preview');
   if(!clip)return;
   clip.classList.add('executor-cinema');clip.removeAttribute('aria-hidden');clip.setAttribute('aria-label','Demostración animada de copiar y pegar código de la biblioteca');
   clip.innerHTML=`<div class="cinema-bar"><span class="cinema-dot"></span><span>RCC / DEL CATÁLOGO AL EDITOR</span><button id="cinemaPause" type="button" aria-pressed="false" aria-label="Pausar demostración">Ⅱ</button></div><div class="cinema-stage" aria-hidden="true"><div class="cinema-source"><div class="cinema-window-label">BIBLIOTECA RCC <span>01</span></div><div class="cinema-code"><span>-- Tu proyecto</span><b>local</b> idea = <em>"RCC"</em><br><b>print</b>(idea)</div><span class="cinema-copy">Copiar código ↗</span></div><div class="cinema-transfer"><span class="cinema-avatar">RCC</span><i></i><span class="cinema-packet">{ código }</span><i></i></div><div class="cinema-target"><div class="cinema-window-label"><span id="cinemaExecutor">EDITOR</span><span>02</span></div><div class="cinema-paste"><span>-- Tu proyecto</span><b>local</b> idea = <em>"RCC"</em><br><b>print</b>(idea)</div><div class="cinema-placeholder">Pega y revisa el código aquí</div></div></div><div class="cinema-game" aria-hidden="true"><span>ESCENA ILUSTRATIVA / TU PROYECTO</span><div class="cinema-game-floor"></div><div class="cinema-game-platform"></div><div class="cinema-game-player">RCC</div><i class="cinema-game-token"></i></div><div class="cinema-caption"><span><i></i> Copiar → Pegar → Revisar</span><span>CLIP DEMOSTRATIVO</span></div><div class="cinema-controls"><label for="cinemaSelect">Ver con</label><select id="cinemaSelect" aria-label="Ejecutor de la demostración"><option value="">Cargando ejecutores…</option></select></div><p class="cinema-disclaimer">Animación ilustrativa. No ejecuta código ni confirma compatibilidad con el ejecutor. Consulta los requisitos de cada ficha.</p>`;
   const logo=$('logoHome');
-  const mini=document.createElement('span');mini.className='logo-microclip';mini.setAttribute('aria-hidden','true');mini.innerHTML='<span>RCC</span><i>{ }</i><b>↗</b>';logo.append(mini);
+  const mini=document.createElement('span');mini.className='logo-microclip';mini.setAttribute('aria-hidden','true');mini.innerHTML='<span>RCC</span><i>{ }</i><b>↗</b>';logo?.append(mini);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let names=[],index=0,manualPause=false,manualSelection=false,rotation;
   function setExecutor(name){$('cinemaExecutor').textContent=name;$('cinemaSelect').value=name;mini.title='RCC / '+name;}
