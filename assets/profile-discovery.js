@@ -1,163 +1,616 @@
-/* Registered profiles only. Public queries use an explicit field allowlist. */
+/* Authenticated profile directory with curated ordering and a lightweight realtime revision feed. */
 (() => {
   'use strict';
-  const $=id=>document.getElementById(id);
-  const root=$('wbDirectory'),box=$('wbProfiles'),status=$('wbProfilesStatus'),input=$('wbProfileQuery');
-  // This discovery module is shared across RCC views. Do nothing when this view
-  // does not include the directory markup instead of crashing the rest of the page.
-  if(!root||!box||!status||!input)return;
-  const heading=root.querySelector('h2'),description=root.querySelector('p'),label=root.querySelector('label');
-  if(!heading||!description||!label)return;
-  const fields='user_id,display_name,avatar_url,bio,roblox_username,roblox_id,show_roblox,banner_url,is_creator,created_at';
-  heading.textContent='Descubre a tu comunidad.';
-  description.textContent='Busca personas registradas, encuentra al creador y guarda tus perfiles favoritos.';
-  label.textContent='Buscar personas';
-  input.placeholder='Buscar nombre o usuario de Roblox…';input.autocomplete='off';input.setAttribute('aria-controls','wbProfileSuggestions');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
-  let view='all',saved=new Set(),ready=false,revision=0,timer,controller,suggestionsRevision=0,suggestedProfiles=[];
-  const quickBox=$('wbProfileSuggestions');
-  const PROFILE_PAGE_SIZE=24;
-  let page=0,totalProfiles=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
-  const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
-  const searchTerm=()=>input.value.trim().replace(/[^\p{L}\p{N}\s@._\-]/gu,'').replace(/^@/,'').slice(0,80).replace(/_/g,'\\_');
-  function matchingQuery(sb){let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id');const term=searchTerm();if(term)q=q.or('display_name.ilike.%'+term+'%,and(show_roblox.eq.true,roblox_username.ilike.%'+term+'%)');return q;}
-  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
-  async function preferences(body){const r=await fetch('/api/workbench',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw Error('No se pudieron cargar tus perfiles guardados.');return r.json();}
-  const prefs=preferences().then(data=>{saved=new Set(data.profiles||[]);ready=true;}).catch(()=>{});
-  function avatar(profile){
-    const img=make('img');img.alt='';img.loading='lazy';img.width=52;img.height=52;
-    const fallback='/assets/default-avatar.svg';
-    let triedRoblox=false;
-    const useRobloxFallback=async()=>{
-      const id=String(profile.roblox_id||'');
-      const numericId=id.length>0&&Array.from(id).every(char=>char>='0'&&char<='9');
-      if(triedRoblox||!numericId){img.onerror=null;img.src=fallback;return;}
-      triedRoblox=true;
-      try{
-        const endpoint='https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds='+encodeURIComponent(id)+'&size=150x150&format=Png&isCircular=false';
-        const response=await fetch(endpoint,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});
-        if(!response.ok)throw new Error('Roblox thumbnail unavailable');
-        const result=await response.json();
-        const url=result?.data?.[0]?.imageUrl;
-        if(result?.data?.[0]?.state!=='Completed'||typeof url!=='string'||url.indexOf('https://')!==0)throw new Error('Roblox avatar unavailable');
-        img.onerror=()=>{img.onerror=null;img.src=fallback;};
-        img.src=url;
-      }catch{img.onerror=null;img.src=fallback;}
-    };
-    img.onerror=()=>{void useRobloxFallback();};
-    let source='';
-    try{const url=new URL(profile.avatar_url||'');if(url.protocol==='https:')source=url.href;}catch{}
-    if(source)img.src=source;else void useRobloxFallback();
-    return img;
+
+  const $ = id => document.getElementById(id);
+  const make = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+
+  const root = $('wbDirectory');
+  const box = $('wbProfiles');
+  const status = $('wbProfilesStatus');
+  const input = $('wbProfileQuery');
+  if (!root || !box || !status || !input) return;
+
+  const heading = root.querySelector('h2');
+  const description = root.querySelector('p');
+  const label = root.querySelector('label');
+  if (!heading || !description || !label) return;
+
+  const FIELDS = 'user_id,display_name,avatar_url,bio,roblox_username,roblox_id,show_roblox,banner_url,is_creator,created_at';
+  const PAGE_SIZE = 24;
+  const FEATURED_SISTER_NAME = 'La hermana del creador';
+  const IS_SOCIAL_VIEW = new URLSearchParams(window.location.search).get('view') === 'social';
+
+  heading.textContent = 'Perfiles de la comunidad';
+  description.textContent = 'Descubre a los miembros de RCC. El creador y los perfiles destacados aparecen primero.';
+  label.textContent = 'Buscar por nombre o usuario de Roblox';
+  input.placeholder = 'Escribe un nombre o usuario…';
+  input.autocomplete = 'off';
+  input.setAttribute('aria-describedby', 'wbProfilesStatus');
+
+  // The directory lives in its own panel, not in the catalog's content flow.
+  const panel = make('dialog', null, 'rcc-profile-directory-dialog');
+  panel.id = 'rccProfileDirectoryDialog';
+  panel.setAttribute('aria-labelledby', 'rccProfilePanelTitle');
+
+  const panelHeader = make('header', null, 'rcc-profile-directory-header');
+  const panelHeading = make('div', null, 'rcc-profile-directory-heading');
+  panelHeading.append(
+    make('span', 'COMUNIDAD RCC', 'wb-label'),
+    make('h2', 'Buscar perfiles', 'rcc-profile-panel-title'),
+    make('p', 'Encuentra miembros, abre sus perfiles y descubre a los más recientes.')
+  );
+  const liveStatus = make('span', 'En espera', 'rcc-profile-live-status');
+  liveStatus.setAttribute('role', 'status');
+  liveStatus.setAttribute('aria-live', 'polite');
+  const closePanel = make('button', '×', 'rcc-profile-directory-close');
+  closePanel.type = 'button';
+  closePanel.setAttribute('aria-label', 'Cerrar búsqueda de perfiles');
+  panelHeader.append(panelHeading, liveStatus, closePanel);
+
+  const accessGate = make('section', null, 'rcc-profile-access-gate');
+  accessGate.setAttribute('aria-labelledby', 'rccProfileAccessTitle');
+  accessGate.append(
+    make('span', 'ÁREA DE LA COMUNIDAD', 'wb-label'),
+    make('h3', 'Inicia sesión para ver los perfiles', 'rcc-profile-access-title'),
+    make('p', 'La búsqueda de perfiles está disponible para miembros con sesión iniciada. Inicia sesión en RCC para continuar.')
+  );
+  const loginButton = make('button', 'Iniciar sesión', 'rcc-profile-access-login');
+  loginButton.type = 'button';
+  loginButton.addEventListener('click', () => $('loginBtn')?.click());
+  accessGate.append(loginButton);
+
+  root.hidden = true;
+  panel.append(panelHeader, accessGate, root);
+  document.body.append(panel);
+
+  let activeSession = null;
+  let activeUserId = null;
+  let authSubscription = null;
+  let profileChannel = null;
+  let realtimeTimer = null;
+  let searchTimer = null;
+  let controller = null;
+  let listRevision = 0;
+  let pageCursor = 0;
+  let view = 'all';
+  let saved = new Set();
+  let preferencesReady = false;
+  let preferencesPromise = null;
+  let socialSuggestionOffset = 0;
+  let socialSuggestionRevision = 0;
+
+  const socialSuggestions = $('socialSuggestions');
+  const socialSuggestionStatus = $('socialSuggestionStatus');
+  const more = make('button', 'Cargar más perfiles', 'social-retry');
+  more.type = 'button';
+  more.hidden = true;
+  box.after(more);
+  more.addEventListener('click', () => loadProfiles(true));
+
+  const publicQuery = sb => sb.from('rcc_public_profiles').select(FIELDS);
+
+  function searchTerm() {
+    return input.value.trim()
+      .replace(/[^\p{L}\p{N}\s@._\-]/gu, '')
+      .replace(/^@/, '')
+      .slice(0, 80)
+      .replace(/_/g, '\\_');
   }
-  function hideQuickSuggestions(){if(!quickBox)return;quickBox.hidden=true;input.setAttribute('aria-expanded','false');clearTimeout(quickTimer);quickController?.abort();quickRevision++;quickLoading=false;}
-  function showQuickSuggestions(){if(!quickBox)return;quickBox.hidden=false;input.setAttribute('aria-expanded','true');loadQuickSuggestions();}
-  async function loadQuickSuggestions(append=false){
-    if(!quickBox)return;
-    const rev=++quickRevision;quickController?.abort();quickController=new AbortController();
-    if(!append){quickPage=0;suggestedProfiles=[];}quickLoading=true;quickHasMore=false;renderQuickSuggestions();
-    try{
-      const sb=await window.rccSupabaseReady;
-      const {data,error}=await matchingQuery(sb).range(quickPage*8,quickPage*8+8).abortSignal(AbortSignal.any([quickController.signal,AbortSignal.timeout(10000)]));
-      if(rev!==quickRevision)return;if(error)throw error;
-      quickHasMore=(data||[]).length>8;suggestedProfiles.push(...(data||[]).slice(0,8));quickPage++;quickLoading=false;renderQuickSuggestions();
-    }catch{if(rev===quickRevision){quickLoading=false;quickBox.replaceChildren(make('div','No se pudieron cargar los nombres.','wb-profile-suggestion-empty'));const retry=make('button','Reintentar','social-retry');retry.type='button';retry.onclick=()=>loadQuickSuggestions();quickBox.append(retry);}}
-  }
-  function renderQuickSuggestions(){
-    if(!quickBox)return;quickBox.replaceChildren();quickBox.setAttribute('aria-busy',String(quickLoading));
-    for(const profile of suggestedProfiles){
-      const item=make('button',null,'wb-profile-suggestion');item.type='button';item.setAttribute('role','option');
-      item.append(avatar(profile));
-      const identity=make('span');identity.append(make('strong',profile.display_name||'Miembro RCC'),make('small',profile.is_creator?'Creador de RCC':profile.show_roblox&&profile.roblox_username?'@'+profile.roblox_username:'Miembro de RCC'));
-      item.append(identity);item.onclick=()=>{hideQuickSuggestions();input.value=profile.display_name||profile.roblox_username||'';openProfile(profile);};quickBox.append(item);
+
+  function matchingQuery(sb) {
+    let query = publicQuery(sb)
+      .order('is_creator', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('display_name')
+      .order('user_id');
+    const term = searchTerm();
+    if (term) {
+      query = query.or('display_name.ilike.%' + term + '%,and(show_roblox.eq.true,roblox_username.ilike.%' + term + '%)');
     }
-    if(quickLoading||!suggestedProfiles.length)quickBox.append(make('div',quickLoading?'Buscando usuarios registrados…':'No hay usuarios con ese nombre.','wb-profile-suggestion-empty'));
-    if(quickHasMore){const next=make('button','Cargar más nombres','social-retry');next.type='button';next.onclick=()=>loadQuickSuggestions(true);quickBox.append(next);}
+    return query;
   }
-  function openProfile(profile){hideQuickSuggestions();if(typeof window.rccOpenPublicProfile==='function')window.rccOpenPublicProfile(profile);else status.textContent='El perfil se está preparando. Intenta abrirlo de nuevo.';}
-  function profileCard(profile,compact=false){const card=make('article',null,compact?'social-suggestion':'social-person-card');const photo=make('button',null,'social-person-photo');photo.type='button';photo.setAttribute('aria-label','Ver perfil de '+(profile.display_name||'Miembro RCC'));photo.append(avatar(profile));photo.onclick=()=>openProfile(profile);
-    const identity=make('div',null,'social-person-identity'),name=make('button',profile.display_name||'Miembro RCC','social-person-name');name.type='button';name.onclick=()=>openProfile(profile);identity.append(name);const detail=profile.is_creator?'Creador de RCC':'Miembro de RCC';identity.append(make('small',detail));if(profile.show_roblox&&profile.roblox_username&&/^\d+$/.test(String(profile.roblox_id||''))){const roblox=make('a','@'+profile.roblox_username+' ↗','social-person-roblox');roblox.href='https://www.roblox.com/users/'+encodeURIComponent(profile.roblox_id)+'/profile';roblox.target='_blank';roblox.rel='noopener noreferrer';roblox.addEventListener('click',event=>event.stopPropagation());identity.append(roblox);}
-    const save=make('button',saved.has(profile.user_id)?'Guardado':'Guardar','social-person-save');save.type='button';save.setAttribute('aria-label','Guardar perfil de '+(profile.display_name||'Miembro RCC'));save.setAttribute('aria-pressed',String(saved.has(profile.user_id)));save.dataset.profileSave=profile.user_id;
-    save.onclick=async()=>{save.disabled=true;try{const data=await preferences({toggleProfile:profile.user_id});saved=new Set(data.profiles||[]);ready=true;document.querySelectorAll('[data-profile-save]').forEach(b=>{const selected=saved.has(b.dataset.profileSave);b.textContent=selected?'Guardado':'Guardar';b.setAttribute('aria-pressed',String(selected));});if(view==='saved')loadProfiles();}catch{(compact?$('socialSuggestionStatus'):status).textContent='No se pudo guardar el perfil. Inténtalo de nuevo.';}finally{save.disabled=false;}};
-    card.append(photo,identity);if(!compact){card.append(make('p',profile.bio||'Un espacio para compartir ideas y descubrir código.','social-person-bio'));const visit=make('button','Ver perfil','social-person-visit');visit.type='button';visit.onclick=()=>openProfile(profile);card.append(visit);}card.append(save);return card;
+
+  async function preferences(body) {
+    const response = await fetch('/api/workbench', body ? {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    } : {});
+    if (!response.ok) throw new Error('No se pudieron sincronizar tus perfiles guardados.');
+    return response.json();
   }
-  const publicQuery=sb=>sb.from('rcc_public_profiles').select(fields,{count:'exact'});
-  async function getSessionId(sb){try{return (await sb.auth.getSession()).data.session?.user?.id;}catch{return null;}}
-  function skeleton(target,count){target.replaceChildren(...Array.from({length:count},()=>make('div',null,'social-skeleton')));target.setAttribute('aria-busy','true');}
-  async function loadProfiles(append=false){
-    const rev=++revision;controller?.abort();controller=new AbortController();const signal=controller.signal;
-    if(!append){page=0;skeleton(box,6);}more.hidden=true;more.disabled=true;status.textContent='Buscando personas registradas…';
-    try{
-      const sb=await window.rccSupabaseReady;let q=matchingQuery(sb);
-      if(view==='creator')q=q.eq('is_creator',true);
-      if(view==='saved'){
-        await prefs;if(!ready){const data=await preferences();saved=new Set(data.profiles||[]);ready=true;}
-        if(rev!==revision)return;
-        if(!saved.size){box.replaceChildren();status.textContent='Todavía no guardaste perfiles.';return;}
-        q=q.in('user_id',[...saved]);
+
+  async function loadPreferences() {
+    if (preferencesReady) return;
+    if (!preferencesPromise) {
+      preferencesPromise = preferences()
+        .then(data => {
+          saved = new Set(data.profiles || []);
+          preferencesReady = true;
+        })
+        .finally(() => { preferencesPromise = null; });
+    }
+    await preferencesPromise;
+  }
+
+  function avatar(profile) {
+    const image = make('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.width = 52;
+    image.height = 52;
+    const fallback = '/assets/default-avatar.svg';
+    let triedRoblox = false;
+
+    const useRobloxFallback = async () => {
+      const id = String(profile.roblox_id || '');
+      const numericId = id.length > 0 && Array.from(id).every(char => char >= '0' && char <= '9');
+      if (triedRoblox || !numericId) {
+        image.onerror = null;
+        image.src = fallback;
+        return;
       }
-      const {data,error,count}=await q.range(page*PROFILE_PAGE_SIZE,page*PROFILE_PAGE_SIZE+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
-      if(rev!==revision)return;if(error)throw error;
-      const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
-      const shown=box.querySelectorAll('.social-person-card').length;
-      const hasMore=Number.isInteger(count)?shown<count:(data||[]).length>PROFILE_PAGE_SIZE;
-      const remaining=Number.isInteger(count)?Math.max(0,count-shown):null;
-      more.hidden=!hasMore;
-      more.textContent=hasMore?'Cargar más perfiles'+(remaining===null?'':' ('+remaining+' restantes)'):'Cargar más perfiles';
-      status.textContent=shown?(Number.isInteger(count)?'Mostrando '+shown+' de '+count+' usuarios registrados'+(remaining?' · '+remaining+' pendientes':''):'Usuarios registrados · '+shown+(hasMore?' · Hay más perfiles disponibles':'')):'No encontramos personas con esos filtros.';
-    }catch(error){if(rev===revision){if(!append)box.replaceChildren();else{more.hidden=false;more.textContent='Reintentar cargar más perfiles';}const missingView=error?.code==='PGRST205'||/rcc_public_profiles|schema cache|does not exist/i.test(error?.message||'');status.textContent=missingView?'Falta aplicar en Supabase la migración 20261118150000_secure_public_profile_directory.sql. Después pulsa Actualizar.':'No se pudieron cargar los perfiles. Pulsa Actualizar para reintentar.';}}
-    finally{if(rev===revision){box.setAttribute('aria-busy','false');more.disabled=false;}}
-  }
-  let suggestionPage=0;
-  async function suggestions(append=false){
-    const rev=++suggestionsRevision,target=$('socialSuggestions'),message=$('socialSuggestionStatus');
-    const existingMore=target.querySelector('[data-suggestion-more]');
-    if(existingMore)existingMore.remove();
-    if(!append){suggestionPage=0;skeleton(target,4);}
-    message.textContent=append?'Cargando más sugerencias…':'';
-    try{
-      const sb=await window.rccSupabaseReady,ownId=await getSessionId(sb);
-      let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id').range(suggestionPage*20,suggestionPage*20+19);
-      if(ownId)q=q.neq('user_id',ownId);
-      const {data,error}=await q.abortSignal(AbortSignal.timeout(10000));
-      await prefs;if(rev!==suggestionsRevision)return;if(error)throw error;
-      const featured=data||[];
-      if(!append)target.replaceChildren();
-      target.append(...featured.map(profile=>profileCard(profile,true)));
-      suggestionPage++;
-      if(featured.length===20){
-        const moreSuggestions=make('button','Cargar más sugerencias','social-retry');
-        moreSuggestions.type='button';moreSuggestions.dataset.suggestionMore='true';
-        moreSuggestions.onclick=()=>suggestions(true);target.append(moreSuggestions);
+      triedRoblox = true;
+      try {
+        const endpoint = 'https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=' +
+          encodeURIComponent(id) + '&size=150x150&format=Png&isCircular=false';
+        const response = await fetch(endpoint, {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(8000)
+        });
+        if (!response.ok) throw new Error('Roblox thumbnail unavailable');
+        const result = await response.json();
+        const url = result?.data?.[0]?.imageUrl;
+        if (result?.data?.[0]?.state !== 'Completed' || typeof url !== 'string' || !url.startsWith('https://')) {
+          throw new Error('Roblox avatar unavailable');
+        }
+        image.onerror = () => { image.onerror = null; image.src = fallback; };
+        image.src = url;
+      } catch {
+        image.onerror = null;
+        image.src = fallback;
       }
-      if(!target.querySelector('.social-suggestion'))message.textContent='Aún no hay otros perfiles para sugerir. Vuelve más tarde.';
-      else message.textContent='Puedes cargar más perfiles para descubrir a otras personas.';
-    }catch(error){
-      if(rev===suggestionsRevision){
-        if(!append)target.replaceChildren();
-        const retry=make('button',append?'Reintentar sugerencias':'Reintentar sugerencias','social-retry');
-        retry.type='button';retry.onclick=()=>suggestions(append);target.append(retry);
-        const missingView=error?.code==='PGRST205'||/rcc_public_profiles|schema cache|does not exist/i.test(error?.message||'');message.textContent=missingView?'Falta aplicar la migración de directorio público en Supabase.':'Las sugerencias no están disponibles en este momento.';
+    };
+
+    image.onerror = () => { void useRobloxFallback(); };
+    let source = '';
+    try {
+      const url = new URL(profile.avatar_url || '');
+      if (url.protocol === 'https:') source = url.href;
+    } catch {}
+    if (source) image.src = source;
+    else void useRobloxFallback();
+    return image;
+  }
+
+  function openProfile(profile) {
+    if (!activeSession?.user?.id) return;
+    if (typeof window.rccOpenPublicProfile === 'function') {
+      window.rccOpenPublicProfile(profile);
+    } else {
+      status.textContent = 'El perfil se está preparando. Intenta abrirlo de nuevo.';
+    }
+  }
+
+  function profileCard(profile, compact = false) {
+    const card = make('article', null, compact ? 'social-suggestion' : 'social-person-card');
+    const featuredSister = String(profile.display_name || '').trim().toLocaleLowerCase() === FEATURED_SISTER_NAME.toLocaleLowerCase();
+    const photo = make('button', null, 'social-person-photo');
+    photo.type = 'button';
+    photo.setAttribute('aria-label', 'Ver perfil de ' + (profile.display_name || 'Miembro RCC'));
+    photo.append(avatar(profile));
+    photo.addEventListener('click', () => openProfile(profile));
+
+    const identity = make('div', null, 'social-person-identity');
+    const name = make('button', profile.display_name || 'Miembro RCC', 'social-person-name');
+    name.type = 'button';
+    name.addEventListener('click', () => openProfile(profile));
+    identity.append(name);
+
+    const role = profile.is_creator
+      ? 'Creador de RCC'
+      : featuredSister
+        ? 'Perfil destacado'
+        : 'Miembro de RCC';
+    identity.append(make('small', role));
+
+    if (profile.show_roblox && profile.roblox_username && /^\d+$/.test(String(profile.roblox_id || ''))) {
+      const roblox = make('a', '@' + profile.roblox_username + ' ↗', 'social-person-roblox');
+      roblox.href = 'https://www.roblox.com/users/' + encodeURIComponent(profile.roblox_id) + '/profile';
+      roblox.target = '_blank';
+      roblox.rel = 'noopener noreferrer';
+      roblox.addEventListener('click', event => event.stopPropagation());
+      identity.append(roblox);
+    }
+
+    const save = make('button', saved.has(profile.user_id) ? 'Guardado' : 'Guardar', 'social-person-save');
+    save.type = 'button';
+    save.setAttribute('aria-label', 'Guardar perfil de ' + (profile.display_name || 'Miembro RCC'));
+    save.setAttribute('aria-pressed', String(saved.has(profile.user_id)));
+    save.dataset.profileSave = profile.user_id;
+    save.addEventListener('click', async () => {
+      if (!activeSession?.user?.id) return;
+      save.disabled = true;
+      try {
+        const data = await preferences({ toggleProfile: profile.user_id });
+        saved = new Set(data.profiles || []);
+        preferencesReady = true;
+        document.querySelectorAll('[data-profile-save]').forEach(button => {
+          const selected = saved.has(button.dataset.profileSave);
+          button.textContent = selected ? 'Guardado' : 'Guardar';
+          button.setAttribute('aria-pressed', String(selected));
+        });
+        if (view === 'saved') void loadProfiles();
+      } catch {
+        status.textContent = 'No se pudo guardar el perfil. Inténtalo de nuevo.';
+      } finally {
+        save.disabled = false;
       }
-    }finally{if(rev===suggestionsRevision)target.setAttribute('aria-busy','false');}
+    });
+
+    card.append(photo, identity);
+    if (!compact) {
+      card.append(make('p', profile.bio || 'Un espacio para compartir ideas y descubrir código.', 'social-person-bio'));
+      const visit = make('button', 'Ver perfil', 'social-person-visit');
+      visit.type = 'button';
+      visit.addEventListener('click', () => openProfile(profile));
+      card.append(visit);
+    }
+    card.append(save);
+    return card;
   }
-  function selectView(next){view=next;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}
-  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{selectView(b.dataset.view);loadProfiles();});
-  input.onfocus=showQuickSuggestions;
-  function navigateSuggestions(event){
-    if(event.key==='Escape'){input.focus();hideQuickSuggestions();return;}
-    if(!['ArrowDown','ArrowUp'].includes(event.key)||quickBox.hidden)return;
-    const items=[...quickBox.querySelectorAll('button')];if(!items.length)return;event.preventDefault();
-    const current=items.indexOf(document.activeElement),next=event.key==='ArrowDown'?(current+1)%items.length:(current<=0?items.length-1:current-1);items[next].focus();
+
+  function skeleton(target, count) {
+    target.replaceChildren(...Array.from({ length: count }, () => make('div', null, 'social-skeleton')));
+    target.setAttribute('aria-busy', 'true');
   }
-  input.onkeydown=navigateSuggestions;quickBox?.addEventListener('keydown',navigateSuggestions);
-  root.addEventListener('focusout',event=>{if(event.relatedTarget&&!event.relatedTarget.closest('.wb-profile-search'))hideQuickSuggestions();});
-  input.oninput=()=>{clearTimeout(timer);clearTimeout(quickTimer);quickController?.abort();quickRevision++;controller?.abort();revision++;quickBox.hidden=false;input.setAttribute('aria-expanded','true');suggestedProfiles=[];quickLoading=true;renderQuickSuggestions();quickTimer=setTimeout(()=>loadQuickSuggestions(),220);timer=setTimeout(()=>loadProfiles(),280);};
-  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.wb-profile-search'))hideQuickSuggestions();});
-  $('wbRefresh').onclick=()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();};
-  function open(query=''){document.body.classList.add('social-people');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});}
-  window.RCCPeople={open,refresh:()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();}};
-  $('wbCommunity').onclick=()=>open();
-  suggestions();
-  window.addEventListener('focus',()=>{suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();if(document.body.classList.contains('social-people'))loadProfiles();});
-  setInterval(()=>{if(!document.hidden){suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();if(document.body.classList.contains('social-people'))loadProfiles();}},60000);
+
+  async function loadFeaturedProfiles(sb, signal) {
+    const [creatorResult, sisterResult] = await Promise.all([
+      publicQuery(sb)
+        .eq('is_creator', true)
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .abortSignal(AbortSignal.any([signal, AbortSignal.timeout(10000)])),
+      publicQuery(sb)
+        .eq('display_name', FEATURED_SISTER_NAME)
+        .limit(1)
+        .abortSignal(AbortSignal.any([signal, AbortSignal.timeout(10000)]))
+    ]);
+    if (creatorResult.error) throw creatorResult.error;
+    if (sisterResult.error) throw sisterResult.error;
+
+    const unique = new Map();
+    for (const profile of [...(creatorResult.data || []), ...(sisterResult.data || [])]) {
+      unique.set(profile.user_id, profile);
+    }
+    // The creator is always first; the specially named profile follows immediately.
+    return [...unique.values()].sort((a, b) => {
+      if (a.is_creator !== b.is_creator) return a.is_creator ? -1 : 1;
+      const aSister = String(a.display_name || '').toLocaleLowerCase() === FEATURED_SISTER_NAME.toLocaleLowerCase();
+      const bSister = String(b.display_name || '').toLocaleLowerCase() === FEATURED_SISTER_NAME.toLocaleLowerCase();
+      if (aSister !== bSister) return aSister ? 1 : -1;
+      return 0;
+    });
+  }
+
+  async function loadProfiles(append = false) {
+    if (!activeSession?.user?.id || !panel.open) {
+      if (!activeSession?.user?.id) {
+        accessGate.hidden = false;
+        root.hidden = true;
+      }
+      return;
+    }
+
+    const revision = ++listRevision;
+    controller?.abort();
+    controller = new AbortController();
+    const signal = controller.signal;
+
+    let rangeStart = append ? pageCursor : 0;
+    let limit = PAGE_SIZE;
+    let featured = [];
+
+    if (!append) {
+      pageCursor = 0;
+      rangeStart = 0;
+      skeleton(box, 6);
+      status.textContent = 'Buscando perfiles…';
+    }
+    more.hidden = true;
+    more.disabled = true;
+
+    try {
+      const sb = await window.rccSupabaseReady;
+      await loadPreferences();
+      let query = matchingQuery(sb);
+
+      if (view === 'creator') {
+        query = query.eq('is_creator', true);
+      } else if (view === 'saved') {
+        if (!saved.size) {
+          if (!append) box.replaceChildren();
+          pageCursor = 0;
+          status.textContent = 'Todavía no has guardado perfiles.';
+          return;
+        }
+        query = query.in('user_id', [...saved]);
+      } else if (!append && !searchTerm()) {
+        featured = await loadFeaturedProfiles(sb, signal);
+        const featuredIds = featured.map(profile => profile.user_id);
+        limit = Math.max(1, PAGE_SIZE - featured.length);
+        if (featuredIds.length) {
+          query = query.not('user_id', 'in', '(' + featuredIds.join(',') + ')');
+        }
+      }
+
+      rangeStart = append ? pageCursor : 0;
+      const { data, error } = await query
+        .range(rangeStart, rangeStart + limit - 1)
+        .abortSignal(AbortSignal.any([signal, AbortSignal.timeout(12000)]));
+      if (revision !== listRevision) return;
+      if (error) throw error;
+
+      const rows = data || [];
+      const profiles = append ? rows : [...featured, ...rows];
+      if (!append) box.replaceChildren();
+      box.append(...profiles.map(profile => profileCard(profile)));
+      pageCursor = rangeStart + rows.length;
+      more.hidden = rows.length < limit;
+      more.textContent = 'Cargar más perfiles';
+      status.textContent = profiles.length
+        ? (append ? 'Más perfiles cargados.' : 'Perfiles recientes y destacados.')
+        : 'No encontramos perfiles con esos filtros.';
+    } catch (error) {
+      if (revision !== listRevision || error?.name === 'AbortError') return;
+      if (!append) box.replaceChildren();
+      more.hidden = false;
+      more.textContent = 'Reintentar';
+      status.textContent = error?.code === 'PGRST205' || /rcc_public_profiles|schema cache|does not exist/i.test(error?.message || '')
+        ? 'El directorio público todavía no está disponible. Intenta actualizar en unos momentos.'
+        : 'No se pudieron cargar los perfiles. Inténtalo de nuevo.';
+    } finally {
+      if (revision === listRevision) {
+        box.setAttribute('aria-busy', 'false');
+        more.disabled = false;
+      }
+    }
+  }
+
+  async function loadSocialSuggestions(append = false) {
+    if (!socialSuggestions || !socialSuggestionStatus || !activeSession?.user?.id) return;
+    const revision = ++socialSuggestionRevision;
+    if (!append) {
+      socialSuggestionOffset = 0;
+      skeleton(socialSuggestions, 4);
+    }
+    socialSuggestionStatus.textContent = '';
+    try {
+      const sb = await window.rccSupabaseReady;
+      let query = publicQuery(sb)
+        .neq('user_id', activeSession.user.id)
+        .order('is_creator', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('display_name')
+        .range(socialSuggestionOffset, socialSuggestionOffset + 19);
+      const { data, error } = await query.abortSignal(AbortSignal.timeout(10000));
+      if (revision !== socialSuggestionRevision) return;
+      if (error) throw error;
+      const profiles = data || [];
+      if (!append) socialSuggestions.replaceChildren();
+      socialSuggestions.append(...profiles.map(profile => profileCard(profile, true)));
+      socialSuggestionOffset += profiles.length;
+
+      if (profiles.length === 20) {
+        const loadMore = make('button', 'Cargar más sugerencias', 'social-retry');
+        loadMore.type = 'button';
+        loadMore.dataset.suggestionMore = 'true';
+        loadMore.addEventListener('click', () => loadSocialSuggestions(true));
+        socialSuggestions.append(loadMore);
+      }
+      socialSuggestionStatus.textContent = profiles.length
+        ? 'Perfiles sugeridos para descubrir.'
+        : 'Aún no hay otros perfiles para sugerir.';
+    } catch {
+      if (revision !== socialSuggestionRevision) return;
+      if (!append) socialSuggestions.replaceChildren();
+      socialSuggestionStatus.textContent = 'Las sugerencias no están disponibles en este momento.';
+    } finally {
+      if (revision === socialSuggestionRevision) socialSuggestions.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  function selectView(next) {
+    view = next;
+    root.querySelectorAll('[data-view]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    });
+  }
+
+  root.querySelectorAll('[data-view]').forEach(button => {
+    button.addEventListener('click', () => {
+      selectView(button.dataset.view);
+      void loadProfiles();
+    });
+  });
+
+  input.addEventListener('input', () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      selectView('all');
+      void loadProfiles();
+    }, 240);
+  });
+  $('wbRefresh')?.addEventListener('click', () => {
+    void loadProfiles();
+    if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
+  });
+
+  function setSession(session, sb) {
+    const nextUserId = session?.user?.id || null;
+    const changed = nextUserId !== activeUserId;
+    activeSession = session?.user ? session : null;
+    activeUserId = nextUserId;
+
+    const signedIn = Boolean(activeUserId);
+    accessGate.hidden = signedIn;
+    root.hidden = !signedIn;
+
+    if (!signedIn) {
+      controller?.abort();
+      listRevision++;
+      box.replaceChildren();
+      box.setAttribute('aria-busy', 'false');
+      more.hidden = true;
+      status.textContent = '';
+      if (socialSuggestions) socialSuggestions.replaceChildren();
+      if (socialSuggestionStatus) socialSuggestionStatus.textContent = 'Inicia sesión para descubrir perfiles.';
+      stopRealtime(sb);
+      return;
+    }
+
+    if (changed) {
+      preferencesReady = false;
+      saved = new Set();
+      if (panel.open) void loadPanelData(sb);
+      else if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
+    }
+  }
+
+  async function loadPanelData(sb) {
+    if (!panel.open || !activeSession?.user?.id) return;
+    try {
+      await loadPreferences();
+      startRealtime(sb);
+      await loadProfiles();
+      if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
+    } catch {
+      status.textContent = 'No se pudieron preparar los perfiles. Inténtalo de nuevo.';
+    }
+  }
+
+  function startRealtime(sb) {
+    if (!activeSession?.user?.id || profileChannel) return;
+    liveStatus.textContent = 'Conectando…';
+    try {
+      profileChannel = sb
+        .channel('rcc-profile-directory-' + activeSession.user.id)
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'rcc_profile_directory_revision',
+          filter: 'singleton=eq.true'
+        }, () => {
+          if (!panel.open || !activeSession?.user?.id) return;
+          window.clearTimeout(realtimeTimer);
+          realtimeTimer = window.setTimeout(() => {
+            void loadProfiles();
+            if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
+          }, 300);
+        })
+        .subscribe(channelStatus => {
+          if (channelStatus === 'SUBSCRIBED') {
+            liveStatus.textContent = 'En vivo';
+            liveStatus.dataset.state = 'live';
+          } else if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT' || channelStatus === 'CLOSED') {
+            liveStatus.textContent = 'Reconectando…';
+            liveStatus.dataset.state = 'reconnecting';
+          }
+        });
+    } catch {
+      profileChannel = null;
+      liveStatus.textContent = 'Actualización en vivo no disponible';
+      liveStatus.dataset.state = 'offline';
+    }
+  }
+
+  function stopRealtime(sb) {
+    window.clearTimeout(realtimeTimer);
+    realtimeTimer = null;
+    if (profileChannel && sb) void sb.removeChannel(profileChannel);
+    profileChannel = null;
+    liveStatus.textContent = 'En espera';
+    delete liveStatus.dataset.state;
+  }
+
+  async function open(query = '') {
+    if (IS_SOCIAL_VIEW) document.body.classList.add('social-people');
+    if (!panel.open) {
+      if (typeof panel.showModal === 'function') panel.showModal();
+      else panel.setAttribute('open', '');
+    }
+    try {
+      const sb = await window.rccSupabaseReady;
+      const { data, error } = await sb.auth.getSession();
+      if (error) throw error;
+      setSession(data.session, sb);
+      if (!data.session?.user?.id) {
+        accessGate.hidden = false;
+        root.hidden = true;
+        loginButton.focus({ preventScroll: true });
+        return false;
+      }
+      input.value = String(query || '');
+      selectView('all');
+      await loadPanelData(sb);
+      input.focus({ preventScroll: true });
+      return true;
+    } catch {
+      accessGate.hidden = false;
+      root.hidden = true;
+      accessGate.querySelector('p').textContent = 'No pudimos verificar tu sesión. Inicia sesión e inténtalo de nuevo.';
+      return false;
+    }
+  }
+
+  function close() {
+    if (typeof panel.close === 'function' && panel.open) panel.close();
+    else panel.removeAttribute('open');
+  }
+
+  closePanel.addEventListener('click', close);
+  panel.addEventListener('click', event => {
+    if (event.target === panel) close();
+  });
+  panel.addEventListener('close', () => {
+    stopRealtime();
+    controller?.abort();
+    window.clearTimeout(searchTimer);
+    if (IS_SOCIAL_VIEW) document.body.classList.remove('social-people');
+  });
+
+  window.RCCPeople = {
+    open,
+    close,
+    refresh: () => {
+      if (panel.open && activeSession?.user?.id) void loadProfiles();
+      if (IS_SOCIAL_VIEW && activeSession?.user?.id) void loadSocialSuggestions();
+    }
+  };
+  $('wbCommunity')?.addEventListener('click', () => { void open(); });
+
+  // Auth is checked before any directory query. The initial session check does
+  // not fetch profiles; profile data is loaded only while the panel is open.
+  window.rccSupabaseReady.then(async sb => {
+    const { data: authListener } = sb.auth.onAuthStateChange((_event, session) => {
+      window.setTimeout(() => setSession(session, sb), 0);
+    });
+    authSubscription = authListener?.subscription || null;
+    const { data, error } = await sb.auth.getSession();
+    if (!error) setSession(data.session, sb);
+  }).catch(() => {
+    accessGate.hidden = false;
+    root.hidden = true;
+  });
+
+  window.addEventListener('visibilitychange', () => {
+    if (!document.hidden && panel.open && activeSession?.user?.id) void loadProfiles();
+  });
 })();
