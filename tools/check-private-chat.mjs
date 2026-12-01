@@ -29,6 +29,21 @@ assert.match(api, /action === "restrictUser"/);
 assert.match(api, /action === "setEnabled"/);
 assert.match(api, /action === "deleteChat"/);
 assert.match(api, /request\.json\(\)/);
+assert.match(api, /const responseBody = await response\.text\(\)/);
+assert.match(api, /if \(!responseBody\.trim\(\)\) return null as T/);
+assert.match(api, /return JSON\.parse\(responseBody\) as T/);
+assert.doesNotMatch(api, /return await response\.json\(\) as T/);
+
+// Regression: return=minimal responses may be 200/201 with no body.
+const parsePostgrestBody = async response => {
+  if (response.status === 204) return null;
+  const body = await response.text();
+  if (!body.trim()) return null;
+  return JSON.parse(body);
+};
+assert.equal(await parsePostgrestBody(new Response(null, { status: 200 })), null);
+assert.equal(await parsePostgrestBody(new Response(null, { status: 201 })), null);
+assert.deepEqual(await parsePostgrestBody(new Response("[{\"ok\":true}]", { status: 200 })), [{ ok: true }]);
 assert.doesNotMatch(api, /request\.formData\(\)|MAX_FILE_SIZE|storage\/v1\/object\/sign\/chat-files/);
 assert.match(api, /sender_role: actor\.role/);
 

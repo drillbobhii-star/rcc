@@ -44,7 +44,11 @@ async function rest<T>(env: Env, path: string, init: RequestInit = {}): Promise<
     throw Object.assign(new Error("Supabase REST " + response.status + ": " + detail), { status: response.status });
   }
   if (response.status === 204) return null as T;
-  return await response.json() as T;
+  // PostgREST can return 200/201 with an empty body for Prefer: return=minimal.
+  // Reading JSON unconditionally turns a successful write into a SyntaxError/500.
+  const responseBody = await response.text();
+  if (!responseBody.trim()) return null as T;
+  return JSON.parse(responseBody) as T;
 }
 async function actorFor(request: Request, env: Env): Promise<Actor | Response> {
   const token = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
