@@ -7,16 +7,38 @@
     images=data;document.querySelectorAll('[data-game-image]').forEach(element=>fillImage(element,element._rccScript));
   }).catch(()=>{});
   function fallback(container,script){container.classList.add('game-cover-fallback');container.replaceChildren(window.RCCScriptArt.create(script));}
+  function allowedImageSource(value){
+    if(typeof value!=='string')return false;
+    const src=value.trim();
+    if(/^\/assets\/script-thumbnails\/[a-f0-9]{64}\.(?:webp|png|jpe?g)$/i.test(src))return true;
+    let url;
+    try{url=new URL(src);}catch{return false;}
+    if(url.protocol!=='https:')return false;
+    const host=url.hostname.toLowerCase();
+    return host==='rbxcdn.com'||host.endsWith('.rbxcdn.com')||
+      (host==='scriptblox.com'&&url.pathname.startsWith('/images/'))||
+      (host==='rscripts.net'&&/^\/assets\/(games|scripts)\//.test(url.pathname));
+  }
   function fillImage(container,script) {
     if(!script)return;
-    const candidates=[...new Set([script.reference_image,images[script.game_id]])].filter(src=>
-      typeof src==='string' && /^https:\/\/(?:(?:[\w-]+\.)?rbxcdn\.com\/|scriptblox\.com\/images\/|rscripts\.net\/assets\/(?:games|scripts)\/)/.test(src));
+    const thumbnail=script.thumbnail_url||script.image||'';
+    const candidates=[...new Set([thumbnail,script.reference_image,images[script.game_id]])].filter(allowedImageSource);
     let index=0;
     function next(){
-      const src=candidates[index++];if(!src){fallback(container,script);return;}
-      const image=document.createElement('img');image.src=src;image.alt='Imagen de referencia de '+(script.game||script.name);image.loading='lazy';image.decoding='async';
+      const src=candidates[index++];
+      if(!src){fallback(container,script);return;}
+      const image=document.createElement('img');
+      image.src=src;
+      image.alt='Imagen de referencia de '+(script.game||script.name);
+      image.loading='lazy';
+      image.decoding='async';
+      image.fetchPriority='low';
       image.onerror=()=>{if(container.firstChild===image)next();};
-      const label=document.createElement('small');label.className='reference-image-label';label.textContent=src===script.reference_image?'IMAGEN DE LA PUBLICACIÓN ORIGINAL':'REFERENCIA DEL JUEGO · NO ES UNA CAPTURA DEL SCRIPT';container.replaceChildren(image,label);container.classList.remove('game-cover-fallback');
+      const label=document.createElement('small');
+      label.className='reference-image-label';
+      label.textContent=src===thumbnail?'VISTA PREVIA DEL RECURSO':src===script.reference_image?'IMAGEN DE LA PUBLICACIÓN ORIGINAL':'REFERENCIA DEL JUEGO · NO ES UNA CAPTURA DEL SCRIPT';
+      container.replaceChildren(image,label);
+      container.classList.remove('game-cover-fallback');
     }
     next();
   }
