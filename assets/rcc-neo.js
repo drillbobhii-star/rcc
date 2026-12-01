@@ -100,21 +100,32 @@
   });
   const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (motionAllowed) {
+    let cardPointerFrame = 0;
+    let latestCardPointer = null;
     document.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse') return;
-      const card = event.target.closest?.('.card');
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      card.style.setProperty('--rcc-card-ry', ((x - .5) * 3) + 'deg');
-      card.style.setProperty('--rcc-card-rx', ((.5 - y) * 3) + 'deg');
-      card.style.setProperty('--rcc-card-x', (x * 100) + '%');
-      card.style.setProperty('--rcc-card-y', (y * 100) + '%');
+      latestCardPointer = { target: event.target, clientX: event.clientX, clientY: event.clientY };
+      if (cardPointerFrame) return;
+      cardPointerFrame = requestAnimationFrame(() => {
+        cardPointerFrame = 0;
+        const pointer = latestCardPointer;
+        latestCardPointer = null;
+        const card = pointer?.target?.closest?.('.card');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = (pointer.clientX - rect.left) / rect.width;
+        const y = (pointer.clientY - rect.top) / rect.height;
+        card.style.setProperty('--rcc-card-ry', ((x - .5) * 3) + 'deg');
+        card.style.setProperty('--rcc-card-rx', ((.5 - y) * 3) + 'deg');
+        card.style.setProperty('--rcc-card-x', (x * 100) + '%');
+        card.style.setProperty('--rcc-card-y', (y * 100) + '%');
+      });
     }, { passive: true });
     document.addEventListener('pointerout', event => {
       const card = event.target.closest?.('.card');
       if (!card || event.relatedTarget?.closest?.('.card') === card) return;
+      if (latestCardPointer?.target?.closest?.('.card') === card) latestCardPointer = null;
       ['--rcc-card-rx', '--rcc-card-ry'].forEach(name => card.style.removeProperty(name));
     });
   }
@@ -214,6 +225,16 @@
     }
 
     const directory = center.querySelector('#wbDirectory');
+    document.querySelectorAll('[data-open-profiles]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (window.RCCPeople?.open) {
+          window.RCCPeople.open();
+          return;
+        }
+        directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('wbProfileQuery')?.focus({ preventScroll: true });
+      });
+    });
     if (directory) {
       directory.classList.add('rcc-neo-rail-directory');
       rail.append(directory);
@@ -270,7 +291,7 @@
     const mobileItems = [
       { id: 'home', icon: '⌂', label: 'Inicio', run: () => $('libraryTab')?.click() },
       { id: 'explore', icon: '✧', label: 'Explorar', run: () => $('trendingTab')?.click() },
-      { id: 'community', icon: '◉', label: 'Comunidad', run: () => {
+      { id: 'community', icon: '⌕', label: 'Perfiles', run: () => {
         if (window.RCCPeople?.open) window.RCCPeople.open();
         else directory?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } },
@@ -282,7 +303,7 @@
       button.type = 'button';
       button.className = index === 0 ? 'is-active' : '';
       button.dataset.mobileNav = item.id;
-      button.setAttribute('aria-label', item.label);
+      button.setAttribute('aria-label', item.id === 'community' ? 'Buscar perfiles de la comunidad' : item.label);
       if (item.id === 'more') button.setAttribute('aria-controls', 'sidebar');
       const icon = document.createElement('span');
       icon.setAttribute('aria-hidden', 'true');

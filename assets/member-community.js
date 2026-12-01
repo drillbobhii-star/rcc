@@ -518,7 +518,7 @@ const APP_VERSION = '3.0';
       if(owner)poll();
     }
     new MutationObserver(sync).observe(document.getElementById('authEmail'),{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
-    setInterval(poll,3000);
+    setInterval(poll,30000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
     window.addEventListener('rcc:notifications-refresh',poll);
     sync();

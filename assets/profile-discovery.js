@@ -15,7 +15,7 @@
   input.placeholder='Buscar nombre o usuario de Roblox…';input.autocomplete='off';input.setAttribute('aria-controls','wbProfileSuggestions');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
   let view='all',saved=new Set(),ready=false,revision=0,timer,controller,suggestionsRevision=0,suggestedProfiles=[];
   const quickBox=$('wbProfileSuggestions');
-  const PROFILE_PAGE_SIZE=500;
+  const PROFILE_PAGE_SIZE=24;
   let page=0,totalProfiles=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
   const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
   const searchTerm=()=>input.value.trim().replace(/[^\p{L}\p{N}\s@._\-]/gu,'').replace(/^@/,'').slice(0,80).replace(/_/g,'\\_');
