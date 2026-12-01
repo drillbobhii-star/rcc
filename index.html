@@ -1528,7 +1528,7 @@ window.rccOpenNotificationScript=id=>{
   const script=scripts.find(row=>row.id===String(id));
   if(script)openScript(script);else showToast('Este script ya no está disponible en el catálogo.');
 };
-async async function openSharedScript(){
+async function openSharedScript(){
   const id=new URLSearchParams(location.hash.slice(1)).get('script');
   if(!id)return;
   let script=scripts.find(item=>item.id===id);
