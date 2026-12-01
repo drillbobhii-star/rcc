@@ -195,6 +195,44 @@
     account.append(accountHeading, accountProfile, accountAction);
     rail.append(account);
 
+    // Give the right rail useful, real shortcuts instead of leaving unused space.
+    const quickAccess = document.createElement('section');
+    quickAccess.className = 'rcc-neo-rail-card rcc-neo-quick-access';
+    quickAccess.setAttribute('aria-label', 'Accesos rápidos de RCC');
+    const quickHeading = document.createElement('div');
+    quickHeading.className = 'rcc-neo-rail-kicker';
+    quickHeading.textContent = 'ACCESOS RÁPIDOS';
+    const quickList = document.createElement('div');
+    quickList.className = 'rcc-neo-quick-list';
+    const quickItems = [
+      { target: 'trendingTab', title: 'Tendencias', detail: 'Lo que más se está explorando' },
+      { target: 'gamesTab', title: 'Juegos de Roblox', detail: 'Scripts organizados por juego' },
+      { target: 'studioTab', title: 'Roblox Studio', detail: 'Herramientas para crear' },
+      { target: 'webTab', title: 'JavaScript y Web', detail: 'Recursos para desarrollo web' },
+      { target: 'welcomeHelp', title: 'Centro de ayuda', detail: 'Conoce cómo funciona RCC' }
+    ];
+    quickItems.forEach(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'rcc-neo-quick-link';
+      const copy = document.createElement('span');
+      copy.className = 'rcc-neo-quick-copy';
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+      const detail = document.createElement('small');
+      detail.textContent = item.detail;
+      copy.append(title, detail);
+      const arrow = document.createElement('span');
+      arrow.className = 'rcc-neo-quick-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+      button.append(copy, arrow);
+      button.addEventListener('click', () => $(item.target)?.click());
+      quickList.append(button);
+    });
+    quickAccess.append(quickHeading, quickList);
+    rail.append(quickAccess);
+
     const syncAccount = () => {
       const profileButton = $('authEmail');
       const loginButton = $('loginBtn');
