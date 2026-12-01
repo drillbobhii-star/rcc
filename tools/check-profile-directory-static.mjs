@@ -18,7 +18,7 @@ assert.match(index, /script-social\.js\?v=3/, 'Social cache must be refreshed');
 assert.match(index, /rcc-neo\.js\?v=7/, 'Navigation cache must be refreshed');
 assert.match(index, /rcc-forge\.css\?v=5/, 'Profile panel styles cache must be refreshed');
 
-assert.match(workbench, /id="wbDirectory"/, 'Profile directory markup must exist');
+assert.match(workbench, /directory\.id='wbDirectory'/, 'Profile directory markup must exist');
 assert.match(workbench, /id="wbProfileQuery"/, 'Search input must exist');
 assert.doesNotMatch(workbench, /wbProfileSuggestions/, 'Old inline profile suggestions must be removed');
 assert.doesNotMatch(workbench, /usuarios registrados/i, 'Do not show a registered-user total');
