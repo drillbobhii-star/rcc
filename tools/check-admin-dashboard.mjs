@@ -28,7 +28,7 @@ assert.doesNotMatch(api, /rcc_kofi_events|rcc_vip_memberships|RCC_VIP_API_URL|is
 assert.match(migration, /ADD COLUMN IF NOT EXISTS is_creator boolean/);
 assert.match(migration, /ADD COLUMN IF NOT EXISTS has_banner boolean/);
 assert.match(html, /admin-premium\.css/);
-assert.match(html, /admin-dashboard\.js\?v=5/);
+assert.match(html, /admin-dashboard\.js\?v=6/);
 assert.match(api, /capabilities: \{ isCreator: true, hasBanner: true \}/);
 assert.match(api, /\[field\]: value/);
 assert.match(client, /renderSwitch\(user, "is_creator", "Creator", !dashboard\.capabilities\.isCreator\)/);
@@ -49,5 +49,18 @@ assert.ok(api.includes("requireAdmin(request, env)"));
 
 assert.ok(api.includes(String.raw`match(/^Bearer\s+(.+)$/i)`), "Admin API must parse a normal Bearer authorization header.");
 assert.ok(!api.includes(String.raw`match(/^Bearer\\s+(.+)$/i)`), "Admin API must not double-escape the whitespace matcher.");
+assert.match(api, /roblox_username,roblox_id,show_roblox/);
+assert.match(api, /roblox_username: typeof profile\?\.roblox_username/);
+assert.match(api, /roblox_id: typeof profile\?\.roblox_id/);
+assert.match(api, /show_roblox: profile\?\.show_roblox === true/);
+assert.match(api, /discord_avatar_hash: getDiscordAvatarHash\(user\)/);
+assert.match(api, /identity\.provider === "discord"/);
+assert.match(api, /\^\(\?:a_\)\?\[a-f0-9\]\{32\}\$/i);
+assert.match(client, /function displayUserName\(user\)/);
+assert.match(client, /function avatarCandidates\(user\)/);
+assert.match(client, /roblox\.com\/headshot-thumbnail\/image\?userId=/);
+assert.match(client, /cdn\.discordapp\.com\/avatars/);
+assert.match(client, /user\.roblox_username/);
+assert.doesNotMatch(api, /ALTER TABLE|CREATE POLICY|DROP POLICY/);
 
 console.log("RCC admin dashboard static checks passed.");
