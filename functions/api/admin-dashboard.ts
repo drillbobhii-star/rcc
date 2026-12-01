@@ -104,7 +104,7 @@ async function githubRequest(env: Env, path: string, init: RequestInit = {}) {
   if (!env.GITHUB_PAT) throw new Error("Falta GITHUB_PAT en las variables de Cloudflare Pages. Necesita permiso Actions: write para drillbobhii-star/rcc.");
   const response = await fetch("https://api.github.com/repos/" + REPO + path, {
     ...init,
-    headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + env.GITHUB_PAT, "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...(init.headers || {}) },
+    headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + env.GITHUB_PAT, "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...(init.headers || {}), "User-Agent": "RCC-Admin-Panel" },
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) { const detail = (await response.text()).slice(0, 500); throw Object.assign(new Error("GitHub Actions respondió " + response.status + ": " + detail), { status: response.status }); }

@@ -28,7 +28,7 @@ assert.doesNotMatch(api, /rcc_kofi_events|rcc_vip_memberships|RCC_VIP_API_URL|is
 assert.match(migration, /ADD COLUMN IF NOT EXISTS is_creator boolean/);
 assert.match(migration, /ADD COLUMN IF NOT EXISTS has_banner boolean/);
 assert.match(html, /admin-premium\.css/);
-assert.match(html, /admin-dashboard\.js\?v=6/);
+assert.match(html, /admin-dashboard\.js\?v=7/);
 assert.match(api, /capabilities: \{ isCreator: true, hasBanner: true \}/);
 assert.match(api, /\[field\]: value/);
 assert.match(client, /renderSwitch\(user, "is_creator", "Creator", !dashboard\.capabilities\.isCreator\)/);
@@ -63,5 +63,11 @@ assert.match(client, /roblox\.com\/headshot-thumbnail\/image\?userId=/);
 assert.match(client, /cdn\.discordapp\.com\/avatars/);
 assert.match(client, /user\.roblox_username/);
 assert.doesNotMatch(api, /ALTER TABLE|CREATE POLICY|DROP POLICY/);
+
+assert.match(api, /"User-Agent": "RCC-Admin-Panel"/, "Every GitHub API request must identify the RCC admin panel.");
+assert.match(api, /async function githubRequest[\s\S]*?"User-Agent": "RCC-Admin-Panel"/);
+assert.match(client, /if \(response\.status === 401\) \{/);
+assert.doesNotMatch(client, /response\.status === 401 \|\| response\.status === 403/);
+assert.match(client, /if \(!response\.ok\) throw new Error\(data\.error/);
 
 console.log("RCC admin dashboard static checks passed.");
