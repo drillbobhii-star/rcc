@@ -91,11 +91,7 @@
   let saved = new Set();
   let preferencesReady = false;
   let preferencesPromise = null;
-  let socialSuggestionOffset = 0;
-  let socialSuggestionRevision = 0;
-
-  const socialSuggestions = $('socialSuggestions');
-  const socialSuggestionStatus = $('socialSuggestionStatus');
+  let featuredProfilesCache = null;
   const more = make('button', 'Cargar más perfiles', 'social-retry');
   more.type = 'button';
   more.hidden = true;
@@ -352,9 +348,10 @@
           return;
         }
         query = query.in('user_id', [...saved]);
-      } else if (!searchTerm() && view === 'all') {
+      } else if (view === 'all') {
         if (!append) {
-          featured = await loadFeaturedProfiles(sb, signal);
+          featured = featuredProfilesCache || await loadFeaturedProfiles(sb, signal);
+          featuredProfilesCache = featured;
           pinnedProfileIds = featured.map(profile => profile.user_id);
           limit = Math.max(1, PAGE_SIZE - featured.length);
         }
@@ -396,49 +393,6 @@
     }
   }
 
-  async function loadSocialSuggestions(append = false) {
-    if (!socialSuggestions || !socialSuggestionStatus || !activeSession?.user?.id) return;
-    const revision = ++socialSuggestionRevision;
-    if (!append) {
-      socialSuggestionOffset = 0;
-      skeleton(socialSuggestions, 4);
-    }
-    socialSuggestionStatus.textContent = '';
-    try {
-      const sb = await window.rccSupabaseReady;
-      let query = publicQuery(sb)
-        .neq('user_id', activeSession.user.id)
-        .order('is_creator', { ascending: false })
-        .order('created_at', { ascending: false })
-        .order('display_name')
-        .range(socialSuggestionOffset, socialSuggestionOffset + 19);
-      const { data, error } = await query.abortSignal(AbortSignal.timeout(10000));
-      if (revision !== socialSuggestionRevision) return;
-      if (error) throw error;
-      const profiles = data || [];
-      if (!append) socialSuggestions.replaceChildren();
-      socialSuggestions.append(...profiles.map(profile => profileCard(profile, true)));
-      socialSuggestionOffset += profiles.length;
-
-      if (profiles.length === 20) {
-        const loadMore = make('button', 'Cargar más sugerencias', 'social-retry');
-        loadMore.type = 'button';
-        loadMore.dataset.suggestionMore = 'true';
-        loadMore.addEventListener('click', () => loadSocialSuggestions(true));
-        socialSuggestions.append(loadMore);
-      }
-      socialSuggestionStatus.textContent = profiles.length
-        ? 'Perfiles sugeridos para descubrir.'
-        : 'Aún no hay otros perfiles para sugerir.';
-    } catch {
-      if (revision !== socialSuggestionRevision) return;
-      if (!append) socialSuggestions.replaceChildren();
-      socialSuggestionStatus.textContent = 'Las sugerencias no están disponibles en este momento.';
-    } finally {
-      if (revision === socialSuggestionRevision) socialSuggestions.setAttribute('aria-busy', 'false');
-    }
-  }
-
   function selectView(next) {
     view = next;
     root.querySelectorAll('[data-view]').forEach(button => {
@@ -460,10 +414,7 @@
       void loadProfiles();
     }, 240);
   });
-  $('wbRefresh')?.addEventListener('click', () => {
-    void loadProfiles();
-    if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
-  });
+  $('wbRefresh')?.addEventListener('click', () => { void loadProfiles(); });
 
   function setSession(session, sb, options = {}) {
     const nextUserId = session?.user?.id || null;
@@ -482,17 +433,18 @@
       box.setAttribute('aria-busy', 'false');
       more.hidden = true;
       status.textContent = '';
-      if (socialSuggestions) socialSuggestions.replaceChildren();
-      if (socialSuggestionStatus) socialSuggestionStatus.textContent = 'Inicia sesión para descubrir perfiles.';
+      featuredProfilesCache = null;
+      pinnedProfileIds = [];
       stopRealtime(sb);
       return;
     }
 
     if (changed) {
       preferencesReady = false;
+      featuredProfilesCache = null;
+      pinnedProfileIds = [];
       saved = new Set();
       if (panel.open && options.loadWhenPanelOpen !== false) void loadPanelData(sb);
-      else if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
     }
   }
 
@@ -502,7 +454,6 @@
       await loadPreferences();
       startRealtime(sb);
       await loadProfiles();
-      if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
     } catch {
       status.textContent = 'No se pudieron preparar los perfiles. Inténtalo de nuevo.';
     }
@@ -523,8 +474,8 @@
           if (!panel.open || !activeSession?.user?.id) return;
           window.clearTimeout(realtimeTimer);
           realtimeTimer = window.setTimeout(() => {
+            featuredProfilesCache = null;
             void loadProfiles();
-            if (IS_SOCIAL_VIEW) void loadSocialSuggestions();
           }, 300);
         })
         .subscribe(channelStatus => {
@@ -600,6 +551,8 @@
     controller?.abort();
     listRevision++;
     window.clearTimeout(searchTimer);
+    featuredProfilesCache = null;
+    pinnedProfileIds = [];
     if (IS_SOCIAL_VIEW) document.body.classList.remove('social-people');
   });
 
@@ -608,7 +561,6 @@
     close,
     refresh: () => {
       if (panel.open && activeSession?.user?.id) void loadProfiles();
-      if (IS_SOCIAL_VIEW && activeSession?.user?.id) void loadSocialSuggestions();
     }
   };
   if (IS_SOCIAL_VIEW) $('wbCommunity')?.addEventListener('click', () => { void open(); });
