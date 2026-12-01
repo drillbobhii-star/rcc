@@ -885,6 +885,27 @@ const activeFilters = document.getElementById('activeFilters');
 const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
 
+let catalogFacetsPromise=null;
+async function ensureCatalogFacets(){
+  if(catalogIndexComplete){populateCatalogFacets();buildSidebar();return;}
+  if(catalogIndexManifest?.facets?.tags&&catalogIndexManifest?.facets?.games&&catalogIndexManifest?.facets?.executors)return;
+  if(!catalogFacetsPromise){
+    catalogFacetsPromise=(async()=>{
+      const facets=await window.RCCCatalogLoader.loadFacets();
+      if(facets&&Object.keys(facets).length){
+        catalogIndexManifest={...catalogIndexManifest,facets:{...catalogIndexManifest.facets,...facets}};
+        populateCatalogFacets();
+        buildSidebar();
+      }else{
+        // Transitional v2 fallback: expand only after the visitor opens an advanced filter.
+        await ensureCompleteCatalogIndex();
+      }
+    })().catch(error=>{console.warn('No se pudieron cargar las facetas del catálogo:',error);})
+      .finally(()=>{catalogFacetsPromise=null;});
+  }
+  return catalogFacetsPromise;
+}
+
 function catalogFacetCount(group,value){
   const entries=catalogIndexManifest?.facets?.[group]||[];
   const found=entries.find(entry=>entry.value===value);
@@ -899,7 +920,8 @@ function populateCatalogFacets(){
   tags.forEach(entry=>tagSelect.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value)));
   const gameFilter=document.getElementById('gameFilter');
   gameFilter.options.length=1;
-  (facets.games||[]).forEach(entry=>gameFilter.add(new Option(entry.value+' ('+entry.count+')',entry.value)));
+  const games=facets.games||[...new Map(scripts.filter(script=>script.catalog_section==='games'&&script.game).map(script=>[script.game,(scripts.filter(item=>item.catalog_section==='games'&&item.game===script.game).length)])).map(([value,count])=>({value,count}));
+  games.forEach(entry=>gameFilter.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value)));
   document.getElementById('webCount').textContent='· '+catalogFacetCount('sections','web');
   document.getElementById('javaCount').textContent='· '+catalogFacetCount('sections','java');
   document.getElementById('fivemCount').textContent='· '+catalogFacetCount('platforms','fivem');
@@ -1517,6 +1539,9 @@ async function openSharedScript(){
   if(script)openScript(script);
 }
 window.addEventListener('hashchange',openSharedScript);
+document.getElementById('tagFilter').addEventListener('focus',ensureCatalogFacets);
+document.getElementById('gameFilter').addEventListener('focus',ensureCatalogFacets);
+document.getElementById('executorList').addEventListener('pointerdown',ensureCatalogFacets,{once:true});
 document.getElementById('tagFilter').onchange = render;
 document.getElementById('sortOrder').onchange = render;
 document.getElementById('environmentFilter').onchange = render;
