@@ -21,7 +21,12 @@
   }
   const cache=new WeakMap();
   function searchable(script) {
-    if(!cache.has(script))cache.set(script,normalize([script.name,script.description,script.game,script.platform,script.type,script.device,script.device==='both'?'pc mobile':'',script.compatibility?.runtime,script.compatibility?.context,...(script.tags||[]),...(script.executors||[])].join(' ')).replace(/[^\p{L}\p{N}]+/gu,' '));
+    if(!cache.has(script)) {
+      const text=typeof script.search==='string'&&script.search
+        ? script.search
+        : [script.name,script.description,script.game,script.platform,script.type,script.device,script.device==='both'?'pc mobile':'',script.compatibility?.runtime,script.compatibility?.context,...(script.tags||[]),...(script.executors||[])].join(' ');
+      cache.set(script,normalize(text).replace(/[^\\p{L}\\p{N}]+/gu,' '));
+    }
     return cache.get(script);
   }
   function textMatches(text,query) {return tokens(query).every(group=>group.some(word=>text.includes(word)));}
