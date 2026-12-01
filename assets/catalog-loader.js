@@ -38,6 +38,10 @@
     }
     return map;
   }
+  function normalizeMetadataRow(row){
+    if(row?.platform==='roblox'&&row.compatibility?.verification==='source-imported')row.catalog_section='studio';
+    return row;
+  }
   function normalizeIndexRow(row){
     if(!row||typeof row.id!=='string'||!row.id||typeof row.name!=='string'||!row.name||typeof row.platform!=='string'||typeof row.type!=='string'||typeof row.device!=='string')throw Error('Registro de índice inválido');
     if(!metadataParts.has(row.record_file))throw Error('Referencia de metadatos inválida: '+row.id);
@@ -103,11 +107,11 @@
           let item;
           if(legacyMode){
             if(!row||typeof row.id!=='string'||typeof row.name!=='string')throw Error('Registro antiguo inválido: '+file);
-            metadataById.set(row.id,row);
+            metadataById.set(row.id,normalizeMetadataRow(row));
             const compatibility=row.compatibility||{};
             const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
-            const search=[row.name,row.description,row.game,row.platform,row.catalog_section,row.type,row.device,compatibility.runtime,compatibility.context,...(row.tags||[]),...(row.executors||[])].filter(Boolean).join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
-            item={...row,description,search,record_file:file,original_order:index};
+            const search=[row.name,row.description,row.game,row.platform,catalogSection,row.type,row.device,compatibility.runtime,compatibility.context,...(row.tags||[]),...(row.executors||[])].filter(Boolean).join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
+            item={...row,catalog_section:catalogSection,description,search,record_file:file,original_order:index};
           }else{
             item=normalizeIndexRow(row);
           }
