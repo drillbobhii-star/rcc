@@ -403,7 +403,9 @@ body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready{
 }
 body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .glass-background{opacity:.22;pointer-events:none}
 body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .blob{opacity:.09;filter:blur(170px)}
-body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .app{display:block;min-height:100vh}
+body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .app{
+  display:block;margin-left:0;min-height:100vh;
+}
 body[data-ui="black"].rcc-neo-ui.rcc-neo-layout-ready .main{
   margin-left:260px;min-height:100vh;min-width:0;padding:0 22px 64px;
 }
