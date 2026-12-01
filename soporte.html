@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Centro de ayuda — RCC</title><meta name="description" content="Ayuda para códigos Lua, scripts de juegos y JavaScript. Notifica errores a RCC o únete a Discord."><link rel="stylesheet" href="assets/support.css"><script src="assets/support.js" defer></script><link rel="stylesheet" href="assets/motion-studio.css">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rocío ayuda — RCC</title><meta name="description" content="Rocío es el centro de información, orientación, soporte y reportes de RCC. Consulta la guía o notifica un problema."><link rel="stylesheet" href="assets/support.css"><script src="assets/support.js" defer></script><link rel="stylesheet" href="assets/motion-studio.css">
 <script src="assets/motion-studio.js" defer></script>
 </head>
 <body>
-<header><strong>RCC / AYUDA</strong><nav aria-label="Navegación"><a href="/">Volver al catálogo</a> · <a href="compatibilidad.html">Compatibilidad</a></nav></header>
+<header><a class="rocio-brand" href="soporte.html"><img src="assets/rocio-ayuda.svg" alt="Logo de Rocío"><span>ROCÍO AYUDA<small>INFORMACIÓN · SOPORTE · REPORTES</small></span></a><nav aria-label="Navegación"><a href="/">Volver al catálogo</a> · <a href="rocio-informacion.html">Guía de la biblioteca</a> · <a href="compatibilidad.html">Compatibilidad</a></nav></header>
 <main>
-<span class="eyebrow">Estamos para ayudarte</span><h1>Menos dudas.<br>Más tiempo creando.</h1><p class="intro">Encuentra cómo usar el código, revisa los requisitos o cuéntanos qué ha fallado. Incluye la ficha del script para que podamos localizarlo.</p>
+<span class="eyebrow">Rocío · Centro de información y reportes</span><h1>Información clara.<br>Ayuda cuando la necesitas.</h1><p class="intro">Rocío reúne guías, respuestas y reportes para acompañarte dentro de RCC. No es una IA conversacional: es el espacio de ayuda de la biblioteca, donde puedes resolver dudas y comunicar incidencias al equipo.</p>
 <div class="support-layout"><section aria-labelledby="helpHeading">
-<aside class="community"><h2>Únete al Discord y notifica el error</h2><p>Comparte el enlace del código, el juego y el mensaje de error con la comunidad. No compartas contraseñas ni claves.</p><a href="https://discord.gg/kwRE6N4Edp" target="_blank" rel="noopener noreferrer">Unirme al Discord de RCC ↗</a></aside>
+<aside class="community"><h2>Comunidad RCC</h2><p>Comparte el enlace del código, el juego y el mensaje de error con la comunidad. No compartas contraseñas ni claves.</p><a href="https://discord.gg/kwRE6N4Edp" target="_blank" rel="noopener noreferrer">Unirme al Discord de RCC ↗</a></aside>
 <h2 id="helpHeading">Respuestas para empezar</h2>
 <details><summary>¿Cómo copio o descargo un código?</summary><p>Abre la ficha en el catálogo. Usa «Copiar código» o «Descargar». «Copiar enlace» guarda un enlace directo a esa ficha para compartirla en el formulario o en Discord.</p></details>
 <details><summary>¿Dónde ejecuto los ejemplos de Lua?</summary><p>Los ejemplos de Lua estándar usan un intérprete Lua 5.1 o superior. Los ejemplos de Roblox Studio indican si necesitan un Script de servidor o un LocalScript. Revisa «Dónde ejecutar» en la ficha: no son entornos intercambiables.</p></details>
@@ -18,7 +18,7 @@
 <details><summary>¿Por qué hay variantes de una misma receta?</summary><p>Las recetas de Lua y Studio adaptan sistemas a distintos géneros. Los ejemplos web ofrecen componentes en varios temas visuales. Se etiquetan como variantes configurables o visuales para que puedas elegir sin confundirlos con funcionalidades nuevas.</p></details>
 <details><summary>¿Puedo pedir un juego o un ejemplo nuevo?</summary><p>Sí. Selecciona «Solicitar código» en el formulario e indica el juego, el lenguaje y qué quieres conseguir. También puedes proponerlo en Discord. No hay un plazo de respuesta garantizado.</p></details>
 </section>
-<section class="report" id="reportar" aria-labelledby="reportHeading"><span class="eyebrow">Cuéntanos qué ocurre</span><h2 id="reportHeading">Notificar un error</h2><p>El formulario envía tu consulta al equipo de RCC. Elige soporte o reporta un error. Ambas opciones se envían a Discord con una clasificación automática orientativa del texto.</p>
+<section class="report" id="reportar" aria-labelledby="reportHeading"><span class="eyebrow">Cuéntanos qué ocurre</span><h2 id="reportHeading">Notificar un error</h2><p>Rocío recibe tu consulta y la envía al equipo de RCC por Discord. Elige soporte o reporta un error; la clasificación automática del texto es orientativa.</p>
 <div class="mode-picker" role="group" aria-label="Tipo de solicitud"><button type="button" id="supportMode" aria-pressed="false">Soporte</button><button type="button" id="errorMode" aria-pressed="true">Reportar error</button></div>
 <form enctype="multipart/form-data" name="rcc-support" method="POST" action="/api/send-error" id="supportForm">
 <p hidden><label>No rellenar <input name="bot-field" autocomplete="off" tabindex="-1"></label></p>
@@ -33,5 +33,5 @@
 <p class="privacy" id="destinationNotice">El informe, su análisis y la captura se publicarán en el canal de errores de Discord. Tu correo solo se usa para soporte y no se publica en Discord.</p><p class="privacy">El contenido y la captura se comparten en Discord para gestionar tu solicitud. No incluyas contraseñas, claves de acceso ni datos privados de otras personas.</p>
 <button type="submit" id="sendSupport">Enviar informe</button><p id="formStatus" role="status" aria-live="polite"></p>
 </form></section></div>
-<footer>RCC · Ayuda para Lua, Roblox Studio y JavaScript. <a href="/">Explorar el catálogo</a></footer>
+<footer>Rocío ayuda · Centro de información, soporte y reportes de RCC. <a href="/">Explorar el catálogo</a></footer>
 </main></body></html>

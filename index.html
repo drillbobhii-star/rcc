@@ -470,8 +470,46 @@ window.rccSupabaseReady.catch(() => {});
 <link rel="stylesheet" href="assets/script-social.css?v=2">
 <script src="assets/script-social.js?v=2" defer></script>
 <script src="assets/profile-discovery.js?v=5" defer></script>
+<style>
+.rocio-help-link{display:inline-flex!important;align-items:center;gap:8px}
+.rocio-help-link img{width:22px;height:22px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 8px rgba(142,124,255,.35))}
+</style>
+<link rel="stylesheet" href="assets/rcc-neo.css?v=1">
 </head>
-<body data-ui="black">
+<body data-ui="black" class="rcc-neo-ui">
+
+<section id="rccNeoWelcome" class="rcc-neo-welcome" role="dialog" aria-modal="true" aria-labelledby="rccNeoWelcomeTitle" hidden>
+  <div class="rcc-neo-welcome-orbit rcc-neo-orbit-a"></div><div class="rcc-neo-welcome-orbit rcc-neo-orbit-b"></div>
+  <div class="rcc-neo-welcome-card">
+    <button class="rcc-neo-close" type="button" data-rcc-welcome-close aria-label="Cerrar bienvenida">×</button>
+    <section id="rccNeoWelcomeOne">
+      <span class="rcc-neo-kicker">TU BIBLIOTECA · TU COMUNIDAD</span>
+      <button class="rcc-neo-welcome-logo" type="button" aria-label="Entrar a la pantalla principal de RCC">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Logo RCC"><defs><linearGradient id="rccNeoLogoGradient" x1="8" y1="8" x2="112" y2="112"><stop stop-color="#c3aaff"/><stop offset=".55" stop-color="#7b8dff"/><stop offset="1" stop-color="#48e0dc"/></linearGradient></defs><path d="M60 7 105 33v54l-45 26L15 87V33L60 7Z" fill="#11182b" stroke="url(#rccNeoLogoGradient)" stroke-width="4"/><path d="M78 39a27 27 0 1 0 0 42" fill="none" stroke="url(#rccNeoLogoGradient)" stroke-width="9" stroke-linecap="round"/><path d="M54 60h32m-12-12 12 12-12 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="rcc-neo-welcome-mascot" aria-hidden="true"><svg viewBox="0 0 120 120"><rect x="22" y="24" width="76" height="72" rx="25" fill="#151a31" stroke="url(#rccNeoLogoGradient)" stroke-width="4"/><path d="M60 13v11" stroke="#8fe8f1" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="10" r="5" fill="#8fe8f1"/><rect x="34" y="42" width="52" height="29" rx="12" fill="#080d1c"/><ellipse class="rcc-neo-eye" cx="49" cy="56" rx="4" ry="6" fill="#75e8ee"/><ellipse class="rcc-neo-eye" cx="71" cy="56" rx="4" ry="6" fill="#75e8ee"/><path d="M49 81q11 9 22 0" fill="none" stroke="#c7b7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <h1 id="rccNeoWelcomeTitle">¡Hola, soy RCC!</h1>
+      <p>Una biblioteca para explorar, aprender y descubrir recursos de la comunidad. ¿Listo para entrar?</p>
+      <button class="rcc-neo-primary" type="button" data-rcc-welcome-next>Siguiente <span aria-hidden="true">→</span></button>
+      <small class="rcc-neo-hint">También puedes tocar el logo animado para entrar directamente.</small>
+    </section>
+    <section id="rccNeoWelcomeTwo" hidden>
+      <span class="rcc-neo-kicker">ANTES DE EXPLORAR</span>
+      <div class="rcc-neo-info-mark" aria-hidden="true">RCC</div>
+      <h2 id="rccNeoWelcomeStepTwoTitle">¿Qué es RCC realmente?</h2>
+      <p><strong>RCC no es una inteligencia artificial.</strong> Es una biblioteca y plataforma comunitaria para descubrir recursos, ejemplos, herramientas e información relacionada con Roblox y otros entornos de programación.</p>
+      <div class="rcc-neo-points">
+        <div><b>Biblioteca abierta</b><span>Explora recursos y revisa sus descripciones, requisitos, origen y compatibilidad.</span></div>
+        <div><b>Comunidad</b><span>Guarda tus favoritos, descubre proyectos y comparte experiencias con otros creadores.</span></div>
+        <div><b>Rocío ayuda</b><span>El centro de información, orientación, soporte y reportes de RCC. No es una IA conversacional.</span></div>
+        <div><b>Uso responsable</b><span>Comprueba el origen y entiende el código antes de ejecutarlo. RCC no garantiza recursos externos.</span></div>
+      </div>
+      <button class="rcc-neo-primary" type="button" data-rcc-welcome-enter>Cerrar y entrar a RCC <span aria-hidden="true">→</span></button>
+      <small class="rcc-neo-hint">Puedes volver a esta bienvenida desde el botón «Tu guía RCC 2».</small>
+    </section>
+  </div>
+</section>
+
 <a class="skip-link" href="#catalogHeading">Saltar al catálogo</a>
 
 <!-- FONDOS ANIMADOS -->
@@ -512,7 +550,21 @@ window.rccSupabaseReady.catch(() => {});
   <button class="games-nav" id="webNav" type="button">JavaScript · Web ↗</button>
   <button class="games-nav" id="javaNav" type="button">Java · JDK 17+ ↗</button>
   <button class="games-nav" id="fivemNav" type="button">FiveM / FXServer ↗</button>
-  <a class="games-nav help-link" href="soporte.html">Ayuda y reportar errores ↗</a>
+  <a class="games-nav help-link rocio-help-link" href="soporte.html"><img src="assets/rocio-ayuda.svg" alt="" aria-hidden="true"> Rocío ayuda ↗</a>
+
+  <section class="rcc-neo-sidebar-widget rcc-neo-mascot-widget" aria-label="Accesos rápidos RCC">
+    <button type="button" class="rcc-neo-widget-trigger" data-rcc-open-companion>
+      <span class="rcc-neo-mascot-art" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="rccNeoBotGradient" x1="10" y1="10" x2="110" y2="110"><stop stop-color="#b29aff"/><stop offset="1" stop-color="#47d8e9"/></linearGradient></defs><rect x="22" y="24" width="76" height="72" rx="25" fill="#151a31" stroke="url(#rccNeoBotGradient)" stroke-width="4"/><path d="M60 13v11" stroke="#8fe8f1" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="10" r="5" fill="#8fe8f1"/><rect x="34" y="42" width="52" height="29" rx="12" fill="#080d1c"/><ellipse class="rcc-neo-eye" cx="49" cy="56" rx="4" ry="6" fill="#75e8ee"/><ellipse class="rcc-neo-eye" cx="71" cy="56" rx="4" ry="6" fill="#75e8ee"/><path d="M49 81q11 9 22 0" fill="none" stroke="#c7b7ff" stroke-width="3" stroke-linecap="round"/></svg></span>
+      <span><b>RCC te acompaña</b><small>Un compañero para explorar la biblioteca</small><em>Abrir accesos rápidos ↗</em></span>
+    </button>
+  </section>
+  <section class="rcc-neo-sidebar-widget rcc-neo-rocio-widget" aria-label="Rocío ayuda">
+    <a href="soporte.html"><img src="assets/rocio-ayuda.svg" alt="" aria-hidden="true"><span><b>Rocío ayuda</b><small>Información · Soporte · Reportes</small><em>Consultar o reportar ↗</em></span></a>
+  </section>
+  <a class="rcc-neo-support" href="https://ko-fi.com/lubensdrill/tiers" target="_blank" rel="noopener noreferrer">
+    <span aria-hidden="true">♡</span><span><b>Apoya RCC</b><small>El catálogo seguirá siendo gratuito ↗</small></span>
+  </a>
+
   <div class="sidebar-section">
     <div id="recentBtn" class="nav-item">
       <span class="ico">⏱️</span>Recientes
@@ -567,8 +619,8 @@ window.rccSupabaseReady.catch(() => {});
         <button id="fivemTab" type="button" aria-pressed="false">FiveM <span id="fivemCount"></span></button>
         <a class="help-link" href="#analysis">Sección de prueba ↗</a>
         <a class="help-link" href="#obfuscator">Generador de ofuscador ↗</a>
-        <a class="help-link" href="soporte.html">Centro de ayuda ↗</a>
-        <a class="help-link" href="rocio-informacion.html">Rocío información ↗</a>
+        <a class="help-link rocio-help-link" href="soporte.html"><img src="assets/rocio-ayuda.svg" alt="" aria-hidden="true"> Rocío ayuda ↗</a>
+        <a class="help-link" href="rocio-informacion.html">Guía de la biblioteca ↗</a>
       </nav>
       <div class="hero-intro"><div class="hero-copy"><span class="eyebrow">BIBLIOTECA DE CÓDIGO · RCC</span>
       <h2 id="heroTitle" tabindex="-1">Tu próxima idea empieza aquí.</h2>
@@ -603,7 +655,7 @@ window.rccSupabaseReady.catch(() => {});
         <p>Incluye 300 recetas configurables para Roblox Studio en 30 géneros, 4 sistemas interactivos originales y publicaciones externas de juegos. Los loaders descargan código externo; no se han ejecutado. PC, celular y ejecutores aparecen sin verificar cuando faltan pruebas.</p>
         <p class="source-attribution">Fuentes comunitarias: publicaciones enlazadas a ScriptBlox y RScripts. Powered by ScriptBlox.com. RCC no aloja ni ejecuta código externo.</p>
       </div>
-      <div id="webTools" class="compat-note" hidden><strong>Crea tu primera página.</strong> JavaScript es el lenguaje de interacción de la web, distinto de Java. Cada ejemplo incluye HTML, CSS y JavaScript: descárgalo como index.html y ábrelo en tu navegador. Incluye componentes de interfaz y 2,048 recetas de procesamiento de datos: filtros, transformaciones y resúmenes combinables. Las variantes están etiquetadas. <a href="soporte.html">Ver ayuda ↗</a></div>
+      <div id="webTools" class="compat-note" hidden><strong>Crea tu primera página.</strong> JavaScript es el lenguaje de interacción de la web, distinto de Java. Cada ejemplo incluye HTML, CSS y JavaScript: descárgalo como index.html y ábrelo en tu navegador. Incluye componentes de interfaz y 2,048 recetas de procesamiento de datos: filtros, transformaciones y resúmenes combinables. Las variantes están etiquetadas. <a href="soporte.html">Consultar Rocío ↗</a></div>
       <div id="javaTools" class="compat-note" hidden><strong>Programación Java · JDK 17+.</strong> Esta sección es independiente de JavaScript · Web. Cada ficha contiene un ejemplo Java original de RCC para guardar como <code>Main.java</code>, compilar con <code>javac Main.java</code> y ejecutar con <code>java Main</code>. Incluye fundamentos, POO, colecciones, algoritmos, archivos, datos y concurrencia. No requiere dependencias externas. <a href="https://docs.oracle.com/en/java/javase/17/" target="_blank" rel="noopener noreferrer">Documentación de Java 17 ↗</a></div>
       <div id="fivemTools" class="compat-note" hidden><strong>FiveM · FXServer.</strong> Catálogo de recursos y scripts comunitarios para servidores GTA V. Las fichas de Cfx.re son enlaces externos: comprueba el framework (ESX, QBCore, Qbox o standalone), dependencias, licencia, precio y versión en la publicación original. RCC no descarga ni ejecuta el recurso. <a href="https://docs.fivem.net/docs/scripting-reference/" target="_blank" rel="noopener noreferrer">Documentación oficial Cfx.re ↗</a></div>
       <div class="stats">
@@ -723,8 +775,31 @@ window.rccSupabaseReady.catch(() => {});
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite">¡Copiado!</div>
 
+<dialog id="rccNeoCompanion" class="rcc-neo-companion" aria-labelledby="rccNeoCompanionTitle">
+  <div class="rcc-neo-companion-head"><div><span class="rcc-neo-kicker">ACCESOS RÁPIDOS</span><h2 id="rccNeoCompanionTitle">¡Hola! Soy RCC.</h2><p>Te ayudo a encontrar las secciones de la plataforma. No soy una IA.</p></div><button type="button" data-rcc-close-companion aria-label="Cerrar accesos rápidos">×</button></div>
+  <div class="rcc-neo-companion-grid">
+    <button type="button" data-rcc-action="library"><b>⌂ Biblioteca</b><small>Volver al catálogo</small></button>
+    <button type="button" data-rcc-action="trending"><b>↗ Tendencias</b><small>Descubrimientos</small></button>
+    <button type="button" data-rcc-action="games"><b>🎮 Juegos de Roblox</b><small>Explorar juegos</small></button>
+    <button type="button" data-rcc-action="studio"><b>⌘ Roblox Studio</b><small>Recursos para creadores</small></button>
+    <button type="button" data-rcc-action="executors"><b>◈ Ejecutores</b><small>Compatibilidad y guías</small></button>
+    <button type="button" data-rcc-action="favorites"><b>♡ Favoritos</b><small>Tus scripts guardados</small></button>
+    <button type="button" data-rcc-action="lab"><b>⌘ Laboratorio</b><small>Análisis local y ofuscador</small></button>
+    <button type="button" data-rcc-action="compare"><b>⇄ Comparar códigos</b><small>Ver diferencias entre versiones</small></button>
+    <button type="button" data-rcc-action="settings"><b>⚙ Ajustes</b><small>Personalizar RCC</small></button>
+    <button type="button" data-rcc-action="profile"><b>♙ Mi perfil</b><small>Iniciar sesión o editar perfil</small></button>
+    <button type="button" data-rcc-action="notifications"><b>♧ Notificaciones</b><small>Avisos de tu cuenta</small></button>
+  </div>
+  <div class="rcc-neo-companion-foot"><a href="soporte.html"><img src="assets/rocio-ayuda.svg" alt="" aria-hidden="true"> Rocío ayuda</a><a href="https://discord.gg/kwRE6N4Edp" target="_blank" rel="noopener noreferrer">Comunidad RCC ↗</a><a href="https://ko-fi.com/lubensdrill/tiers" target="_blank" rel="noopener noreferrer">Apoya RCC ♡</a></div>
+</dialog>
+<button class="rcc-neo-mobile-mascot" type="button" data-rcc-open-companion aria-label="Abrir accesos rápidos de RCC">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="24" width="76" height="72" rx="25" fill="#151a31" stroke="#9b8cff" stroke-width="4"/><rect x="34" y="42" width="52" height="29" rx="12" fill="#080d1c"/><ellipse class="rcc-neo-eye" cx="49" cy="56" rx="4" ry="6" fill="#75e8ee"/><ellipse class="rcc-neo-eye" cx="71" cy="56" rx="4" ry="6" fill="#75e8ee"/><path d="M49 81q11 9 22 0" fill="none" stroke="#c7b7ff" stroke-width="3" stroke-linecap="round"/></svg>
+</button>
+
+
 <link rel="stylesheet" href="assets/member-community.css?v=7.0">
 <script src="assets/member-community.js?v=9.0"></script>
+<script src="assets/rcc-neo.js?v=1" defer></script>
 <script>
 let currentUser = null;
 // Durante el regalo comunitario, todos los scripts se muestran gratis; la sesión sí es obligatoria.
@@ -1165,7 +1240,7 @@ function openScript(s){
       ${sourceOnly ? (canOpenSource ? `<a class="btn btn-primary" href="${escapeHTML(sourceHref)}" target="_blank" rel="noopener noreferrer">Abrir código original ↗</a>` : `<button class="btn btn-primary" type="button" onclick="openAuth()">Inicia sesión para abrir el original</button>`) : `<button id="scriptCopyBtn" class="btn btn-primary" onclick="copyCode()">Copiar código</button><button class="btn btn-ghost" onclick="downloadCurrent()">Descargar .${s.file_extension || 'lua'}</button>`}
       <button class="btn btn-ghost" onclick="shareCurrent()">Copiar enlace</button>
       <button class="btn btn-ghost" id="voteBtn" type="button">👍 Me gusta</button>
-      <a class="btn btn-ghost" href="soporte.html?script=${encodeURIComponent(s.id)}#reportar">Notificar error</a>
+      <a class="btn btn-ghost" href="soporte.html?script=${encodeURIComponent(s.id)}#reportar">Reportar a Rocío</a>
       <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
     </div>
   `;
