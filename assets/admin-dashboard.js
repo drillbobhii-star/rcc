@@ -602,6 +602,35 @@
       if (!silent) setStatus(error.message, true);
     }
   }
+  async function dispatchSelectedCollectors(button) {
+    const selected = [...document.querySelectorAll('input[name="collectorScheduleTarget"]:checked')].map(input => input.value);
+    const labels = { roblox: "Roblox", expansion: "Expansión multiplataforma", sources: "Fuentes configuradas" };
+    if (!selected.length) {
+      setStatus("Selecciona al menos un recolector para buscar.", true);
+      return;
+    }
+    const names = selected.map(id => labels[id] || id).join(", ");
+    if (!window.confirm("¿Buscar ahora con estos recolectores: " + names + "? Se iniciarán ejecuciones manuales en GitHub Actions y podrían incorporarse registros validados al catálogo. La programación automática no cambiará.")) return;
+    button.disabled = true;
+    button.textContent = "Enviando búsquedas…";
+    const started = [];
+    try {
+      for (const id of selected) {
+        await postAction({ action: "dispatchCollector", collector: id });
+        started.push(labels[id] || id);
+      }
+      setStatus("Búsqueda manual enviada: " + started.join(", ") + ". La programación automática no se modificó.");
+      await loadCollectors(false);
+    } catch (error) {
+      const partial = started.length ? " Ya se enviaron: " + started.join(", ") + "." : "";
+      setStatus("No se pudieron enviar todas las búsquedas: " + error.message + partial, true);
+      await loadCollectors(true);
+    } finally {
+      button.disabled = false;
+      button.textContent = "🔎 Buscar ahora";
+    }
+  }
+
   async function dispatchCollector(id, button) {
     const labels = { roblox: "Roblox Bulk Import", expansion: "Expansión multiplataforma", sources: "Fuentes públicas configuradas" };
     if (!window.confirm("¿Iniciar ahora " + (labels[id] || "este recolector") + "? La ejecución puede modificar el catálogo de RCC tras validar los registros.")) return;
@@ -650,6 +679,7 @@
   $("refreshCollectors")?.addEventListener("click", () => { void loadCollectors(false); });
   $("saveCollectorSchedule")?.addEventListener("click", () => { void saveCollectorSchedule(false); });
   $("disableCollectorSchedule")?.addEventListener("click", () => { $("collectorScheduleEnabled").checked = false; void saveCollectorSchedule(true); });
+  $("dispatchSelectedCollectors")?.addEventListener("click", event => { void dispatchSelectedCollectors(event.currentTarget); });
   $("globalSearch").addEventListener("input", render);
   $("userSort")?.addEventListener("change",render); $("userFilter")?.addEventListener("change",render);
   $("adminLogout").addEventListener("click", async () => {
