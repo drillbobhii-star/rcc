@@ -524,6 +524,13 @@ body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .discord-panel a{
 }
 
 
+/* Prevent the old layout from flashing before the NEO DOM composition is ready. */
+body[data-rcc-theme="forge"].rcc-neo-ui:not(.rcc-neo-layout-ready) .app,
+body[data-rcc-theme="forge"].rcc-neo-ui:not(.rcc-neo-layout-ready) .sidebar,
+body[data-rcc-theme="forge"].rcc-neo-ui:not(.rcc-neo-layout-ready) .overlay{
+  visibility:hidden;
+}
+
 /* RCC FORGE — floating bottom navigation + expandable filter sheet */
 body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .hamburger,
