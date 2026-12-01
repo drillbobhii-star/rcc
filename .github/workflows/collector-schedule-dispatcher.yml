@@ -23,7 +23,7 @@ jobs:
         env:
           RCC_SCHEDULE_VARIABLE: RCC_COLLECTOR_SCHEDULE_JSON
         with:
-          github-token: ${{ secrets.RCC_COLLECTOR_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
