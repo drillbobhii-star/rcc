@@ -1528,7 +1528,7 @@ window.rccOpenNotificationScript=id=>{
   const script=scripts.find(row=>row.id===String(id));
   if(script)openScript(script);else showToast('Este script ya no está disponible en el catálogo.');
 };
-async function openSharedScript(){
+async async function openSharedScript(){
   const id=new URLSearchParams(location.hash.slice(1)).get('script');
   if(!id)return;
   let script=scripts.find(item=>item.id===id);
@@ -1626,7 +1626,7 @@ window.RCCNavigation = {
       const control = document.getElementById(id);
       if ([...control.options].some(option => option.value === state[key])) control.value = state[key];
     }
-    visibleLimit = state.limit || 36; render(false);
+    visibleLimit = state.limit || 50; render(false);
     requestAnimationFrame(() => window.scrollTo({top:state.scroll || 0,behavior:'instant'}));
   },
   search: (query, section='all') => {selectSection(section); searchInput.value=query.slice(0,200);render();},
