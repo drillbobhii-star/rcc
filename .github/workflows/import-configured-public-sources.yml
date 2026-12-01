@@ -91,7 +91,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scripts.json catalog/ functions/api/lib/catalog-ids.json
+          git add scripts.json catalog/ catalog-content/ functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
             echo "No accepted new public sources to commit."
             exit 0
