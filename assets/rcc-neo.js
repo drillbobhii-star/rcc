@@ -1,0 +1,81 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const welcome = $('rccNeoWelcome');
+  const companion = $('rccNeoCompanion');
+  const storageKey = 'rcc.neo.welcome.seen.v1';
+  function markWelcomeSeen() { try { localStorage.setItem(storageKey, '1'); } catch {} }
+  function closeWelcome(focusHome = true) {
+    if (!welcome) return;
+    welcome.hidden = true;
+    document.body.classList.remove('rcc-neo-welcome-open');
+    markWelcomeSeen();
+    if (focusHome) { $('catalogHeading')?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  }
+  function showWelcome() {
+    if (!welcome) return;
+    let seen = false;
+    try { seen = localStorage.getItem(storageKey) === '1'; } catch {}
+    if (seen) return;
+    welcome.hidden = false;
+    document.body.classList.add('rcc-neo-welcome-open');
+    welcome.querySelector('[data-rcc-welcome-next]')?.focus({ preventScroll: true });
+  }
+  function stepTwo() {
+    $('rccNeoWelcomeOne').hidden = true;
+    $('rccNeoWelcomeTwo').hidden = false;
+    $('rccNeoWelcomeTwo button[data-rcc-welcome-enter]')?.focus({ preventScroll: true });
+  }
+  function goHome() {
+    closeWelcome(false);
+    $('libraryTab')?.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('catalogHeading')?.focus({ preventScroll: true });
+  }
+  function openCompanion() {
+    if (!companion) return;
+    if (typeof companion.showModal === 'function') companion.showModal();
+    else companion.setAttribute('open', '');
+  }
+  function closeCompanion() {
+    if (!companion) return;
+    if (typeof companion.close === 'function') companion.close();
+    else companion.removeAttribute('open');
+  }
+  welcome?.addEventListener('click', event => { if (event.target === welcome) closeWelcome(); });
+  welcome?.querySelectorAll('[data-rcc-welcome-close]').forEach(button => button.addEventListener('click', () => closeWelcome()));
+  welcome?.querySelectorAll('[data-rcc-welcome-enter]').forEach(button => button.addEventListener('click', goHome));
+  welcome?.querySelector('[data-rcc-welcome-next]')?.addEventListener('click', stepTwo);
+  welcome?.querySelector('.rcc-neo-welcome-logo')?.addEventListener('click', goHome);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && welcome && !welcome.hidden) closeWelcome(); });
+  document.querySelectorAll('[data-rcc-open-companion]').forEach(button => button.addEventListener('click', openCompanion));
+  companion?.querySelector('[data-rcc-close-companion]')?.addEventListener('click', closeCompanion);
+  companion?.addEventListener('click', event => { if (event.target === companion) closeCompanion(); });
+  const actionMap = {
+    library: () => $('libraryTab')?.click(),
+    trending: () => $('trendingTab')?.click(),
+    games: () => $('gamesTab')?.click(),
+    studio: () => $('studioTab')?.click(),
+    executors: () => $('executorsMainBtn')?.click(),
+    favorites: () => $('favoritesBtn')?.click(),
+    settings: () => $('appearanceToggle')?.click(),
+    profile: () => { const profile = $('authEmail'); (profile && !profile.hidden ? profile : $('loginBtn'))?.click(); },
+    lab: () => { if (typeof window.openRccLab === 'function') window.openRccLab(); else window.location.hash = 'analysis'; },
+    compare: () => { const panel = $('codeCompare'); if (panel) { panel.open = true; panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+  };
+  companion?.querySelectorAll('[data-rcc-action]').forEach(button => button.addEventListener('click', () => {
+    const action = button.dataset.rccAction;
+    closeCompanion();
+    if (actionMap[action]) actionMap[action]();
+  }));
+  $('logoHome')?.addEventListener('click', event => { event.preventDefault(); goHome(); });
+  $('welcomeHelp')?.addEventListener('click', () => {
+    if (!welcome) return;
+    welcome.hidden = false;
+    $('rccNeoWelcomeOne').hidden = false;
+    $('rccNeoWelcomeTwo').hidden = true;
+    document.body.classList.add('rcc-neo-welcome-open');
+    $('rccNeoWelcomeOne').querySelector('[data-rcc-welcome-next]')?.focus({ preventScroll: true });
+  });
+  showWelcome();
+})();
