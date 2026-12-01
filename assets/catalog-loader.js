@@ -111,7 +111,7 @@
             const compatibility=row.compatibility||{};
             const description=String(row.description||'').replace(/\s+/g,' ').trim().slice(0,160);
             const search=[row.name,row.description,row.game,row.platform,catalogSection,row.type,row.device,compatibility.runtime,compatibility.context,...(row.tags||[]),...(row.executors||[])].filter(Boolean).join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
-            item={...row,catalog_section:catalogSection,description,search,record_file:file,original_order:index};
+            item={...row,catalog_section:catalogSection,description,search,game_id:row.game_id||'',remote_loader:/loadstring|httpget/i.test(String(row.code||'')),record_file:file,original_order:index};
           }else{
             item=normalizeIndexRow(row);
           }
