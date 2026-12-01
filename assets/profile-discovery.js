@@ -109,7 +109,9 @@
   }
   let suggestionPage=0;
   async function suggestions(append=false){
-    const rev=++suggestionsRevision,target=$('socialSuggestions'),message=$('socialSuggestionStatus');
+    const target=$('socialSuggestions'),message=$('socialSuggestionStatus');
+    if(!target||!message)return;
+    const rev=++suggestionsRevision;
     const existingMore=target.querySelector('[data-suggestion-more]');
     if(existingMore)existingMore.remove();
     if(!append){suggestionPage=0;skeleton(target,4);}
@@ -145,18 +147,18 @@
   input.onfocus=showQuickSuggestions;
   function navigateSuggestions(event){
     if(event.key==='Escape'){input.focus();hideQuickSuggestions();return;}
-    if(!['ArrowDown','ArrowUp'].includes(event.key)||quickBox.hidden)return;
+    if(!quickBox||!['ArrowDown','ArrowUp'].includes(event.key)||quickBox.hidden)return;
     const items=[...quickBox.querySelectorAll('button')];if(!items.length)return;event.preventDefault();
     const current=items.indexOf(document.activeElement),next=event.key==='ArrowDown'?(current+1)%items.length:(current<=0?items.length-1:current-1);items[next].focus();
   }
   input.onkeydown=navigateSuggestions;quickBox?.addEventListener('keydown',navigateSuggestions);
   root.addEventListener('focusout',event=>{if(event.relatedTarget&&!event.relatedTarget.closest('.wb-profile-search'))hideQuickSuggestions();});
-  input.oninput=()=>{clearTimeout(timer);clearTimeout(quickTimer);quickController?.abort();quickRevision++;controller?.abort();revision++;quickBox.hidden=false;input.setAttribute('aria-expanded','true');suggestedProfiles=[];quickLoading=true;renderQuickSuggestions();quickTimer=setTimeout(()=>loadQuickSuggestions(),220);timer=setTimeout(()=>loadProfiles(),280);};
+  input.oninput=()=>{clearTimeout(timer);clearTimeout(quickTimer);quickController?.abort();quickRevision++;controller?.abort();revision++;if(quickBox){quickBox.hidden=false;input.setAttribute('aria-expanded','true');}suggestedProfiles=[];quickLoading=Boolean(quickBox);if(quickBox){renderQuickSuggestions();quickTimer=setTimeout(()=>loadQuickSuggestions(),220);}timer=setTimeout(()=>loadProfiles(),280);};
   document.addEventListener('pointerdown',event=>{if(!event.target.closest('.wb-profile-search'))hideQuickSuggestions();});
-  $('wbRefresh').onclick=()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();};
+  $('wbRefresh')?.addEventListener('click',()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();});
   function open(query=''){document.body.classList.add('social-people');document.querySelectorAll('.social-nav-items button').forEach(b=>b.setAttribute('aria-current',b.dataset.socialNav==='people'?'page':'false'));input.value=query;selectView('all');window.scrollTo({top:0,behavior:'instant'});loadProfiles();input.focus({preventScroll:true});}
   window.RCCPeople={open,refresh:()=>{loadProfiles();suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();}};
-  $('wbCommunity').onclick=()=>open();
+  $('wbCommunity')?.addEventListener('click',()=>open());
   suggestions();
   window.addEventListener('focus',()=>{suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();if(document.body.classList.contains('social-people'))loadProfiles();});
   setInterval(()=>{if(!document.hidden){suggestions();if(quickBox&&!quickBox.hidden)loadQuickSuggestions();if(document.body.classList.contains('social-people'))loadProfiles();}},60000);

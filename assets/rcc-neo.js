@@ -263,39 +263,66 @@
       companionGrid.append(peopleButton);
     }
 
-    const mobileBar = document.createElement('nav');
-    mobileBar.className = 'rcc-neo-mobilebar';
-    mobileBar.setAttribute('aria-label', 'Navegación principal');
-    const mobileItems = [
+    // One responsive iOS-style dock replaces the old mobile-only bar.
+    const dock = document.createElement('nav');
+    dock.className = 'rcc-forge-dock';
+    dock.setAttribute('aria-label', 'Navegación principal RCC');
+    const dockItems = [
       { id: 'home', icon: '⌂', label: 'Inicio', run: () => $('libraryTab')?.click() },
-      { id: 'search', icon: '⌕', label: 'Buscar', run: () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        $('search')?.focus({ preventScroll: true });
-      } },
       { id: 'explore', icon: '✧', label: 'Explorar', run: () => $('trendingTab')?.click() },
-      { id: 'settings', icon: '⚙', label: 'Ajustes', run: () => $('appearanceToggle')?.click() }
+      { id: 'community', icon: '◎', label: 'Comunidad', run: () => {
+        if (window.RCCPeople?.open) window.RCCPeople.open();
+        else document.querySelector('.studio-community')?.click();
+      } },
+      { id: 'favorites', icon: '♡', label: 'Favoritos', run: () => $('favoritesBtn')?.click() },
+      { id: 'more', icon: '☰', label: 'Más', run: () => {
+        const menu = $('sidebar'), trigger = $('hamburger');
+        if (!menu) return;
+        if (menu.classList.contains('open')) $('overlay')?.click();
+        else trigger?.click();
+      } }
     ];
-    mobileItems.forEach((item, index) => {
+    dockItems.forEach((item, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = index === 0 ? 'is-active' : '';
-      button.dataset.mobileNav = item.id;
+      button.dataset.dockNav = item.id;
       button.setAttribute('aria-label', item.label);
+      if (item.id === 'more') {
+        button.setAttribute('aria-controls', 'sidebar');
+        button.setAttribute('aria-expanded', 'false');
+      }
       const icon = document.createElement('span');
+      icon.className = 'rcc-forge-dock-icon';
       icon.setAttribute('aria-hidden', 'true');
       icon.textContent = item.icon;
       const label = document.createElement('small');
       label.textContent = item.label;
       button.append(icon, label);
-      button.addEventListener('click', () => {
-        item.run();
-        mobileBar.querySelectorAll('button').forEach(node => {
-          node.classList.toggle('is-active', node === button);
-        });
-      });
-      mobileBar.append(button);
+      button.addEventListener('click', () => item.run());
+      dock.append(button);
     });
-    document.body.append(mobileBar);
+    document.body.append(dock);
+    const syncDock = () => {
+      const selected = $('favoritesBtn')?.getAttribute('aria-pressed') === 'true' ? 'favorites'
+        : $('trendingTab')?.getAttribute('aria-pressed') === 'true' ? 'explore' : 'home';
+      dock.querySelectorAll('[data-dock-nav]').forEach(button => {
+        const active = button.dataset.dockNav === selected;
+        button.classList.toggle('is-active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      dock.querySelector('[data-dock-nav="more"]')?.setAttribute('aria-expanded', String(Boolean($('sidebar')?.classList.contains('open'))));
+    };
+    const watchedTabs = ['libraryTab', 'trendingTab', 'favoritesBtn'].map($).filter(Boolean);
+    if (typeof MutationObserver === 'function') {
+      const dockObserver = new MutationObserver(syncDock);
+      watchedTabs.forEach(tab => dockObserver.observe(tab, { attributes: true, attributeFilter: ['aria-pressed'] }));
+      const menu = $('sidebar');
+      if (menu) dockObserver.observe(menu, { attributes: true, attributeFilter: ['class'] });
+    }
+    dock.addEventListener('click', syncDock);
+    syncDock();
 
     document.body.classList.add('rcc-neo-layout-ready');
   }
