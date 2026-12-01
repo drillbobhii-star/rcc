@@ -99,8 +99,6 @@
     },true);
   }
   apply();
-  const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const updateMotion=()=>{if(motionQuery.matches)body.classList.add('motion-paused');};
-  updateMotion();motionQuery.addEventListener?.('change',updateMotion);
+  // Reduced-motion preferences are enforced by the stylesheet without overriding the user's saved motion setting.
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&pointerFrame){cancelAnimationFrame(pointerFrame);pointerFrame=0;}});
 })();
