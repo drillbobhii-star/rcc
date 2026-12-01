@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const welcome = $('rccNeoWelcome');
   const companion = $('rccNeoCompanion');
-  const storageKey = 'rcc.neo.welcome.seen.v1';
+  const storageKey = 'rcc.neo.welcome.seen.v2';
   function markWelcomeSeen() { try { localStorage.setItem(storageKey, '1'); } catch {} }
   function closeWelcome(focusHome = true) {
     if (!welcome) return;
@@ -25,7 +25,7 @@
     $('rccNeoWelcomeOne').hidden = true;
     $('rccNeoWelcomeTwo').hidden = false;
     welcome?.setAttribute('aria-labelledby', 'rccNeoWelcomeStepTwoTitle');
-    $('rccNeoWelcomeTwo button[data-rcc-welcome-enter]')?.focus({ preventScroll: true });
+    $('rccNeoWelcomeTwo')?.querySelector('button[data-rcc-welcome-enter]')?.focus({ preventScroll: true });
   }
   function goHome() {
     closeWelcome(false);
@@ -89,5 +89,25 @@
     document.body.classList.add('rcc-neo-welcome-open');
     $('rccNeoWelcomeOne').querySelector('[data-rcc-welcome-next]')?.focus({ preventScroll: true });
   });
+  const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (motionAllowed) {
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return;
+      const card = event.target.closest?.('.card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      card.style.setProperty('--rcc-card-ry', ((x - .5) * 3) + 'deg');
+      card.style.setProperty('--rcc-card-rx', ((.5 - y) * 3) + 'deg');
+      card.style.setProperty('--rcc-card-x', (x * 100) + '%');
+      card.style.setProperty('--rcc-card-y', (y * 100) + '%');
+    }, { passive: true });
+    document.addEventListener('pointerout', event => {
+      const card = event.target.closest?.('.card');
+      if (!card || event.relatedTarget?.closest?.('.card') === card) return;
+      ['--rcc-card-rx', '--rcc-card-ry'].forEach(name => card.style.removeProperty(name));
+    });
+  }
   showWelcome();
 })();
