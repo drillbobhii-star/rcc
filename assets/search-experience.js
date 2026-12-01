@@ -27,7 +27,7 @@
       if(document.activeElement!==input)return close();
       host.dataset.query=input.value;
       const ready=window.RCCNavigation.ready();
-      if(ready&&!window.RCCNavigation.complete()){
+      if(ready&&input.value.trim()&&!window.RCCNavigation.complete()){
         rows=[];active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();
         status.textContent='Preparando el índice de búsqueda completo…';
         status.hidden=false;host.hidden=false;input.setAttribute('aria-expanded','true');
