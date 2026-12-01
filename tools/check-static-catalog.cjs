@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const vm=require('node:vm'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const store=require('./catalog-store.cjs');
-const {readCatalog,writeCatalog,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES}=store;
+const {readCatalog,writeCatalog,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES,MAX_INDEX_PART_BYTES}=store;
 const root=path.resolve(__dirname,'..');
 
 // Regenerate the derived index and small metadata shards in the test workspace.
@@ -27,7 +27,7 @@ assert.equal(fs.statSync(path.join(root,'catalog-index.json')).size<256*1024,tru
 assert.equal(fs.statSync(path.join(root,indexManifest.initial.file)).size<64*1024,true,'The first 50 records must fit in a lightweight initial index');
 assert(manifest.parts.every(part=>part.bytes<=MAX_PART_BYTES),'Metadata shards must stay below 256 KiB');
 assert(manifest.content_parts.every(part=>part.bytes<=MAX_CONTENT_PART_BYTES),'Code shards must stay below 256 KiB');
-assert(indexManifest.parts.every(part=>part.bytes<=512*1024),'Compact index pages must stay bounded');
+assert(indexManifest.parts.every(part=>part.bytes<=MAX_INDEX_PART_BYTES),'Compact index pages must stay bounded');
 assert.equal(manifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
 assert.equal(indexManifest.initial.count+indexManifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
 assert.equal(indexManifest.facets.stats.total,catalog.length);
