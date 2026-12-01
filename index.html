@@ -1314,7 +1314,7 @@ function copyCode(confirmed=false){
   }).catch(()=>showToast('No se pudo copiar. Selecciona el código y cópialo manualmente.'));
 }
 
-function closeModal(){ window.RCCScriptReview?.cancel(); window.RCCStopScriptVideo?.(); modal.classList.remove('open'); document.body.style.overflow=''; modalReturnFocus?.focus(); }
+function closeModal(){ scriptOpenSequence++; window.RCCScriptReview?.cancel(); window.RCCStopScriptVideo?.(); modal.classList.remove('open'); document.body.style.overflow=''; modalReturnFocus?.focus(); }
 modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !authModal.classList.contains('open')) closeModal(); });
 
