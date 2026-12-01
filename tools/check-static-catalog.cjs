@@ -43,8 +43,11 @@ const assertBrowserCatalog=loaded=>{
   }
   for(let i=0;i<loaded.length;i++){
     const actual={...loaded[i]},expected={...expectedLoaded[i]};
-    delete actual.content_file;delete actual.content_hash;delete expected.code;
-    if(typeof expectedLoaded[i].code==='string')assert.equal(typeof actual.code,'undefined','Script code must stay out of the metadata response');
+    delete actual.content_file;delete actual.content_hash;
+    if(typeof expectedLoaded[i].code==='string'){
+      assert.equal(typeof actual.code,'undefined','Script code must stay out of the metadata response');
+      delete expected.code;
+    }
     assert.deepEqual(plain(actual),expected);
   }
 };
