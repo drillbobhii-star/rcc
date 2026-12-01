@@ -106,7 +106,7 @@
       credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       await supabaseClient.auth.signOut().catch(() => {});
       window.location.replace("/index.html");
       throw new Error(data.error || "Acceso denegado.");
