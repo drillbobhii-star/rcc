@@ -46,10 +46,10 @@
   function avatarCandidates(user) {
     const candidates = [];
     if (user.avatar_url) candidates.push(user.avatar_url);
-    if (user.roblox_id && /^\\d+$/.test(String(user.roblox_id))) {
+    if (user.roblox_id && /^\d+$/.test(String(user.roblox_id))) {
       candidates.push("https://www.roblox.com/headshot-thumbnail/image?userId=" + encodeURIComponent(String(user.roblox_id)) + "&width=150&height=150&format=png");
     }
-    if (user.discord_id && /^\\d+$/.test(String(user.discord_id)) && user.discord_avatar_hash && /^(?:a_)?[a-f0-9]{32}$/i.test(String(user.discord_avatar_hash))) {
+    if (user.discord_id && /^\d+$/.test(String(user.discord_id)) && user.discord_avatar_hash && /^(?:a_)?[a-f0-9]{32}$/i.test(String(user.discord_avatar_hash))) {
       const extension = String(user.discord_avatar_hash).startsWith("a_") ? "gif" : "png";
       candidates.push("https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(user.discord_id)) + "/" + user.discord_avatar_hash + "." + extension + "?size=128");
     }
