@@ -1,0 +1,37 @@
+name: RCC Lazy Catalog Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "assets/catalog-loader.js"
+      - "tools/catalog-store.cjs"
+      - "tools/check-static-catalog.cjs"
+      - "tools/check-catalog.cjs"
+      - "scripts.json"
+      - "catalog/**"
+      - "catalog-content/**"
+      - ".github/workflows/catalog-lazy-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out RCC
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate catalog structure, full browser load and lazy content cache
+        run: node tools/check-static-catalog.cjs
+
+      - name: Validate all script records
+        run: node tools/check-catalog.cjs
