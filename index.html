@@ -1314,6 +1314,23 @@ async function openScript(s){
   currentCopiedId = s.id;
   const openSequence = ++scriptOpenSequence;
   window.rccRequiresLogin = window.rccCodeLocked?.(s) || false;
+  if(s.__detailsLoaded!==true){
+    modalTitle.textContent=s.name||'Cargando ficha…';
+    modalBody.innerHTML='<div class="empty" role="status" style="padding:32px 16px;text-align:center"><strong>Preparando ficha…</strong><p style="margin-top:8px;color:var(--muted)">Descargando únicamente los metadatos de este grupo de scripts.</p></div>';
+    modal.classList.add('open');
+    document.body.style.overflow='hidden';
+    modal.querySelector('.close')?.focus();
+    try{
+      await window.RCCCatalogLoader.loadMetadata(s);
+    }catch(error){
+      if(openSequence!==scriptOpenSequence||currentCopiedId!==s.id)return;
+      console.error('No se pudieron cargar los metadatos del script:',error);
+      modalBody.innerHTML='<div class="empty" role="alert" style="padding:32px 16px;text-align:center"><strong>No se pudo cargar esta ficha.</strong><p style="margin:8px 0 16px;color:var(--muted)">Comprueba tu conexión e inténtalo otra vez.</p><button id="retryScriptMetadata" class="btn btn-primary" type="button">Reintentar</button></div>';
+      document.getElementById('retryScriptMetadata').onclick=()=>openScript(s);
+      return;
+    }
+    if(openSequence!==scriptOpenSequence||currentCopiedId!==s.id)return;
+  }
   const sourceCandidate = s.source_url || s.compatibility?.sources?.find(value => typeof value === 'string' && value.startsWith('https://')) || s.review?.source || '';
   let sourceHref = '';
   try { const candidate = new URL(sourceCandidate); if (candidate.protocol === 'https:' && !candidate.username && !candidate.password) sourceHref = candidate.href; } catch {}
@@ -1487,9 +1504,17 @@ window.rccOpenNotificationScript=id=>{
   const script=scripts.find(row=>row.id===String(id));
   if(script)openScript(script);else showToast('Este script ya no está disponible en el catálogo.');
 };
-function openSharedScript(){
-  const id = new URLSearchParams(location.hash.slice(1)).get('script');
-  const s = scripts.find(s=>s.id===id); if(s) openScript(s);
+async function openSharedScript(){
+  const id=new URLSearchParams(location.hash.slice(1)).get('script');
+  if(!id)return;
+  let script=scripts.find(item=>item.id===id);
+  if(!script&&!catalogIndexComplete){
+    try{
+      await ensureCompleteCatalogIndex();
+      script=scripts.find(item=>item.id===id);
+    }catch{return;}
+  }
+  if(script)openScript(script);
 }
 window.addEventListener('hashchange',openSharedScript);
 document.getElementById('tagFilter').onchange = render;
@@ -1575,6 +1600,7 @@ window.RCCNavigation = {
   recommend: (query='') => getNavigationSearchIndex().recommend(query),
   assistantSubjects: () => [...new Set(scripts.map(script => script.name).filter(Boolean))],
   script: id => scripts.find(script => script.id === id),
+  loadScript: async id => {if(!catalogIndexComplete)await ensureCompleteCatalogIndex();return scripts.find(script=>script.id===id)||null;},
   section: selectSection
 };
 document.getElementById('libraryTab').onclick=()=>selectSection('all');
