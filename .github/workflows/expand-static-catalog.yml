@@ -176,6 +176,7 @@ jobs:
           delete-branch: true
           add-paths: |
             catalog/
+            catalog-content/
             scripts.json
             functions/api/lib/catalog-ids.json
           commit-message: "chore: expand RCC catalog with fresh scripts and Java examples"
