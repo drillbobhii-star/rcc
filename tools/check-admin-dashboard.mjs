@@ -28,7 +28,7 @@ assert.doesNotMatch(api, /rcc_kofi_events|rcc_vip_memberships|RCC_VIP_API_URL|is
 assert.match(migration, /ADD COLUMN IF NOT EXISTS is_creator boolean/);
 assert.match(migration, /ADD COLUMN IF NOT EXISTS has_banner boolean/);
 assert.match(html, /admin-premium\.css/);
-assert.match(html, /admin-dashboard\\.js\\?v=8/);
+assert.match(html, /admin-dashboard\.js\?v=8/);
 assert.match(api, /capabilities: \{ isCreator: true, hasBanner: true \}/);
 assert.match(api, /\[field\]: value/);
 assert.match(client, /renderSwitch\(user, "is_creator", "Creator", !dashboard\.capabilities\.isCreator\)/);
