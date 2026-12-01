@@ -25,7 +25,7 @@
     $('rccNeoWelcomeOne').hidden = true;
     $('rccNeoWelcomeTwo').hidden = false;
     welcome?.setAttribute('aria-labelledby', 'rccNeoWelcomeStepTwoTitle');
-    $('rccNeoWelcomeTwo button[data-rcc-welcome-enter]')?.focus({ preventScroll: true });
+    $('rccNeoWelcomeTwo')?.querySelector('button[data-rcc-welcome-enter]')?.focus({ preventScroll: true });
   }
   function goHome() {
     closeWelcome(false);
