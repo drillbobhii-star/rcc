@@ -605,7 +605,7 @@
       if (IS_SOCIAL_VIEW && activeSession?.user?.id) void loadSocialSuggestions();
     }
   };
-  $('wbCommunity')?.addEventListener('click', () => { void open(); });
+  if (IS_SOCIAL_VIEW) $('wbCommunity')?.addEventListener('click', () => { void open(); });
 
   // Auth is checked before any directory query. The initial session check does
   // not fetch profiles; profile data is loaded only while the panel is open.
