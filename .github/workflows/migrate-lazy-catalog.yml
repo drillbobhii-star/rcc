@@ -5,10 +5,15 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/migrate-lazy-catalog.yml"
       - "tools/catalog-store.cjs"
+      - "scripts.json"
+      - "catalog/**"
+      - "catalog-content/**"
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: rcc-catalog-writer
@@ -53,7 +58,9 @@ jobs:
           node tools/check-static-catalog.cjs
           node tools/check-catalog.cjs
 
-      - name: Commit the migrated catalog
+      - name: Open a reviewable catalog migration pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -62,5 +69,19 @@ jobs:
             echo "Catalog already uses the lazy format."
             exit 0
           fi
+
+          BRANCH="automation/catalog-lazy-migration"
+          git checkout -B "$BRANCH"
           git commit -m "perf(catalog): split metadata and lazy script content"
-          git push origin main
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          EXISTING_PR="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updated existing catalog migration PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "perf(catalog): publish lazy catalog format v2" \
+              --body "## Migración del catálogo RCC\n\n- Separa los metadatos del código fuente de los 54k+ scripts.\n- Mantiene todos los IDs y el contenido original.\n- Verifica checksums, recuentos y compatibilidad del lector antes de proponer el cambio.\n- Permite que el navegador cargue el código solo al abrir una ficha.\n\nEsta migración se propone mediante PR para respetar la protección de `main`."
+          fi
