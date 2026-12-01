@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
+const path = require('node:path');
 
-const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const read = (file) => readFileSync(path.resolve(__dirname, file), 'utf8');
 const html = read('../index.html');
 const personalization = read('../assets/personalization.js');
 const neo = read('../assets/rcc-neo.css');
