@@ -1,5 +1,5 @@
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const html = read('../index.html');
