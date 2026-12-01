@@ -20,6 +20,7 @@
   const description = root.querySelector('p');
   const label = root.querySelector('label');
   if (!heading || !description || !label) return;
+  root.classList.add('rcc-profile-directory-content');
 
   const FIELDS = 'user_id,display_name,avatar_url,bio,roblox_username,roblox_id,show_roblox,banner_url,is_creator,created_at';
   const PAGE_SIZE = 24;
@@ -579,6 +580,10 @@
     if (typeof panel.close === 'function' && panel.open) panel.close();
     else panel.removeAttribute('open');
   }
+
+  document.querySelectorAll('[data-open-profiles]').forEach(button => {
+    button.addEventListener('click', () => { void open(); });
+  });
 
   closePanel.addEventListener('click', close);
   panel.addEventListener('click', event => {
