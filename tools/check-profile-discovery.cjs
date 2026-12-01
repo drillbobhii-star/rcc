@@ -64,7 +64,7 @@ const assert=require('node:assert/strict');
   failed=true;await input.fill('error');await page.locator('#wbProfileSuggestions').getByText('No se pudieron cargar los nombres.',{exact:true}).waitFor();
   failed=false;await page.locator('#wbProfileSuggestions').getByRole('button',{name:'Reintentar',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('#wbProfileSuggestions [role=option]').length===8);
   await page.setViewportSize({width:390,height:844});assert(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)));
-  await page.locator('[data-social-nav=home]').click();assert(await page.locator('.social-mobile-brand .rcc-monogram').isVisible());
+  await page.locator('[data-social-nav=home]').click();assert(await page.locator('.social-mobile-brand .rcc-monogram').isVisible());assert(!(await page.evaluate(()=>document.body.classList.contains('rcc-directory-open'))),'Social home navigation must close the directory view');
   await page.locator('.social-more').click();await page.getByRole('button',{name:'Ejecutores compatibles',exact:true}).click();await page.locator('#executorDrawer[open]').waitFor();
   assert.deepEqual(errors,[]);assert(queries.some((url,index)=>index>1));
   await page.keyboard.press('Escape');await page.screenshot({path:'/tmp/rcc-mobile.png'});
