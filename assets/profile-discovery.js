@@ -10,14 +10,40 @@
   input.placeholder='Buscar nombre o usuario de Roblox…';input.autocomplete='off';input.setAttribute('aria-controls','wbProfileSuggestions');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
   let view='all',saved=new Set(),ready=false,revision=0,timer,controller,suggestionsRevision=0,suggestedProfiles=[];
   const quickBox=$('wbProfileSuggestions');
-  let page=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
+  const PROFILE_PAGE_SIZE=500;
+  let page=0,totalProfiles=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
   const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
   const searchTerm=()=>input.value.trim().replace(/[^\p{L}\p{N}\s@._\-]/gu,'').replace(/^@/,'').slice(0,80).replace(/_/g,'\\_');
   function matchingQuery(sb){let q=publicQuery(sb).order('is_creator',{ascending:false}).order('display_name').order('user_id');const term=searchTerm();if(term)q=q.or('display_name.ilike.%'+term+'%,and(show_roblox.eq.true,roblox_username.ilike.%'+term+'%)');return q;}
   const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
   async function preferences(body){const r=await fetch('/api/workbench',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw Error('No se pudieron cargar tus perfiles guardados.');return r.json();}
   const prefs=preferences().then(data=>{saved=new Set(data.profiles||[]);ready=true;}).catch(()=>{});
-  function avatar(profile){const img=make('img');img.alt='';img.loading='lazy';img.width=52;img.height=52;try{const u=new URL(profile.avatar_url);img.src=u.protocol==='https:'?u.href:'/assets/default-avatar.svg';}catch{img.src='/assets/default-avatar.svg';}img.onerror=()=>{img.onerror=null;img.src='/assets/default-avatar.svg';};return img;}
+  function avatar(profile){
+    const img=make('img');img.alt='';img.loading='lazy';img.width=52;img.height=52;
+    const fallback='/assets/default-avatar.svg';
+    let triedRoblox=false;
+    const useRobloxFallback=async()=>{
+      const id=String(profile.roblox_id||'');
+      const numericId=id.length>0&&Array.from(id).every(char=>char>='0'&&char<='9');
+      if(triedRoblox||!numericId){img.onerror=null;img.src=fallback;return;}
+      triedRoblox=true;
+      try{
+        const endpoint='https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds='+encodeURIComponent(id)+'&size=150x150&format=Png&isCircular=false';
+        const response=await fetch(endpoint,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});
+        if(!response.ok)throw new Error('Roblox thumbnail unavailable');
+        const result=await response.json();
+        const url=result?.data?.[0]?.imageUrl;
+        if(result?.data?.[0]?.state!=='Completed'||typeof url!=='string'||url.indexOf('https://')!==0)throw new Error('Roblox avatar unavailable');
+        img.onerror=()=>{img.onerror=null;img.src=fallback;};
+        img.src=url;
+      }catch{img.onerror=null;img.src=fallback;}
+    };
+    img.onerror=()=>{void useRobloxFallback();};
+    let source='';
+    try{const url=new URL(profile.avatar_url||'');if(url.protocol==='https:')source=url.href;}catch{}
+    if(source)img.src=source;else void useRobloxFallback();
+    return img;
+  }
   function hideQuickSuggestions(){if(!quickBox)return;quickBox.hidden=true;input.setAttribute('aria-expanded','false');clearTimeout(quickTimer);quickController?.abort();quickRevision++;quickLoading=false;}
   function showQuickSuggestions(){if(!quickBox)return;quickBox.hidden=false;input.setAttribute('aria-expanded','true');loadQuickSuggestions();}
   async function loadQuickSuggestions(append=false){
@@ -49,7 +75,7 @@
     save.onclick=async()=>{save.disabled=true;try{const data=await preferences({toggleProfile:profile.user_id});saved=new Set(data.profiles||[]);ready=true;document.querySelectorAll('[data-profile-save]').forEach(b=>{const selected=saved.has(b.dataset.profileSave);b.textContent=selected?'Guardado':'Guardar';b.setAttribute('aria-pressed',String(selected));});if(view==='saved')loadProfiles();}catch{(compact?$('socialSuggestionStatus'):status).textContent='No se pudo guardar el perfil. Inténtalo de nuevo.';}finally{save.disabled=false;}};
     card.append(photo,identity);if(!compact){card.append(make('p',profile.bio||'Un espacio para compartir ideas y descubrir código.','social-person-bio'));const visit=make('button','Ver perfil','social-person-visit');visit.type='button';visit.onclick=()=>openProfile(profile);card.append(visit);}card.append(save);return card;
   }
-  const publicQuery=sb=>sb.from('rcc_public_profiles').select(fields);
+  const publicQuery=sb=>sb.from('rcc_public_profiles').select(fields,{count:'exact'});
   async function getSessionId(sb){try{return (await sb.auth.getSession()).data.session?.user?.id;}catch{return null;}}
   function skeleton(target,count){target.replaceChildren(...Array.from({length:count},()=>make('div',null,'social-skeleton')));target.setAttribute('aria-busy','true');}
   async function loadProfiles(append=false){
@@ -64,11 +90,15 @@
         if(!saved.size){box.replaceChildren();status.textContent='Todavía no guardaste perfiles.';return;}
         q=q.in('user_id',[...saved]);
       }
-      const {data,error}=await q.range(page*48,page*48+48).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+      const {data,error,count}=await q.range(page*PROFILE_PAGE_SIZE,page*PROFILE_PAGE_SIZE+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
       if(rev!==revision)return;if(error)throw error;
-      const profiles=(data||[]).slice(0,48);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
-      more.hidden=(data||[]).length<=48;
-      status.textContent=box.children.length?'Usuarios registrados · '+box.children.length+(more.hidden?'':' · Hay más perfiles disponibles'):'No encontramos personas con esos filtros.';
+      const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
+      const shown=box.querySelectorAll('.social-person-card').length;
+      const hasMore=Number.isInteger(count)?shown<count:(data||[]).length>PROFILE_PAGE_SIZE;
+      const remaining=Number.isInteger(count)?Math.max(0,count-shown):null;
+      more.hidden=!hasMore;
+      more.textContent=hasMore?'Cargar más perfiles'+(remaining===null?'':' ('+remaining+' restantes)'):'Cargar más perfiles';
+      status.textContent=shown?(Number.isInteger(count)?'Mostrando '+shown+' de '+count+' usuarios registrados'+(remaining?' · '+remaining+' pendientes':''):'Usuarios registrados · '+shown+(hasMore?' · Hay más perfiles disponibles':'')):'No encontramos personas con esos filtros.';
     }catch(error){if(rev===revision){if(!append)box.replaceChildren();else{more.hidden=false;more.textContent='Reintentar cargar más perfiles';}const missingView=error?.code==='PGRST205'||/rcc_public_profiles|schema cache|does not exist/i.test(error?.message||'');status.textContent=missingView?'Falta aplicar en Supabase la migración 20261118150000_secure_public_profile_directory.sql. Después pulsa Actualizar.':'No se pudieron cargar los perfiles. Pulsa Actualizar para reintentar.';}}
     finally{if(rev===revision){box.setAttribute('aria-busy','false');more.disabled=false;}}
   }
