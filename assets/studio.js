@@ -1,6 +1,8 @@
 /* Navigation and a deterministic library helper. No generated code or AI responses. */
 (() => {
   const $ = id => document.getElementById(id);
+  // The Studio shell is an explicit alternate view, never the default catalog UI.
+  if (new URLSearchParams(window.location.search).get('view') !== 'studio') return;
   document.body.classList.add('studio-layout');
   const nav = document.createElement('nav');
   nav.className = 'studio-dock';
@@ -107,7 +109,7 @@
     trending: () => {window.RCCNavigation.section('all',{view:'trending'});reply('Tendencias muestra las copias y descargas registradas. Puede estar vacía si todavía no hay actividad.');$('catalogHeading').scrollIntoView({block:'start'});},
     updates: () => {window.RCCNavigation.section('all',{view:'updates'});reply('Estas son las fichas de la actualización del catálogo. Consulta sus cambios al abrirlas.');$('catalogHeading').scrollIntoView({block:'start'});},
     motion: () => goCatalog('Movimiento RCC','web'),
-    compatibility: () => {location.href='compatibilidad.html';}, guide: () => {hideAssistant();$('welcomeHelp').click();},
+    compatibility: () => {location.href='compatibilidad.html';}, guide: () => {hideAssistant();window.RCCGuidedTour?.open?.();},
     clear: () => {$('resetFilters').click();reply('Filtros y búsqueda limpiados. Puedes empezar de nuevo.');},
     top: () => {window.scrollTo({top:0,behavior:'instant'});reply('Estás al principio de RCC. El panel superior abre cada espacio.');},
     help: () => {reply('Puedo explicar la actualización, loadstring y HttpGet, mostrar los ejecutores y las precauciones de descarga, sugerir preguntas, buscar, recomendar fichas y abrir filtros, personalización, herramientas, recientes, favoritos o tendencias. Para soporte detallado, abre el Centro de ayuda.');}
