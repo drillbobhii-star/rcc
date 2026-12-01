@@ -8,6 +8,7 @@ const MAX_CONTENT_PART_BYTES=256*1024;
 const PART_PATTERN=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 const CONTENT_PART_PATTERN=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 const INDEX_PART_SIZE=500;
+const MAX_INDEX_PART_BYTES=384*1024;
 const INITIAL_INDEX_SIZE=50;
 const INDEX_PART_PATTERN=/^catalog-index\/part-\d{3,}-[a-f0-9]{16}\.json$/;
 
@@ -97,9 +98,21 @@ function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defa
     return descriptor;
   }
   const initial=writePart(ordered.slice(0,INITIAL_INDEX_SIZE),1);
-  for(let offset=INITIAL_INDEX_SIZE;offset<ordered.length;offset+=INDEX_PART_SIZE){
-    writePart(ordered.slice(offset,offset+INDEX_PART_SIZE),indexParts.length+1);
+  let page=[],pageBytes=2;
+  function flushPage(){
+    if(!page.length)return;
+    writePart(page,indexParts.length+1);
+    page=[];pageBytes=2;
   }
+  for(const row of ordered.slice(INITIAL_INDEX_SIZE)){
+    const rowBytes=Buffer.byteLength(JSON.stringify(row));
+    if(rowBytes+2>MAX_INDEX_PART_BYTES)throw Error('Catalog index entry exceeds the part limit: '+row.id);
+    const nextBytes=pageBytes+rowBytes+(page.length?1:0);
+    if(page.length&&(page.length>=INDEX_PART_SIZE||nextBytes>MAX_INDEX_PART_BYTES))flushPage();
+    if(page.length)pageBytes++;
+    page.push(row);pageBytes+=rowBytes;
+  }
+  flushPage();
   const allFacets={
     platforms:countValues(rows,row=>row.platform),
     sections:countValues(rows,row=>row.platform==='roblox'&&row.compatibility?.verification==='source-imported'?'studio':(row.catalog_section||'all')),
@@ -300,4 +313,4 @@ function writeCatalog(rows,root=defaultRoot){
   return manifest;
 }
 
-module.exports={readCatalog,writeCatalog,writeCatalogIndex,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES,INDEX_PART_SIZE,INITIAL_INDEX_SIZE};
+module.exports={readCatalog,writeCatalog,writeCatalogIndex,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES,INDEX_PART_SIZE,MAX_INDEX_PART_BYTES,INITIAL_INDEX_SIZE};
