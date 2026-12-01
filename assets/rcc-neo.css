@@ -465,7 +465,7 @@ body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .auth-controls .btn
 }
 body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .catalog-free{color:#b9c5e2;font-size:10px}
 body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-workspace{
-  display:grid;grid-template-columns:minmax(0,1fr) 292px;align-items:start;gap:20px;
+  display:grid;grid-template-columns:minmax(0,1fr) 312px;align-items:start;gap:20px;
   max-width:1660px;margin:0 auto;
 }
 body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-center{
@@ -761,7 +761,7 @@ body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-rail-direc
 }
 body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-mobilebar{display:none}
 @media(max-width:1280px){
-  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-workspace{grid-template-columns:minmax(0,1fr) 260px;gap:15px}
+  body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-workspace{grid-template-columns:minmax(0,1fr) 280px;gap:15px}
   body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .main{padding-left:17px;padding-right:17px}
   body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .rcc-neo-live-stats .stat{padding:13px}
   body[data-rcc-theme="forge"].rcc-neo-ui.rcc-neo-layout-ready .grid#scripts{grid-template-columns:repeat(2,minmax(0,1fr))}
