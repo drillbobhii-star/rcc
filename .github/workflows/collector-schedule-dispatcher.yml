@@ -69,25 +69,55 @@ jobs:
               return;
             }
 
-            for (const id of selected) {
+            // All catalog writers share one concurrency group. GitHub permits only
+            // one running and one pending run per group; dispatching three at once
+            // can cancel a pending child. Keep a durable queue and dispatch one writer
+            // per 15-minute dispatcher tick.
+            const queueSignature = selected.join(",");
+            let pending = config.dispatchQueueSignature === queueSignature && Array.isArray(config.pendingCollectors)
+              ? config.pendingCollectors.filter(id => selected.includes(id))
+              : [...selected];
+            if (!pending.length) pending = [...selected];
+
+            // Check every writer, not only selected ones: manual runs and the
+            // occasional direct schedule must not overlap a queued catalog write.
+            const busy = [];
+            for (const id of Object.keys(allowed)) {
               const workflow = allowed[id].workflow;
-              const active = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "in_progress", per_page: 1 });
-              const queued = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "queued", per_page: 1 });
-              if (active.data.total_count || queued.data.total_count) {
-                const retryAt = new Date(now + 15 * 60 * 1000).toISOString();
-                const updated = { ...config, nextRunAt: retryAt };
-                await github.rest.actions.updateRepoVariable({ owner, repo, name: variableName, value: JSON.stringify(updated) });
-                core.info(workflow + " ya está en cola o ejecutándose; se reintentará en el siguiente intervalo de 15 minutos.");
-                return;
-              }
+              const [active, queued] = await Promise.all([
+                github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "in_progress", per_page: 1 }),
+                github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "queued", per_page: 1 })
+              ]);
+              if (active.data.total_count || queued.data.total_count) busy.push(workflow);
             }
 
-            for (const id of selected) {
-              const item = allowed[id];
-              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: item.workflow, ref: "main", inputs: item.inputs });
-              core.info("Despachado: " + item.workflow);
+            if (busy.length) {
+              const retryAt = new Date(now + 15 * 60 * 1000).toISOString();
+              const updated = {
+                ...config,
+                dispatchQueueSignature: queueSignature,
+                pendingCollectors: pending,
+                nextRunAt: retryAt
+              };
+              await github.rest.actions.updateRepoVariable({ owner, repo, name: variableName, value: JSON.stringify(updated) });
+              core.info("Catálogo ocupado (" + busy.join(", ") + "). Se conserva la cola y se reintentará en: " + retryAt);
+              return;
             }
 
-            const updated = { ...config, lastRunAt: new Date(now).toISOString(), nextRunAt: new Date(now + interval * 60 * 1000).toISOString() };
+            const id = pending[0];
+            const item = allowed[id];
+            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: item.workflow, ref: "main", inputs: item.inputs });
+
+            const remaining = pending.slice(1);
+            const nextDelayMinutes = remaining.length ? 15 : interval;
+            const updated = {
+              ...config,
+              dispatchQueueSignature: queueSignature,
+              pendingCollectors: remaining,
+              lastDispatchedCollector: id,
+              lastDispatchedAt: new Date(now).toISOString(),
+              ...(remaining.length ? {} : { lastRunAt: new Date(now).toISOString() }),
+              nextRunAt: new Date(now + nextDelayMinutes * 60 * 1000).toISOString()
+            };
             await github.rest.actions.updateRepoVariable({ owner, repo, name: variableName, value: JSON.stringify(updated) });
-            core.notice("Recolectores iniciados: " + selected.join(", ") + ". Próxima comprobación programada: " + updated.nextRunAt);
+            core.notice("Recolector despachado: " + id + " (" + item.workflow + "). Pendientes: " + (remaining.join(", ") || "ninguno") + ". Próxima comprobación: " + updated.nextRunAt);
