@@ -16,8 +16,7 @@ on:
         required: false
         type: boolean
         default: true
-  schedule:
-    - cron: "23 */6 * * *"
+  # Automated runs are coordinated by collector-schedule-dispatcher.yml.
 
 permissions:
   contents: write
@@ -50,7 +49,7 @@ jobs:
         env:
           RCC_BULK_MAX_PAGES: ${{ inputs.max_pages || '200' }}
           RCC_BULK_TARGET: ${{ inputs.target || '0' }}
-          RCC_BULK_IMPORT_INCLUDE_CODE: ${{ (github.event_name == 'schedule' || inputs.include_code == true) && '1' || '0' }}
+          RCC_BULK_IMPORT_INCLUDE_CODE: ${{ inputs.include_code == true && '1' || '0' }}
           RCC_BULK_DELAY_MS: "1000"
           RSCRIPTS_API_KEY: ${{ secrets.RSCRIPTS_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
