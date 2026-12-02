@@ -26,6 +26,9 @@ assert.throws(() => obfuscate(samples.lua, 'python', { profile: 'strong' }), /pa
 assert.throws(() => obfuscate('print(1)', 'lua', { profile: 'strong' }), /No se pudo confirmar/);
 assert.doesNotThrow(() => obfuscate('print(1)', 'lua', { profile: 'strong', confirmUnknown: true }));
 
+const light = obfuscate('local value = "keep"; -- remove me\nprint(value)', 'lua', { profile: 'light', confirmUnknown: true });
+assert.ok(light.includes('"keep"'), 'light profile must preserve source strings');
+assert.doesNotMatch(light, /remove me/, 'light profile must remove non-functional comments');
 const lua = obfuscate('local n = 120 -- comment\nprint("RCC")', 'lua', { profile: 'strong' });
 assert.match(lua, /0x78/);
 assert.doesNotMatch(lua, /comment/);
