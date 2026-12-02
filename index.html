@@ -1901,6 +1901,7 @@ function inspect() {
     : '';
   $('switchLanguage').textContent = detected !== 'unknown' ? 'Cambiar a ' + names[detected] : 'Usar lenguaje detectado';
   $('unknownLanguage').hidden = !source.trim() || detected !== 'unknown';
+  updateProfileDescription();
   return { mismatch, selected };
 }
 function selectLanguage(value) {
@@ -1918,8 +1919,17 @@ function updateProfileDescription() {
     strong:'Aplica el perfil equilibrado y transforma algunos enteros seguros. No altera nombres de funciones ni APIs.',
     custom:'Activa solo los refuerzos que necesitas. Las construcciones especiales y directivas se conservan.'
   };
+  const languageNotes = {
+    lua:'Lua / Luau: transforma cadenas entre comillas y enteros seguros; conserva cadenas largas y plantillas.',
+    javascript:'JavaScript: transforma cadenas simples y comentarios; conserva regex y plantillas. No convierte números.',
+    typescript:'TypeScript: transforma cadenas simples y comentarios; conserva regex, plantillas y directivas. No convierte números.',
+    python:'Python: transforma cadenas simples y comentarios; conserva cadenas raw, f-strings y triples, además del shebang y la codificación.',
+    java:'Java: transforma cadenas ordinarias, comentarios y enteros seguros; conserva caracteres y bloques de texto.',
+    csharp:'C#: transforma cadenas ordinarias, comentarios y enteros seguros; conserva cadenas interpoladas, verbatim y raw.',
+    kotlin:'Kotlin: transforma cadenas ordinarias, comentarios y enteros seguros; conserva cadenas triples e interpoladas.'
+  };
   const profile = $('securityLevel').value;
-  $('profileDescription').textContent = descriptions[profile] || descriptions.balanced;
+  $('profileDescription').textContent = (descriptions[profile] || descriptions.balanced) + ' ' + (languageNotes[language] || 'Pega código para detectar el lenguaje y ver sus métodos compatibles.');
   $('customOptions').hidden = profile !== 'custom';
 }
 $('securityLevel').onchange = () => { invalidate(); updateProfileDescription(); inspect(); };
