@@ -24,11 +24,11 @@ on:
         description: Minimum pause between source requests in milliseconds
         required: true
         default: "1200"
-  schedule:
-    - cron: "17 1 * * *"
+  # Automated runs are coordinated by collector-schedule-dispatcher.yml.
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: rcc-catalog-writer
@@ -86,15 +86,31 @@ jobs:
           console.log('Catalog verified:', rows.length, 'entries;', manifest.parts.length, 'parts.');
           NODE
 
-      - name: Commit validated catalog additions
-        if: github.event_name == 'schedule' || inputs.apply == true
+      - name: Open a reviewable public-source import pull request
+        if: inputs.apply == true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add scripts.json catalog/ catalog-content/ functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
-            echo "No accepted new public sources to commit."
+            echo "No accepted new public sources to propose."
             exit 0
           fi
+
+          BRANCH="automation/public-sources-import"
+          git checkout -B "$BRANCH"
           git commit -m "chore(catalog): import configured public Lua sources"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          EXISTING_PR="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updated existing public-source import PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(catalog): import configured public Lua sources" \
+              --body "## Importación de fuentes públicas configuradas\n\n- Añade únicamente entradas aceptadas por los filtros y validaciones del recolector.\n- Verifica IDs únicos, manifiesto y particiones antes de publicar.\n- Propone los cambios mediante Pull Request; nunca escribe directamente en `main`.\n\nRevisar los checks y el origen/licencia de las entradas antes de fusionar."
+          fi
