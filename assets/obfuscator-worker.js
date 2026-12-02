@@ -1,5 +1,13 @@
 import { obfuscate } from './code-engine.js';
-self.onmessage = ({data}) => {
-  try { self.postMessage({result: obfuscate(data.code, data.language, data.method, data.reinforce)}); }
-  catch (error) { self.postMessage({error: error.message || 'No se pudo procesar el código. Reduce el tamaño si tu dispositivo no tiene suficiente memoria.'}); }
+
+self.onmessage = ({ data }) => {
+  try {
+    const options = data.options || data.method || 'combined';
+    const result = obfuscate(data.code, data.language, options, data.reinforce || false);
+    self.postMessage({ result });
+  } catch (error) {
+    self.postMessage({
+      error: error?.message || 'No se pudo procesar el código. Comprueba la sintaxis y el tamaño del archivo.'
+    });
+  }
 };
