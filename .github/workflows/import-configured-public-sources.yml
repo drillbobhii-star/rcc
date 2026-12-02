@@ -27,6 +27,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: rcc-catalog-writer
@@ -84,15 +85,31 @@ jobs:
           console.log('Catalog verified:', rows.length, 'entries;', manifest.parts.length, 'parts.');
           NODE
 
-      - name: Commit validated catalog additions
-        if: github.event_name == 'schedule' || inputs.apply == true
+      - name: Open a reviewable public source import pull request
+        if: github.event_name == 'workflow_dispatch' && inputs.apply == true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add scripts.json catalog/ catalog-content/ functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
-            echo "No accepted new public sources to commit."
+            echo "No accepted new public sources to propose."
             exit 0
           fi
+
+          BRANCH="automation/public-sources-import"
+          git checkout -B "$BRANCH"
           git commit -m "chore(catalog): import configured public Lua sources"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          EXISTING_PR="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updated existing public sources import PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(catalog): import configured public Lua sources" \
+              --body "## Importación de fuentes públicas configuradas\\n\\n- Añade únicamente fuentes HTTPS permitidas por la lista de hosts configurados.\\n- Valida integridad, IDs duplicados y particiones antes de proponer cambios.\\n- Publica mediante Pull Request; nunca modifica main directamente.\\n\\nRevisar los checks antes de fusionar."
+          fi
