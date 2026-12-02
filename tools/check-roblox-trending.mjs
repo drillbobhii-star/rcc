@@ -22,7 +22,7 @@ assert.ok(!ui.includes('const hiddenTargets = ["catalogNews", "codeCompare", "ac
 assert.ok(!ui.includes("Math.random") && !ui.includes("copias estimadas") && !ui.includes("descargas estimadas"), "Trends must not fabricate metrics");
 assert.ok(styles.includes(".rcc-trend-game"), "Missing trends card styles");
 assert.ok(html.includes("assets/roblox-trends.js"), "Trends script is not loaded");
-assert.ok(html.includes('id="updatesTab" type="button" aria-pressed="false" hidden'), "The old Novedades tab should stay removed from navigation");
+assert.ok(!html.includes('id="updatesTab"'), "The old Novedades tab must be removed from the page");
 assert.ok(html.includes('id="studioTab"'), "Roblox Studio category is missing");
 assert.ok(html.includes("studioOnly=options.studio===true"), "Roblox Studio filter is not wired");
 const loader = await readFile(new URL("../assets/catalog-loader.js", import.meta.url), "utf8");
