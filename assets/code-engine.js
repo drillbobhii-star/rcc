@@ -138,7 +138,7 @@ function encodeLiteral(token,language){
   if(language==='kotlin'&&body.includes('$'))return token.text;
   for(const ch of body){
     const cp=ch.codePointAt(0);
-    if(cp===10||cp===13||cp<32){out+=ch;continue;}
+    if(cp===10||cp===13||cp<32||cp===0x2028||cp===0x2029){out+=ch;continue;}
     if(language==='lua') out+=cp<127?'\\'+String(cp).padStart(3,'0'):ch;
     else if(language==='javascript'||language==='typescript') out+=cp<=255?'\\x'+cp.toString(16).padStart(2,'0'):cp<=65535?'\\u'+cp.toString(16).padStart(4,'0'):(()=>{const n=cp-65536;return '\\u'+(0xD800+(n>>10)).toString(16)+'\\u'+(0xDC00+(n&1023)).toString(16);})();
     else if(language==='python') out+=cp<=255?'\\x'+cp.toString(16).padStart(2,'0'):cp<=65535?'\\u'+cp.toString(16).padStart(4,'0'):'\\U'+cp.toString(16).padStart(8,'0');
@@ -166,7 +166,7 @@ function banner(language){
   return '/* '+message+' */';
 }
 function addBanner(source,language){
-  const stamp=banner(language); if(source.includes(stamp))return source;
+  const stamp=banner(language); if(source.split(/\r?\n/,4).some(line=>line.trim()===stamp))return source;
   const lines=source.match(/.*(?:\r\n|\n|$)/g)||[]; let offset=0;
   if(lines[0]?.startsWith('#!'))offset+=lines[0].length;
   if(language==='python'){
