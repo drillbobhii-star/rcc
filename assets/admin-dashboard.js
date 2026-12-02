@@ -497,10 +497,13 @@
     state.className = "pill " + (schedule.enabled ? "ok" : "muted");
     const info = $("collectorScheduleInfo");
     if (schedule.enabled && schedule.nextRunAt) {
-      info.textContent = "Próxima ejecución prevista: " + new Date(schedule.nextRunAt).toLocaleString() + ". La hora puede variar unos minutos por la cola de GitHub Actions.";
+      info.textContent = "Próxima ejecución prevista: " + new Date(schedule.nextRunAt).toLocaleString() + ". Los recolectores se ejecutan uno por uno.";
     } else {
       info.textContent = schedule.configured ? "Programación guardada y desactivada." : "Aún no hay una programación guardada.";
     }
+    const queued = Array.isArray(schedule.queuedCollectors) ? schedule.queuedCollectors : [];
+    const collectorNames = { roblox: "Roblox", expansion: "Expansión", sources: "Fuentes configuradas" };
+    if (queued.length) info.textContent += " En cola: " + queued.map(id => collectorNames[id] || id).join(" → ") + ".";
   }
   async function loadCollectorSchedule() {
     try {
@@ -612,18 +615,14 @@
     const names = selected.map(id => labels[id] || id).join(", ");
     if (!window.confirm("¿Buscar ahora con estos recolectores: " + names + "? Se iniciarán ejecuciones manuales en GitHub Actions y podrían incorporarse registros validados al catálogo. La programación automática no cambiará.")) return;
     button.disabled = true;
-    button.textContent = "Enviando búsquedas…";
-    const started = [];
+    button.textContent = "Añadiendo a la cola…";
     try {
-      for (const id of selected) {
-        await postAction({ action: "dispatchCollector", collector: id });
-        started.push(labels[id] || id);
-      }
-      setStatus("Búsqueda manual enviada: " + started.join(", ") + ". La programación automática no se modificó.");
+      const result = await postAction({ action: "dispatchCollectors", collectors: selected });
+      setStatus(result.message || "Búsquedas añadidas a la cola: " + names + ".");
       await loadCollectors(false);
+      await loadCollectorSchedule();
     } catch (error) {
-      const partial = started.length ? " Ya se enviaron: " + started.join(", ") + "." : "";
-      setStatus("No se pudieron enviar todas las búsquedas: " + error.message + partial, true);
+      setStatus("No se pudieron añadir los recolectores a la cola: " + error.message, true);
       await loadCollectors(true);
     } finally {
       button.disabled = false;
