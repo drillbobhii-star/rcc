@@ -49,6 +49,22 @@ assert.equal(regexTokens.map(token => token.text).join(''), regexSource);
 const regexOutput = obfuscate(regexSource, 'javascript', { profile: 'balanced' });
 assert.ok(regexOutput.includes('/["\']https?:\\/\\//gi'));
 assert.doesNotMatch(regexOutput, /removable comment/);
+
+// A regex may begin an expression statement immediately after a control condition.
+// The lexer must not mistake its escaped slashes for the start of a line comment.
+const controlRegexSource = 'if (ready()) /* condition comment */ /https?:\\/\\//.test(url);\nconsole.log("ok"); // removable tail';
+const controlRegexTokens = tokenize(controlRegexSource, 'javascript');
+const controlRegexToken = controlRegexTokens.find(token => token.type === 'regex');
+assert.equal(controlRegexToken?.text, '/https?:\\/\\//', 'recognize regex after nested control-condition parentheses');
+const controlRegexOutput = obfuscate(controlRegexSource, 'javascript', { profile: 'balanced' });
+assert.ok(controlRegexOutput.includes('/https?:\\/\\//'), 'preserve control-statement regex exactly');
+assert.doesNotMatch(controlRegexOutput, /removable tail/, 'remove comments after the regex, not inside it');
+
+// A call expression followed by division is not a regex literal.
+const divisionSource = 'const ratio = ready() / 2;\nconsole.log(ratio);';
+assert.ok(!tokenize(divisionSource, 'javascript').some(token => token.type === 'regex'));
+assert.ok(obfuscate(divisionSource, 'javascript', { profile: 'balanced' }).includes('ready() / 2'));
+
 const directives = obfuscate('// @license MIT\n/// <reference types="node" />\ninterface User { name: string }\nconst user: User = { name: "ok" };', 'typescript', { profile: 'balanced' });
 assert.match(directives, /@license MIT/);
 assert.match(directives, /<reference types/);
