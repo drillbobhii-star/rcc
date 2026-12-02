@@ -98,7 +98,7 @@ export function tokenize(source,language='lua') {
     const comment=readComment(source,i,language);
     if(comment){code(i);const text=source.slice(i,comment.end);tokens.push({type:'comment',text,closed:comment.closed,preserve:preserveComment(text,language)});i=comment.end;codeStart=i;continue;}
     const string=readString(source,i,language);
-    if(string){code(i);const text=source.slice(i,string.end);const kotlinInterpolation=language==='kotlin'&&string.type==='string'&&text.includes('$');tokens.push({...string,start:i,text,type:kotlinInterpolation?'interpolation':string.type,transformable:string.transformable&&!kotlinInterpolation,preserve:false});i=string.end;codeStart=i;continue;}
+    if(string){code(i);const text=source.slice(i,string.end);const kotlinInterpolation=language==='kotlin'&&string.type==='string'&&text.includes('$');const csharpInterpolation=language==='csharp'&&string.prefix.includes('$');tokens.push({...string,start:i,text,type:kotlinInterpolation||csharpInterpolation?'interpolation':string.type,transformable:string.transformable&&!kotlinInterpolation&&!csharpInterpolation,preserve:false});i=string.end;codeStart=i;continue;}
     i++;
   }
   code(source.length); return tokens;
