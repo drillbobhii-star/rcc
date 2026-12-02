@@ -25,8 +25,8 @@ function readString(source, start, language) {
     prefix = m[1] || ''; quote = m[2]; kind = quote.length === 3 ? 'triple' : 'quoted';
     transformable = quote.length === 1 && !/[rf]/i.test(prefix);
   } else if (language === 'csharp') {
-    if (!(ch === '"' || ch === "'" || ch === '
-    const m = /^(\$@|@\$\$+|\$+@?|@)?("{3,}|"|')/.exec(source.slice(start));
+    if (!(ch === String.fromCharCode(34) || ch === String.fromCharCode(39) || ch === '$' || ch === '@')) return null;
+    const m = /^(@\$|\$@|@\$\$+|\$+@?|@)?("{3,}|"|')/.exec(source.slice(start));
     if (!m) return null;
     prefix = m[1] || ''; quote = m[2]; kind = quote.length > 1 ? 'raw' : 'quoted';
     transformable = !prefix && quote === '"';
@@ -86,7 +86,7 @@ function preserveComment(text,language) {
   if (/^(\/\*!|\/\*\s*@license|\/\/\s*@license|--\s*@license)/i.test(text) || /SPDX-License-Identifier|copyright/i.test(text)) return true;
   if(language==='lua') return /^--!\s*(strict|nonstrict|optimize|native|nolint)/i.test(text);
   if(language==='python') return /^#(?:.*coding[:=]|\s*(?:!|type:|noqa\b|pylint:|pyright:|mypy:|fmt:\s*(?:off|on)|pragma:))/i.test(text);
-  if(language==='javascript'||language==='typescript') return /^\/\/[#@]\s*(?:sourceURL|sourceMappingURL)|^\/\/\/\s*<reference\b/i.test(text);
+  if(language==='javascript'||language==='typescript') return /^\/\/[#@]\s*(?:sourceURL|sourceMappingURL)|^\/\/\/\s*<reference\b|^\/\/(?:\s*@ts-(?:check|nocheck|ignore|expect-error)\b)|^\/\*\*/i.test(text);
   return false;
 }
 
