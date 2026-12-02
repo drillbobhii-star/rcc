@@ -619,7 +619,7 @@ window.rccSupabaseReady.catch(() => {});
       <nav class="section-tabs" aria-label="Secciones del catálogo">
         <button id="libraryTab" type="button" aria-pressed="true">Panel principal</button>
         <button id="executorsMainBtn" type="button" data-open-executors aria-haspopup="dialog" aria-controls="executorDrawer">Ejecutores compatibles <span aria-hidden="true">↗</span></button>
-        <button id="trendingTab" type="button" aria-pressed="false">Tendencias</button><button id="updatesTab" type="button" aria-pressed="false" hidden>Novedades</button>
+        <button id="trendingTab" type="button" aria-pressed="false">Tendencias</button>
         <button id="gamesTab" type="button" aria-pressed="false">Juegos de Roblox <span id="gamesCount"></span></button>
         <button id="studioTab" type="button" aria-pressed="false">Roblox Studio <span id="studioCount"></span></button>
         <button id="webTab" type="button" aria-pressed="false">JavaScript · Web <span id="webCount"></span></button>
@@ -1193,7 +1193,6 @@ function render(reset = true){
   if(studioOnly) list=list.filter(s=>s.platform==='roblox'&&s.catalog_section!=='games');
   const reviewFilter=document.getElementById('reviewFilter').value;
   if(reviewFilter!=='all')list=list.filter(s=>(s.review?.status||'pending')===reviewFilter);
-  if(releaseView==='updates') list=list.filter(s=>s.release?.version==='1.7'||s.review?.updateAvailable||s.review?.status==='patched'||s.tags?.includes('Nueva incorporación'));
   if(catalogSection==='games'){
     list=list.filter(s=>s.catalog_section==='games');
     const gameName=document.getElementById('gameFilter').value || 'all';
@@ -1239,7 +1238,6 @@ function render(reset = true){
     list.sort((a,b)=>priority(a)-priority(b)||(order==='az'||order==='za'?a.name.localeCompare(b.name,'es')*(order==='za'?-1:1):(b.created_at||'').localeCompare(a.created_at||'')));
   }
   if(showRecent) list.sort((a,b)=>recentIds.indexOf(a.id)-recentIds.indexOf(b.id));
-  if(releaseView==='updates') list.sort((a,b)=>(b.review?.sourceUpdatedAt||b.release?.date||b.created_at||'').localeCompare(a.review?.sourceUpdatedAt||a.release?.date||a.created_at||''));
   document.getElementById('resultCount').textContent = catalogIndexComplete ? list.length.toLocaleString('es')+' de '+catalogTotal.toLocaleString('es')+' scripts' : list.length.toLocaleString('es')+' de '+catalogTotal.toLocaleString('es')+' scripts · Índice por páginas';
   if(catalogLoadError){
     const retry=document.createElement('button');retry.type='button';retry.className='btn btn-ghost';retry.textContent='Carga incompleta · Reintentar';retry.onclick=loadScripts;
@@ -1579,14 +1577,14 @@ function selectSection(section, options={}){
   clearCatalogFilters();
   catalogSection=['all','games','web','java','fivem'].includes(section)?section:'all';
   studioOnly=options.studio===true;
-  releaseView=options.view || '';
+  releaseView=options.view==='trending'?'trending':'';
   showRecent=options.recent===true;showFavorites=options.favorites===true;
   filterDevice=options.device || 'all';filterPlatform=options.platform || 'all';
   filterExecutor=options.executor || 'all';filterType=options.type || 'all';
   document.querySelectorAll('.dev-btn').forEach(b=>b.classList.toggle('active',b.dataset.dev===filterDevice));
   document.getElementById('recentBtn').classList.toggle('active',showRecent);
   document.getElementById('favoritesBtn').setAttribute('aria-pressed',String(showFavorites));
-  for(const [id,active] of [['libraryTab',catalogSection==='all'&&!studioOnly&&!releaseView&&!showRecent&&!showFavorites],['gamesTab',catalogSection==='games'],['studioTab',studioOnly],['webTab',catalogSection==='web'],['javaTab',catalogSection==='java'],['fivemTab',catalogSection==='fivem'],['trendingTab',releaseView==='trending'],['updatesTab',releaseView==='updates']])document.getElementById(id).setAttribute('aria-pressed',String(active));
+  for(const [id,active] of [['libraryTab',catalogSection==='all'&&!studioOnly&&!releaseView&&!showRecent&&!showFavorites],['gamesTab',catalogSection==='games'],['studioTab',studioOnly],['webTab',catalogSection==='web'],['javaTab',catalogSection==='java'],['fivemTab',catalogSection==='fivem'],['trendingTab',releaseView==='trending']])document.getElementById(id).setAttribute('aria-pressed',String(active));
   document.body.classList.toggle('games-mode',catalogSection==='games');
   document.body.classList.toggle('web-mode',catalogSection==='web');
   document.body.classList.toggle('java-mode',catalogSection==='java');
