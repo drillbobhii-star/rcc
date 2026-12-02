@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: rcc-catalog-writer
@@ -75,15 +76,31 @@ jobs:
           console.log('Catalog verified:', rows.length, 'entries;', manifest.parts.length, 'parts.');
           NODE
 
-      - name: Commit catalog updates
+      - name: Open a reviewable catalog import pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p assets/script-thumbnails
           git add scripts.json catalog/ catalog-content/ assets/script-thumbnails/ functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
-            echo "No catalog changes to commit."
+            echo "No catalog changes to propose."
             exit 0
           fi
+
+          BRANCH="automation/bulk-catalog-import"
+          git checkout -B "$BRANCH"
           git commit -m "chore(catalog): bulk import public Roblox scripts"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          EXISTING_PR="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updated existing catalog import PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(catalog): import newly discovered Roblox scripts" \
+              --body "## Importación automática del catálogo RCC\n\n- Añade scripts públicos descubiertos por el recolector.\n- Incluye metadatos, contenido y miniaturas generadas cuando están disponibles.\n- Ejecuta la validación del catálogo antes de proponer los cambios.\n- Publica mediante Pull Request para respetar la protección de `main`.\n\nRevisar los checks antes de fusionar."
+          fi
