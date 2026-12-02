@@ -88,10 +88,13 @@ function isControlParen(source,index){
   return Boolean(match && /^(?:if|while|for|with|switch|catch)$/.test(match[1]));
 }
 function regexCanStart(source,index,afterControlParen=false){
+  // Comments are skipped by the lexer but remain in the source prefix.
+  // Trust the last significant token state before inspecting raw characters.
+  if(afterControlParen)return true;
   const before=source.slice(0,index).trimEnd();
   if(!before)return true;
   const last=before.at(-1);
-  if(last===')')return afterControlParen;
+  if(last===')')return false;
   if("=(:,[!&|?;{}+-*%^~<>".includes(last))return true;
   return /\b(?:return|throw|case|delete|void|typeof|instanceof|in|of|yield|await|else|do)\s*$/.test(before);
 }
