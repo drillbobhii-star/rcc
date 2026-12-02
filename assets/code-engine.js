@@ -203,7 +203,7 @@ function addBanner(source,language){
 function normalizeOptions(method,reinforce){
   if(method&&typeof method==='object'){
     const profile=method.profile||'balanced';
-    return {profile,removeComments:method.removeComments??profile!=='light',encodeStrings:method.encodeStrings??(profile==='balanced'||profile==='strong'),encodeNumbers:method.encodeNumbers??profile==='strong',confirmUnknown:method.confirmUnknown===true};
+    return {profile,removeComments:method.removeComments??true,encodeStrings:method.encodeStrings??(profile==='balanced'||profile==='strong'),encodeNumbers:method.encodeNumbers??profile==='strong',confirmUnknown:method.confirmUnknown===true};
   }
   const profile=method==='comments'?'light':method==='strings'?'balanced':reinforce?'strong':'balanced';
   return {profile,removeComments:method!=='strings',encodeStrings:method!=='comments',encodeNumbers:reinforce===true,confirmUnknown:false};
