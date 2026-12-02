@@ -42,8 +42,6 @@ on:
       - "tools/tag-rcc-catalog.cjs"
       - "tools/check-rcc-tags.mjs"
       - "tools/check-catalog.cjs"
-  schedule:
-    - cron: "31 11 * * *"
 
 permissions:
   contents: write
