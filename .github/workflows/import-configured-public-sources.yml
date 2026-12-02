@@ -24,8 +24,6 @@ on:
         description: Minimum pause between source requests in milliseconds
         required: true
         default: "1200"
-  schedule:
-    - cron: "17 1 * * *"
 
 permissions:
   contents: write
