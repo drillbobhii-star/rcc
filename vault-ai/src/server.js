@@ -10,7 +10,7 @@ function auth(expected, value) {
   const a = Buffer.from(expected), b = Buffer.from(value);
   return a.length === b.length && timingSafeEqual(a, b);
 }
-function canonical(urlText) {
+export function canonicalizeUrl(urlText) {
   const url = new URL(urlText);
   if (url.protocol !== "https:" || url.username || url.password || url.hostname === "localhost" || url.hostname.endsWith(".local")) throw new Error("Only public HTTPS URLs are accepted.");
   url.hash = "";
@@ -20,7 +20,7 @@ function canonical(urlText) {
 }
 export function normalizeResult(item, provider) {
   try {
-    const source = canonical(item.url || item.link);
+    const source = canonicalizeUrl(item.url || item.link);
     const parsed = new URL(source);
     const title = String(item.title || "Untitled").trim().slice(0,300);
     const snippet = String(item.content || item.snippet || item.description || "").trim().slice(0,3000);
