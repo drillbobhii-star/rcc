@@ -37,3 +37,124 @@ body.rcc-directory-open .social-feed #wbDirectory{display:block!important;width:
 
 /* Main-screen support link and catalog performance note. */
 .wb-support-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--border-glass);border-radius:10px;color:var(--text);text-decoration:none;font-weight:700;background:rgba(184,220,156,.09)}.wb-support-link:hover{border-color:#b8dc9c;background:rgba(184,220,156,.16)}.wb-performance-note{margin:16px 0 0;padding:11px 14px;border-left:3px solid #b8dc9c88;border-radius:0 10px 10px 0;background:rgba(184,220,156,.055);color:var(--muted);font-size:.78rem;line-height:1.65}
+
+
+/* Mobile profile directory layout: keep cards, loaders and footer inside the viewport. */
+body.rcc-directory-open #wbDirectory,
+body.rcc-social.social-people #wbDirectory{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:clip;
+}
+body.rcc-directory-open #wbProfiles,
+body.rcc-social.social-people #wbProfiles,
+body.rcc-directory-open .wb-profiles,
+body.rcc-social.social-people .wb-profiles{
+  box-sizing:border-box;
+  display:grid;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+body.rcc-directory-open .social-person-card,
+body.rcc-social.social-people .social-person-card{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
+body.rcc-directory-open .social-person-photo,
+body.rcc-social.social-people .social-person-photo{
+  flex:0 0 auto;
+  min-width:0;
+}
+body.rcc-directory-open .social-person-card .social-person-photo img,
+body.rcc-social.social-people .social-person-card .social-person-photo img{
+  display:block;
+  width:74px;
+  height:74px;
+  min-width:74px;
+  flex:0 0 74px;
+  object-fit:cover;
+}
+body.rcc-directory-open #wbProfiles .social-skeleton,
+body.rcc-social.social-people #wbProfiles .social-skeleton{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:230px;
+  margin:0;
+  border:1px solid var(--social-line,var(--border-glass));
+  background:linear-gradient(90deg,color-mix(in srgb,var(--text) 5%,transparent),color-mix(in srgb,var(--text) 10%,transparent),color-mix(in srgb,var(--text) 5%,transparent));
+}
+body.rcc-directory-open #wbProfiles + .social-retry,
+body.rcc-social.social-people #wbProfiles + .social-retry{
+  display:block;
+  width:max-content;
+  max-width:100%;
+  margin:18px auto 0;
+  white-space:normal;
+  text-align:center;
+}
+body.rcc-directory-open #wbProfiles + .social-retry + small,
+body.rcc-social.social-people #wbProfiles + .social-retry + small{
+  display:block;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  margin:14px auto 0;
+  padding:0 8px 8px;
+  line-height:1.6;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+@media(max-width:780px){
+  body.rcc-directory-open #wbDirectory,
+  body.rcc-social.social-people #wbDirectory{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    margin:0;
+    padding:22px 14px calc(96px + env(safe-area-inset-bottom));
+    border-radius:0;
+  }
+  body.rcc-directory-open #wbProfiles,
+  body.rcc-social.social-people #wbProfiles,
+  body.rcc-directory-open .wb-profiles,
+  body.rcc-social.social-people .wb-profiles{
+    width:100%;
+    min-width:0;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  body.rcc-directory-open .social-person-card,
+  body.rcc-social.social-people .social-person-card{
+    padding:18px 10px;
+    gap:10px;
+  }
+  body.rcc-directory-open .social-person-card .social-person-identity,
+  body.rcc-social.social-people .social-person-card .social-person-identity{
+    width:100%;
+    min-width:0;
+  }
+}
+@media(max-width:560px){
+  body.rcc-directory-open #wbProfiles,
+  body.rcc-social.social-people #wbProfiles,
+  body.rcc-directory-open .wb-profiles,
+  body.rcc-social.social-people .wb-profiles{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  body.rcc-directory-open .social-person-card,
+  body.rcc-social.social-people .social-person-card{
+    padding:20px 14px;
+  }
+}
