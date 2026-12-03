@@ -98,9 +98,13 @@
         if(!saved.size){box.replaceChildren();status.textContent='Todavía no guardaste perfiles.';return;}
         q=q.in('user_id',[...saved]);
       }
-      const from=page*PROFILE_PAGE_SIZE;\n      const {data,error}=await q.range(from,from+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+      const from=page*PROFILE_PAGE_SIZE;
+      const {data,error}=await q.range(from,from+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
       if(rev!==revision)return;if(error)throw error;
-      const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);\n      if(!append)box.replaceChildren();\n      if(profiles.length)box.append(...profiles.map(p=>profileCard(p)));\n      page++;
+      const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);
+      if(!append)box.replaceChildren();
+      if(profiles.length)box.append(...profiles.map(p=>profileCard(p)));
+      page++;
       const shown=box.querySelectorAll('.social-person-card').length;
       const hasMore=(data||[]).length>PROFILE_PAGE_SIZE;
       more.hidden=!hasMore;
