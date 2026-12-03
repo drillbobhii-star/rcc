@@ -48,5 +48,7 @@ const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.match(index, /id="fivemTab"/);
 assert.match(index, /id="fivemNav"/);
 assert.match(index, /id="fivemTools"/);
-assert(workflow.includes('branches: [main]'));
+assert(workflow.includes("workflow_dispatch:"), "Expansion must remain manually dispatchable through the central collector dispatcher.");
+assert(!/^  push:/m.test(workflow), "Expansion must not bypass the central dispatcher on main pushes.");
+assert(!/^  schedule:/m.test(workflow), "Expansion schedules are owned by the central dispatcher.");
 console.log('RCC FiveM importer checks passed.');

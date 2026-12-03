@@ -12,7 +12,7 @@ Configure these as encrypted/server-side Pages environment variables (not `VITE_
 - `SUPABASE_URL` = Supabase project URL.
 - `SUPABASE_ANON_KEY` = Supabase anon/publishable key; the browser also uses the public key already in `admin.html`.
 - `SUPABASE_SERVICE_ROLE_KEY` = service role secret (server-side only).
-- `GITHUB_PAT` = encrypted GitHub token limited to `drillbobhii-star/rcc` with Actions read/write permission. The Admin uses it server-side to list workflow runs and dispatch the three approved collector workflows; it is never sent to the browser.
+- `GITHUB_PAT` = encrypted GitHub token limited to `drillbobhii-star/rcc` with **Actions: Read and write** and **Variables: Read and write**. The Admin uses it server-side to list workflow runs, dispatch the approved collector dispatcher, and read/update `RCC_COLLECTOR_SCHEDULE_JSON`; it is never sent to the browser.
 - `RCC_VIP_API_URL` = full HTTPS Railway endpoint, including `/vip/grant`.
 - `RCC_VIP_WEBHOOK_SECRET` = the shared secret expected by Railway's VIP grant endpoint.
 

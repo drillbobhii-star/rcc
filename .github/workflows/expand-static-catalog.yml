@@ -29,21 +29,6 @@ on:
         required: true
         default: "5000"
         type: string
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/expand-static-catalog.yml"
-      - "tools/import-robloxscripts.cjs"
-      - "tools/check-robloxscripts-import.mjs"
-      - "tools/import-github-resources.cjs"
-      - "tools/check-github-resource-import.mjs"
-      - "tools/import-greasyfork.cjs"
-      - "tools/check-greasyfork-import.mjs"
-      - "tools/tag-rcc-catalog.cjs"
-      - "tools/check-rcc-tags.mjs"
-      - "tools/check-catalog.cjs"
-  schedule:
-    - cron: "31 11 * * *"
 
 permissions:
   contents: write

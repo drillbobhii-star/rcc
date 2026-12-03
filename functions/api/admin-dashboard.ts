@@ -134,24 +134,42 @@ async function collectorStatus(env: Env) {
   }));
   return { configured: true, collectors };
 }
-async function getCollectorSchedule(env: Env) {
+async function readCollectorConfig(env: Env): Promise<Record<string, unknown> & { configured?: boolean }> {
   try {
     const variable = await githubRequest(env, "/actions/variables/" + SCHEDULE_VARIABLE) as { value?: string };
     const saved = JSON.parse(String(variable.value || "{}")) as Record<string, unknown>;
-    const intervalMinutes = Number(saved.intervalMinutes);
-    const collectors = Array.isArray(saved.collectors) ? saved.collectors.filter(id => typeof id === "string" && Object.hasOwn(COLLECTORS, id)) : DEFAULT_SCHEDULE.collectors;
-    return {
-      enabled: saved.enabled === true,
-      intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 15 && intervalMinutes <= 43200 ? intervalMinutes : DEFAULT_SCHEDULE.intervalMinutes,
-      collectors: collectors.length ? collectors : DEFAULT_SCHEDULE.collectors,
-      lastRunAt: typeof saved.lastRunAt === "string" ? saved.lastRunAt : null,
-      nextRunAt: typeof saved.nextRunAt === "string" ? saved.nextRunAt : null,
-      configured: true,
-    };
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw new Error("La programación guardada no es un objeto JSON válido.");
+    return { ...saved, configured: true };
   } catch (error) {
-    if (Number((error as { status?: number })?.status) === 404) return { ...DEFAULT_SCHEDULE, configured: false };
+    if (Number((error as { status?: number })?.status) === 404) return { ...DEFAULT_SCHEDULE, dispatchQueue: [], configured: false };
     throw error;
   }
+}
+async function writeCollectorConfig(env: Env, config: Record<string, unknown> & { configured?: boolean }) {
+  const stored = { ...config };
+  delete stored.configured;
+  const value = JSON.stringify(stored);
+  if (config.configured === false) {
+    await githubRequest(env, "/actions/variables", { method: "POST", body: JSON.stringify({ name: SCHEDULE_VARIABLE, value }) });
+  } else {
+    await githubRequest(env, "/actions/variables/" + SCHEDULE_VARIABLE, { method: "PATCH", body: JSON.stringify({ value }) });
+  }
+  return stored;
+}
+async function getCollectorSchedule(env: Env) {
+  const saved = await readCollectorConfig(env);
+  const intervalMinutes = Number(saved.intervalMinutes);
+  const collectors = Array.isArray(saved.collectors) ? saved.collectors.filter(id => typeof id === "string" && Object.hasOwn(COLLECTORS, id)) : DEFAULT_SCHEDULE.collectors;
+  const queuedCollectors = Array.isArray(saved.dispatchQueue) ? saved.dispatchQueue.filter(id => typeof id === "string" && Object.hasOwn(COLLECTORS, id)) : [];
+  return {
+    enabled: saved.enabled === true,
+    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 15 && intervalMinutes <= 43200 ? intervalMinutes : DEFAULT_SCHEDULE.intervalMinutes,
+    collectors: collectors.length ? collectors : DEFAULT_SCHEDULE.collectors,
+    lastRunAt: typeof saved.lastRunAt === "string" ? saved.lastRunAt : null,
+    nextRunAt: typeof saved.nextRunAt === "string" ? saved.nextRunAt : null,
+    queuedCollectors,
+    configured: saved.configured !== false,
+  };
 }
 async function saveCollectorSchedule(env: Env, body: Record<string, unknown>) {
   const enabled = body.enabled === true;
@@ -162,27 +180,43 @@ async function saveCollectorSchedule(env: Env, body: Record<string, unknown>) {
   if (!Array.isArray(body.collectors)) throw Object.assign(new Error("Selecciona al menos un recolector."), { status: 400 });
   const collectors = [...new Set(body.collectors.filter((id): id is string => typeof id === "string" && Object.hasOwn(COLLECTORS, id)))];
   if (!collectors.length) throw Object.assign(new Error("Selecciona al menos un recolector."), { status: 400 });
+  const existing = await readCollectorConfig(env);
   const schedule = {
-    enabled, intervalMinutes, collectors,
-    lastRunAt: null,
+    ...existing,
+    enabled,
+    intervalMinutes,
+    collectors,
+    lastRunAt: typeof existing.lastRunAt === "string" ? existing.lastRunAt : null,
     nextRunAt: enabled ? new Date(Date.now() + intervalMinutes * 60000).toISOString() : null,
   };
-  const value = JSON.stringify(schedule);
-  let exists = false;
-  try { await githubRequest(env, "/actions/variables/" + SCHEDULE_VARIABLE); exists = true; }
-  catch (error) { if (Number((error as { status?: number })?.status) !== 404) throw error; }
-  if (exists) {
-    await githubRequest(env, "/actions/variables/" + SCHEDULE_VARIABLE, { method: "PATCH", body: JSON.stringify({ value }) });
-  } else {
-    await githubRequest(env, "/actions/variables", { method: "POST", body: JSON.stringify({ name: SCHEDULE_VARIABLE, value }) });
-  }
+  await writeCollectorConfig(env, schedule);
   return { ok: true, schedule: { ...schedule, configured: true } };
+}
+async function queueCollectorDispatches(env: Env, requested: unknown[]) {
+  const ids = [...new Set(requested.filter((id): id is string => typeof id === "string" && Object.hasOwn(COLLECTORS, id)))];
+  if (!ids.length) throw Object.assign(new Error("Selecciona al menos un recolector válido."), { status: 400 });
+  const existing = await readCollectorConfig(env);
+  const queue = Array.isArray(existing.dispatchQueue)
+    ? existing.dispatchQueue.filter((id): id is string => typeof id === "string" && Object.hasOwn(COLLECTORS, id))
+    : [];
+  for (const id of ids) if (!queue.includes(id)) queue.push(id);
+  await writeCollectorConfig(env, { ...existing, dispatchQueue: queue });
+  // Manual runs use the same serialized dispatcher instead of firing several
+  // catalog writers directly from the admin panel.
+  await githubRequest(env, "/actions/workflows/collector-schedule-dispatcher.yml/dispatches", {
+    method: "POST",
+    body: JSON.stringify({ ref: "main" }),
+  });
+  return {
+    ok: true,
+    queued: ids,
+    queuedCollectors: queue,
+    message: "Recolectores añadidos a la cola. Se ejecutarán uno por uno cuando el catálogo esté libre.",
+  };
 }
 async function dispatchCollector(env: Env, id: string) {
   if (!(id in COLLECTORS)) throw Object.assign(new Error("Recolector no permitido."), { status: 400 });
-  const config = COLLECTORS[id as keyof typeof COLLECTORS];
-  await githubRequest(env, "/actions/workflows/" + config.workflow + "/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: config.inputs }) });
-  return { ok: true, collector: id, workflow: config.workflow, message: "Ejecución manual enviada a GitHub Actions. Puede tardar unos segundos en aparecer." };
+  return queueCollectorDispatches(env, [id]);
 }
 export async function onRequest({ request, env }: { request: Request; env: Env }) {
   if (!["GET", "POST"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
@@ -208,6 +242,10 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       return json({ ok: true });
     }
     if (action === "saveCollectorSchedule") return json(await saveCollectorSchedule(env, body));
+    if (action === "dispatchCollectors") {
+      const collectors = Array.isArray(body.collectors) ? body.collectors : [];
+      return json(await queueCollectorDispatches(env, collectors), 202);
+    }
     if (action === "dispatchCollector") {
       const collector = typeof body.collector === "string" ? body.collector : "";
       return json(await dispatchCollector(env, collector), 202);

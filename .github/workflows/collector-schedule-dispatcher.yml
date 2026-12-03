@@ -2,7 +2,7 @@ name: RCC Collector Schedule Dispatcher
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check saved schedule and dispatch due collectors
+      - name: Dispatch one catalog writer at a time
         uses: actions/github-script@v7
         env:
           RCC_SCHEDULE_VARIABLE: RCC_COLLECTOR_SCHEDULE_JSON
@@ -40,11 +40,13 @@ jobs:
             }
 
             let config;
-            try { config = JSON.parse(variable.data.value); }
-            catch { throw new Error("La programación guardada no contiene JSON válido."); }
-            if (config.enabled !== true) {
-              core.info("La programación automática está desactivada.");
-              return;
+            try {
+              config = JSON.parse(variable.data.value);
+            } catch {
+              throw new Error("La programación guardada no contiene JSON válido.");
+            }
+            if (!config || typeof config !== "object" || Array.isArray(config)) {
+              throw new Error("La programación guardada debe ser un objeto JSON.");
             }
 
             const allowed = {
@@ -52,42 +54,98 @@ jobs:
               expansion: { workflow: "expand-static-catalog.yml", inputs: { scriptblox_target: "10000", rscripts_target: "5000", fivem_target: "4000", robloxscripts_target: "10000", greasyfork_target: "5000" } },
               sources: { workflow: "import-configured-public-sources.yml", inputs: { apply: "true", max_urls: "2000", target: "2000", max_indexes: "50", delay_ms: "1200" } }
             };
-            const selected = [...new Set(Array.isArray(config.collectors) ? config.collectors : [])].filter(id => Object.hasOwn(allowed, id));
-            if (!selected.length) {
-              core.warning("No hay recolectores válidos seleccionados; no se ejecutará nada.");
-              return;
-            }
-            const interval = Number(config.intervalMinutes);
-            if (!Number.isInteger(interval) || interval < 15 || interval > 43200) {
-              throw new Error("Intervalo inválido: debe estar entre 15 minutos y 30 días.");
-            }
-
+            const validIds = new Set(Object.keys(allowed));
+            let queue = Array.isArray(config.dispatchQueue)
+              ? [...new Set(config.dispatchQueue.filter(id => typeof id === "string" && validIds.has(id)))]
+              : [];
+            let queueWasInitialized = false;
             const now = Date.now();
-            const next = Date.parse(config.nextRunAt || "");
-            if (Number.isFinite(next) && now < next) {
-              core.info("Todavía no toca recolectar. Próxima ejecución: " + new Date(next).toISOString());
+
+            // A manual queue takes priority. Otherwise create a scheduled queue only when due.
+            if (!queue.length && config.enabled === true) {
+              const interval = Number(config.intervalMinutes);
+              if (!Number.isInteger(interval) || interval < 15 || interval > 43200) {
+                throw new Error("Intervalo inválido: debe estar entre 15 minutos y 30 días.");
+              }
+              const next = Date.parse(config.nextRunAt || "");
+              if (Number.isFinite(next) && now < next) {
+                core.info("Todavía no toca recolectar. Próxima ejecución: " + new Date(next).toISOString());
+                return;
+              }
+              const selected = [...new Set(Array.isArray(config.collectors) ? config.collectors : [])]
+                .filter(id => validIds.has(id));
+              if (!selected.length) {
+                core.warning("No hay recolectores válidos seleccionados; no se ejecutará nada.");
+                return;
+              }
+              queue = selected;
+              config.nextRunAt = new Date(now + interval * 60 * 1000).toISOString();
+              queueWasInitialized = true;
+              core.info("Nueva cola programada: " + queue.join(", "));
+            }
+
+            if (!queue.length) {
+              core.info("No hay recolectores pendientes.");
               return;
             }
 
-            for (const id of selected) {
-              const workflow = allowed[id].workflow;
-              const active = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "in_progress", per_page: 1 });
-              const queued = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow, status: "queued", per_page: 1 });
-              if (active.data.total_count || queued.data.total_count) {
-                const retryAt = new Date(now + 15 * 60 * 1000).toISOString();
-                const updated = { ...config, nextRunAt: retryAt };
-                await github.rest.actions.updateRepoVariable({ owner, repo, name: variableName, value: JSON.stringify(updated) });
-                core.info(workflow + " ya está en cola o ejecutándose; se reintentará en el siguiente intervalo de 15 minutos.");
-                return;
+            // All catalog writers share rcc-catalog-writer. Never dispatch another
+            // writer while any child workflow is queued, waiting, or running.
+            const activeStatuses = new Set(["queued", "in_progress", "waiting", "pending", "requested"]);
+            const activeRuns = [];
+            for (const [id, item] of Object.entries(allowed)) {
+              const result = await github.rest.actions.listWorkflowRuns({
+                owner,
+                repo,
+                workflow_id: item.workflow,
+                per_page: 10
+              });
+              for (const run of result.data.workflow_runs || []) {
+                if (activeStatuses.has(run.status)) {
+                  activeRuns.push({ id, status: run.status, run_number: run.run_number });
+                }
               }
             }
 
-            for (const id of selected) {
-              const item = allowed[id];
-              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: item.workflow, ref: "main", inputs: item.inputs });
-              core.info("Despachado: " + item.workflow);
+            if (activeRuns.length) {
+              if (queueWasInitialized) {
+                await github.rest.actions.updateRepoVariable({
+                  owner,
+                  repo,
+                  name: variableName,
+                  value: JSON.stringify({ ...config, dispatchQueue: queue })
+                });
+              }
+              core.info("Escritor de catálogo ocupado; se conserva la cola. Activos: " +
+                activeRuns.map(run => run.id + " #" + run.run_number + " (" + run.status + ")").join(", "));
+              return;
             }
 
-            const updated = { ...config, lastRunAt: new Date(now).toISOString(), nextRunAt: new Date(now + interval * 60 * 1000).toISOString() };
-            await github.rest.actions.updateRepoVariable({ owner, repo, name: variableName, value: JSON.stringify(updated) });
-            core.notice("Recolectores iniciados: " + selected.join(", ") + ". Próxima comprobación programada: " + updated.nextRunAt);
+            // Exactly one child is dispatched per tick. The remaining queue is
+            // persisted before the next five-minute dispatcher check.
+            const [nextCollector, ...remaining] = queue;
+            const item = allowed[nextCollector];
+            await github.rest.actions.createWorkflowDispatch({
+              owner,
+              repo,
+              workflow_id: item.workflow,
+              ref: "main",
+              inputs: item.inputs
+            });
+
+            const updated = {
+              ...config,
+              dispatchQueue: remaining,
+              lastDispatchedCollector: nextCollector,
+              lastDispatchedAt: new Date(now).toISOString()
+            };
+            await github.rest.actions.updateRepoVariable({
+              owner,
+              repo,
+              name: variableName,
+              value: JSON.stringify(updated)
+            });
+
+            core.notice("Despachado uno: " + nextCollector + ". Pendientes: " +
+              (remaining.length ? remaining.join(", ") : "ninguno") +
+              ". El siguiente se enviará cuando termine el actual.");
