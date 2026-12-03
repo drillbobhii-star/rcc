@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const support = fs.readFileSync('assets/support.css', 'utf8');
 const guide = fs.readFileSync('assets/rocio-informacion.css', 'utf8');
 
-assert.match(support, /font-family:\s*'DM Sans'/, 'Rocío help should use RCC Sans body typography');
+assert.match(support, /font:\s*17px\/1\.65\s+'DM Sans',system-ui,sans-serif/, 'Rocío help should use RCC Sans body typography');
 assert.match(support, /h1,h2,h3,summary\s*\{[^}]*Manrope/, 'Help headings and FAQ summaries should use Manrope');
 assert.match(support, /font-size:clamp\(34px,8\.2vw,42px\)/, 'Mobile hero title should scale down');
 assert.match(support, /\.report input,.report textarea,.report select\s*\{[^}]*width:100%[^}]*min-width:0[^}]*max-width:100%/s, 'Report fields must stay inside the form');
