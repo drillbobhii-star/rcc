@@ -10,6 +10,7 @@ assert.equal(normalizeResult({title:"Bad",snippet:"Text",link:"http://example.co
 assert.match(worker,/Promise\.all\(providers\.map/);
 assert.match(worker,/on_conflict=canonical_url/);
 assert.match(worker,/response_format:\{type:"json_object"\}/);
+assert.match(worker,/DEEPSEEK_MODEL \\|\\| "deepseek-flash"/);
 assert.match(proxy,/drillbobhii@gmail\.com/);
 assert.match(proxy,/RCC_VAULT_WORKER_TOKEN/);
 assert.match(sql,/enable row level security/);
