@@ -18,9 +18,9 @@
   if(quickBox)document.body.append(quickBox);
   function positionQuickSuggestions(){if(!quickBox||quickBox.hidden)return;const rect=input.getBoundingClientRect(),gap=8,pad=12,width=Math.max(180,Math.min(rect.width,window.innerWidth-pad*2)),left=Math.max(pad,Math.min(rect.left,window.innerWidth-width-pad)),below=window.innerHeight-rect.bottom-16,above=rect.top-16,placeAbove=below<170&&above>below,space=Math.max(120,(placeAbove?above:below)-gap);quickBox.style.left=left+'px';quickBox.style.width=width+'px';quickBox.style.top=(placeAbove?Math.max(8,rect.top-Math.min(420,space)-gap):rect.bottom+gap)+'px';quickBox.style.maxHeight=Math.min(420,space)+'px';}
   window.addEventListener('resize',positionQuickSuggestions);window.addEventListener('scroll',positionQuickSuggestions,true);
-  const PROFILE_PAGE_SIZE=24;
+  const PROFILE_PAGE_SIZE=48;
   let page=0,quickPage=0,quickRevision=0,quickController,quickTimer,quickLoading=false,quickHasMore=false;
-  const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>loadProfiles(true);
+  const more= document.createElement('button');more.type='button';more.className='social-retry';more.textContent='Cargar más perfiles';more.hidden=true;box.after(more);more.onclick=()=>{if(!more.disabled)void loadProfiles(true);};
   const searchTerm=()=>input.value.trim().replace(/[^\p{L}\p{N}\s@._\-]/gu,'').replace(/^@/,'').slice(0,80).replace(/_/g,'\\_');
   function matchingQuery(sb){let q=publicQuery(sb).order('is_creator',{ascending:false}).order('created_at',{ascending:false}).order('display_name').order('user_id');const term=searchTerm();if(term)q=q.or('display_name.ilike.%'+term+'%,and(show_roblox.eq.true,roblox_username.ilike.%'+term+'%)');return q;}
   const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -98,9 +98,13 @@
         if(!saved.size){box.replaceChildren();status.textContent='Todavía no guardaste perfiles.';return;}
         q=q.in('user_id',[...saved]);
       }
-      const {data,error}=await q.range(page*PROFILE_PAGE_SIZE,page*PROFILE_PAGE_SIZE+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+      const from=page*PROFILE_PAGE_SIZE;
+      const {data,error}=await q.range(from,from+PROFILE_PAGE_SIZE).abortSignal(AbortSignal.any([signal,AbortSignal.timeout(12000)]));
       if(rev!==revision)return;if(error)throw error;
-      const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);if(!append)box.replaceChildren();box.append(...profiles.map(p=>profileCard(p)));page++;
+      const profiles=(data||[]).slice(0,PROFILE_PAGE_SIZE);
+      if(!append)box.replaceChildren();
+      if(profiles.length)box.append(...profiles.map(p=>profileCard(p)));
+      page++;
       const shown=box.querySelectorAll('.social-person-card').length;
       const hasMore=(data||[]).length>PROFILE_PAGE_SIZE;
       more.hidden=!hasMore;
