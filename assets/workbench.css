@@ -158,3 +158,70 @@ body.rcc-social.social-people #wbProfiles + .social-retry + small{
     padding:20px 14px;
   }
 }
+
+/* RCC Neo: profile search suggestions and loading placeholders. */
+.wb-profile-suggestions{
+  padding:10px;
+  border:1px solid rgba(184,220,156,.24);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(28,39,34,.88),rgba(12,18,16,.82));
+  box-shadow:0 22px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(22px) saturate(145%);
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+  isolation:isolate;
+}
+.wb-profile-suggestion{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:var(--text);
+  transition:background .18s,border-color .18s;
+}
+.wb-profile-suggestion:hover,.wb-profile-suggestion:focus-visible{
+  background:rgba(184,220,156,.09);
+  border-color:rgba(184,220,156,.18);
+}
+.wb-profile-suggestion-empty{padding:14px;color:var(--muted)}
+.wb-profile-suggestions .social-retry{margin:8px 4px 2px}
+body.rcc-social.social-people #wbProfiles{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:2px;
+  overflow:visible;
+  justify-items:stretch;
+  align-items:stretch;
+}
+body.rcc-social.social-people #wbProfiles>.social-skeleton{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:210px;
+  height:210px;
+  margin:0;
+  justify-self:stretch;
+  border:1px solid rgba(184,220,156,.13);
+  border-radius:16px;
+  background:linear-gradient(110deg,rgba(255,255,255,.035),rgba(255,255,255,.075),rgba(255,255,255,.035));
+}
+body.rcc-social.social-people #wbProfiles>.social-person-card{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  justify-self:stretch;
+}
+@media(max-width:560px){
+  body.rcc-social.social-people #wbProfiles{grid-template-columns:minmax(0,1fr);gap:12px}
+}
+@media(prefers-reduced-transparency:reduce){
+  .wb-profile-suggestions{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,29,25,.97)}
+}
