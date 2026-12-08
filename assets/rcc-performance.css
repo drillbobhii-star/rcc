@@ -20,7 +20,7 @@ body.rcc-neo-ui .bg-text-rocio {
 }
 
 /* Keep backdrop-filter out of long scrolling lists and small cards,
-   while keeping a subtle scroll-blur feel on main navigation/chrome. */
+   while keeping a clean scroll-blur feel on main navigation/chrome. */
 body.rcc-neo-ui #scripts > .card {
   content-visibility: auto;
   contain-intrinsic-size: auto 290px;
@@ -32,9 +32,13 @@ body.rcc-neo-ui #scripts > .card::before {
   display: none;
 }
 
+body.rcc-neo-ui :is(header, .topbar, .rcc-neo-mobilebar) {
+  transition: backdrop-filter .14s ease, background-color .14s ease, border-color .14s ease;
+}
+
 html.rcc-is-scrolling body.rcc-neo-ui :is(header, .topbar, .rcc-neo-mobilebar) {
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(148%);
+  -webkit-backdrop-filter: blur(22px) saturate(148%);
 }
 
 html.rcc-is-scrolling body.rcc-neo-ui :is(.card, .wb-person, .rcc-neo-rail-card) {
