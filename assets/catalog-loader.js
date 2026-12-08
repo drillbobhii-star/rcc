@@ -25,6 +25,7 @@
   const contentParts=new Map();
   const indexRequests=new Map();
   const indexData=new Map();
+  const indexIdOwners=new Map();
   const metadataRequests=new Map();
   const contentRequests=new Map();
   const contentData=new Map();
@@ -107,6 +108,7 @@
       indexManifest=value;
       const indexDescriptors=[value.initial,...value.parts];
       indexParts.clear();
+      indexIdOwners.clear();
       for(const entry of indexDescriptors){
         const pattern=legacyMode?metadataPath:indexPath;
         if(!entry||!pattern.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<2||indexParts.has(entry.file))throw Error('Fragmento del índice inválido');
@@ -136,7 +138,7 @@
       promise=part(file).then(rows=>{
         if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento del índice inválido: '+file);
         const ids=new Set();
-        return rows.map((row,index)=>{
+        const normalizedRows=rows.map((row,index)=>{
           let item;
           if(legacyMode){
             if(!row||typeof row.id!=='string'||typeof row.name!=='string')throw Error('Registro antiguo inválido: '+file);
@@ -153,6 +155,12 @@
           ids.add(item.id);
           return item;
         });
+        for(const item of normalizedRows){
+          const owner=indexIdOwners.get(item.id);
+          if(owner&&owner!==file)throw Error('ID duplicado entre partes del índice: '+item.id);
+        }
+        for(const item of normalizedRows)indexIdOwners.set(item.id,file);
+        return normalizedRows;
       }).then(rows=>{
         indexData.set(file,rows);
         return rows;

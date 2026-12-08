@@ -143,6 +143,18 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   assert.equal(requests.filter(file=>file.startsWith('catalog-content/')).length,contentRequestCount,
     'Recently used content shards must stay in memory');
 
+  // A duplicate ID across independently fetched index pages must fail during paging too.
+  if(indexManifest.parts.length){
+    const duplicateFile=indexManifest.parts[0].file;
+    const crossDuplicateLoader=newLoader(async file=>{
+      const values=readJson(file);
+      if(file===duplicateFile&&values.length)values[0].id=initial[0].id;
+      return {ok:true,json:async()=>values};
+    });
+    await crossDuplicateLoader.loadInitial();
+    await assert.rejects(()=>crossDuplicateLoader.loadRange(50,50),/ID duplicado entre partes/);
+  }
+
   // A missing index page must fail as one request, never silently truncate search results.
   if(indexManifest.parts.length){
     const failedFile=indexManifest.parts[0].file;
