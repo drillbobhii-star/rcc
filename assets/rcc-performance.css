@@ -1,98 +1,106 @@
 /* RCC performance and interface refinements.
-   Loaded after theme layers so the active visual design stays intact. */
+   Loaded after theme layers so the active visual design stays intact while
+   keeping scroll smooth and preserving glass/blur legibility. */
 
-/* Large fixed blurred layers and multiple glass backdrops are costly while scrolling. */
-body[data-rcc-layout="forge"].rcc-neo-ui .blob {
-  filter: blur(88px);
-  opacity: .07;
+/* Keep heavy background blur layers light so scroll stays fast. */
+body.rcc-neo-ui .blob {
+  filter: blur(72px);
+  opacity: .08;
   animation: none;
 }
 
-body[data-rcc-layout="forge"].rcc-neo-ui .glass-background {
-  opacity: .12;
+body.rcc-neo-ui .glass-background {
+  opacity: .14;
 }
 
-body[data-rcc-layout="forge"].rcc-neo-ui .bg-text,
-body[data-rcc-layout="forge"].rcc-neo-ui .bg-text-rocio {
+body.rcc-neo-ui .bg-text,
+body.rcc-neo-ui .bg-text-rocio {
   filter: none;
   animation: none;
 }
 
-body[data-rcc-layout="forge"].rcc-neo-ui :is(.sidebar, header, .topbar, .card, .modal, .modal-box, .rcc-neo-mobilebar, .rcc-neo-companion::backdrop) {
+/* Keep backdrop-filter out of long scrolling lists and small cards,
+   while keeping a clean scroll-blur feel on main navigation/chrome. */
+body.rcc-neo-ui #scripts > .card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 290px;
+  transform-style: flat;
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+
+body.rcc-neo-ui #scripts > .card::before {
+  display: none;
+}
+
+body.rcc-neo-ui :is(header, .topbar, .rcc-neo-mobilebar) {
+  transition: backdrop-filter .14s ease, background-color .14s ease, border-color .14s ease;
+}
+
+html.rcc-is-scrolling body.rcc-neo-ui :is(header, .topbar, .rcc-neo-mobilebar) {
+  backdrop-filter: blur(22px) saturate(148%);
+  -webkit-backdrop-filter: blur(22px) saturate(148%);
+}
+
+html.rcc-is-scrolling body.rcc-neo-ui :is(.card, .wb-person, .rcc-neo-rail-card) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-body[data-rcc-layout="forge"].rcc-neo-ui .card {
-  transform-style: flat;
-  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-}
-
-body[data-rcc-layout="forge"].rcc-neo-ui .card::before {
-  display: none;
-}
-
-/* Keep off-screen cards from consuming paint work in the long catalog. */
-body[data-rcc-layout="forge"].rcc-neo-ui #scripts > .card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 290px;
-}
-
-/* Stable, readable controls when the navigation and filters wrap on narrow screens. */
-body[data-rcc-layout="forge"].rcc-neo-ui .section-tabs {
+/* Stable, readable controls when navigation and filters wrap on narrow screens. */
+body.rcc-neo-ui .section-tabs {
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--accent) 25%, transparent) transparent;
 }
 
-body[data-rcc-layout="forge"].rcc-neo-ui .catalog-tools select,
-body[data-rcc-layout="forge"].rcc-neo-ui .catalog-tools button {
+body.rcc-neo-ui .catalog-tools select,
+body.rcc-neo-ui .catalog-tools button {
   min-width: 0;
   max-width: 100%;
 }
 
-body[data-rcc-layout="forge"].rcc-neo-ui :is(.card, .catalog-tools, .hero, .rcc-neo-right-rail) {
+body.rcc-neo-ui :is(.card, .catalog-tools, .hero, .rcc-neo-right-rail) {
   min-width: 0;
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 901px) {
-  body[data-rcc-layout="forge"].rcc-neo-ui .card:hover {
-    transform: translateY(-3px);
+  body.rcc-neo-ui .card:hover {
+    transform: translateY(-2px);
   }
 }
 
 @media (hover: none), (max-width: 900px) {
-  body[data-rcc-layout="forge"].rcc-neo-ui :is(.hero, .rcc-neo-rail-card, .discord-panel, .rcc-neo-mobilebar) {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+  body.rcc-neo-ui :is(.hero, .rcc-neo-rail-card, .discord-panel, .rcc-neo-mobilebar) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
-  body[data-rcc-layout="forge"].rcc-neo-ui .card:hover {
+  body.rcc-neo-ui .card:hover {
     transform: none;
   }
 }
 
 @media (max-width: 560px) {
-  body[data-rcc-layout="forge"].rcc-neo-ui .catalog-tools {
+  body.rcc-neo-ui .catalog-tools {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  body[data-rcc-layout="forge"].rcc-neo-ui .catalog-tools > :is(#resultCount, #resetFilters) {
+  body.rcc-neo-ui .catalog-tools > :is(#resultCount, #resetFilters) {
     grid-column: 1 / -1;
   }
 
-  body[data-rcc-layout="forge"].rcc-neo-ui .catalog-tools label,
-  body[data-rcc-layout="forge"].rcc-neo-ui .catalog-tools select {
+  body.rcc-neo-ui .catalog-tools label,
+  body.rcc-neo-ui .catalog-tools select {
     width: 100%;
     min-width: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-rcc-layout="forge"].rcc-neo-ui *,
-  body[data-rcc-layout="forge"].rcc-neo-ui *::before,
-  body[data-rcc-layout="forge"].rcc-neo-ui *::after {
+  body.rcc-neo-ui *,
+  body.rcc-neo-ui *::before,
+  body.rcc-neo-ui *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
