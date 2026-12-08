@@ -107,3 +107,12 @@ body.rcc-neo-ui :is(.card, .catalog-tools, .hero, .rcc-neo-right-rail) {
     transition-duration: .01ms !important;
   }
 }
+
+/* The reduced-effects guard also disables pointer-driven card motion. */
+html.rcc-reduced-effects body.rcc-neo-ui :is(.card, .wb-person, .rcc-neo-rail-card) {
+  transition: none !important;
+}
+
+html.rcc-reduced-effects body.rcc-neo-ui :is(.blob, .bg-text, .bg-text-rocio, .glass-ripples, .ambient-ribbons) {
+  animation: none !important;
+}
