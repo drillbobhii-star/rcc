@@ -98,7 +98,9 @@
     document.body.classList.add('rcc-neo-welcome-open');
     $('rccNeoWelcomeOne').querySelector('[data-rcc-welcome-next]')?.focus({ preventScroll: true });
   });
-  const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const motionAllowed = !reducedMotion && finePointer;
   if (motionAllowed) {
     let cardPointerFrame = 0;
     let latestCardPointer = null;
