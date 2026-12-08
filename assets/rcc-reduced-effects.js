@@ -1,14 +1,13 @@
-/* RCC: disable expensive pointer and card tilt effects on touch and low-motion devices,
-   and mark active scroll motion so blur and composite layers stay responsive. */
+/* RCC: mark active scroll motion and limit expensive pointer/tilt effects on
+   reduced-motion or coarse-pointer devices without cutting scroll tracking. */
 (() => {
   const root = document.documentElement;
-  const motionAllowed = window.matchMedia('(prefers-reduced-motion: reduce)').matches === false;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (!motionAllowed || !finePointer) {
+
+  if (reducedMotion || !finePointer) {
     root.classList.add('rcc-reduced-effects');
   }
-
-  if (!motionAllowed) return;
 
   let scrollTimer = 0;
   let active = false;
