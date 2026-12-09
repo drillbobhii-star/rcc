@@ -136,10 +136,10 @@
     if(!promise){
       promise=(async()=>{
         let rows=legacyMode?null:await readCachedIndexPart(file,descriptor);
-        if(!rows){
+        const fromCache=Array.isArray(rows);
+        if(!fromCache){
           rows=await part(file);
           if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento del índice inválido: '+file);
-          if(!legacyMode)cacheIndexPart(file,descriptor,rows);
         }
         const ids=new Set();
         const normalized=rows.map((row,index)=>{
@@ -159,6 +159,7 @@
           ids.add(item.id);
           return item;
         });
+        if(!legacyMode&&!fromCache)cacheIndexPart(file,descriptor,normalized);
         indexData.set(file,normalized);
         return normalized;
       })().finally(()=>indexRequests.delete(file));
