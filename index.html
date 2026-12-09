@@ -1205,7 +1205,7 @@ function render(reset = true){
     const retry=document.createElement('button');retry.type='button';retry.className='btn btn-ghost';retry.textContent='Carga incompleta · Reintentar';retry.onclick=loadScripts;
     document.getElementById('resultCount').append(' ',retry);
   }
-  window.dispatchEvent(new CustomEvent('rcc:results', {detail:{count:list.length, query:searchInput.value.trim()}};
+  window.dispatchEvent(new CustomEvent('rcc:results', {detail:{count:list.length, query:searchInput.value.trim()}}));
   const statsTotal=studioOnly?Math.max(0,catalogFacetCount('platforms','roblox')-catalogFacetCount('sections','games')):catalogSection==='games'?catalogFacetCount('sections','games'):catalogSection==='web'?catalogFacetCount('sections','web'):catalogSection==='java'?catalogFacetCount('sections','java'):catalogSection==='fivem'?catalogFacetCount('platforms','fivem'):catalogTotal;
   document.getElementById('statTotal').textContent = catalogIndexComplete ? (studioOnly?scripts.filter(s=>s.platform==='roblox'&&s.catalog_section!=='games').length:catalogSection==='all'?scripts.length:catalogSection==='fivem'?scripts.filter(s=>s.platform==='fivem').length:scripts.filter(s=>s.catalog_section===catalogSection).length) : (statsTotal||catalogTotal);
   document.getElementById('statPC').textContent = catalogIndexComplete ? scripts.filter(s=>s.device==='pc'||s.device==='both').length : (stats.pc||0);
