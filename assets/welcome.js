@@ -8,7 +8,7 @@
   const bootReady=new Promise(resolve=>{resolveBoot=resolve;});
   const scenes={
     explore:{title:'Del buscador a tu proyecto.',text:'Busca por nombre o etiqueta. Usa filtros de plataforma, dispositivo y entorno; abre una ficha para leer los requisitos, copiar o descargar.',art:'<div class="demo-search">Buscar: inventario Lua<span>⌕</span></div><div class="demo-result"><i></i><div>Inventario para tu proyecto<small>Lua / Roblox Studio</small></div><b>↗</b></div>'},
-    appearance:{title:'Un RCC sencillo y a tu manera.',text:'Elige entre ocho temas. Ajusta colores, transparencia de paneles, esquinas, tamaño, densidad y sonido opcional. Los cambios se ven al instante.',art:'<div class="demo-swatches"><i></i><i></i><i></i><i></i></div><div class="demo-slider"><span></span></div><small>COLOR / PANELES / DENSIDAD</small>'},
+    appearance:{title:'Un RCC sencillo y a tu manera.',text:'Elige entre nueve temas. Ajusta colores, transparencia de paneles, esquinas, tamaño, densidad y sonido opcional. Los cambios se ven al instante.',art:'<div class="demo-swatches"><i></i><i></i><i></i><i></i></div><div class="demo-slider"><span></span></div><small>COLOR / PANELES / DENSIDAD</small>'},
     tools:{title:'Entiende antes de transformar.',text:'En Herramientas puedes comparar versiones, abrir el análisis de código y ofuscar Lua/Luau. La biblioteca también permite copiar, descargar y consultar compatibilidad.',art:'<div class="demo-code"><span>local idea = "tu proyecto"</span><span>-- Lee. Compara. Prueba.</span><span>return idea</span></div><small>ANÁLISIS / COMPARACIÓN / LUA</small>'}
   };
   function scene(name) {
