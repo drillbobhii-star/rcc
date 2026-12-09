@@ -1301,13 +1301,17 @@ function render(reset = true){
     return;
   }
   if(catalogNeedsCompleteIndex()&&!catalogIndexComplete&&!catalogIndexExpanding){
+    // Keep the already-loaded page visible while the compact index expands.
+    // Never replace usable cards with a blocking "loading" panel.
     document.getElementById('loadMore').hidden=true;
-    grid.innerHTML='<div class="empty" role="status">Ampliando el índice ligero para buscar en todo el catálogo…</div>';
     ensureCompleteCatalogIndex().then(()=>render()).catch(()=>{
-      grid.innerHTML='<div class="empty" role="alert">No se pudo ampliar el índice. <button class="btn btn-ghost" id="retryFullIndex" type="button">Reintentar búsqueda</button></div>';
-      document.getElementById('retryFullIndex')?.addEventListener('click',()=>render());
+      const count=document.getElementById('resultCount');
+      count.textContent='Búsqueda incompleta: se muestran los resultados disponibles.';
+      const retry=document.createElement('button');
+      retry.type='button';retry.className='btn btn-ghost';retry.textContent='Reintentar búsqueda';
+      retry.addEventListener('click',()=>render());
+      count.append(' ',retry);
     });
-    return;
   }
   document.querySelectorAll('[data-platform-shortcut]').forEach(button => button.setAttribute('aria-pressed', String(filterPlatform === button.dataset.platformShortcut)));
   if(reset !== false && reset !== 'append') visibleLimit = 50;
@@ -1362,7 +1366,11 @@ function render(reset = true){
     list.sort((a,b)=>priority(a)-priority(b)||(order==='az'||order==='za'?a.name.localeCompare(b.name,'es')*(order==='za'?-1:1):(b.created_at||'').localeCompare(a.created_at||'')));
   }
   if(showRecent) list.sort((a,b)=>recentIds.indexOf(a.id)-recentIds.indexOf(b.id));
-  document.getElementById('resultCount').textContent = catalogIndexComplete ? list.length.toLocaleString('es')+' de '+catalogTotal.toLocaleString('es')+' scripts' : list.length.toLocaleString('es')+' de '+catalogTotal.toLocaleString('es')+' scripts · Índice por páginas';
+  document.getElementById('resultCount').textContent = catalogIndexExpanding
+    ? list.length.toLocaleString('es')+' resultados provisionales · preparando búsqueda completa…'
+    : catalogIndexComplete
+      ? list.length.toLocaleString('es')+' de '+catalogTotal.toLocaleString('es')+' scripts'
+      : list.length.toLocaleString('es')+' de '+catalogTotal.toLocaleString('es')+' scripts · Índice por páginas';
   if(catalogLoadError){
     const retry=document.createElement('button');retry.type='button';retry.className='btn btn-ghost';retry.textContent='Carga incompleta · Reintentar';retry.onclick=loadScripts;
     document.getElementById('resultCount').append(' ',retry);
