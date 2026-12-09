@@ -14,7 +14,7 @@
 /* Social profile v3 */
 .member-dialog input[type=file]{padding:10px}.profile-banner-preview{width:100%;}.rcc-profile-dialog .member-status{margin:0}.rcc-profile-dialog .member-dialog-close{display:none}.comment-person .comment-author-button{font-size:.92rem}
 
-.member-dialog [hidden]{display:none!important}.rcc-profile-dialog{position:relative}.rcc-profile-dialog>.close{position:absolute;right:14px;top:12px;z-index:5;border-radius:50%;width:38px;height:38px;background:#090d18bb;color:#fff}.rcc-profile-dialog h2{position:absolute;top:16px;left:20px;z-index:3;padding:7px 11px;border-radius:9px;background:#05070b88;font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase}.rcc-profile-banner.creator{}.rcc-profile-banner.creator~.rcc-profile-content .rcc-profile-name{}.rcc-founder-mark{}
+.member-dialog [hidden]{display:none!important}.rcc-profile-dialog{position:relative}.rcc-profile-dialog>.close{position:absolute;right:14px;top:12px;z-index:5;border-radius:50%;width:38px;height:38px;background:#090d18bb;color:#fff}.rcc-profile-dialog h2{position:absolute;top:16px;left:20px;z-index:3;padding:7px 11px;border-radius:9px;background:#05070b88;font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase}
 
 /* Perfil social completo y efectos reservados al creador */
 .creator-effects{border:1px solid #e9bd6555;border-radius:14px;padding:12px;display:grid;gap:10px}
@@ -24,10 +24,6 @@
 .rcc-profile-roblox{display:inline-block;color:#e9c77d;margin-top:8px;text-decoration:none;font-weight:700}
 .rcc-profile-roblox:hover{text-decoration:underline}
 .rcc-profile-name[data-effect="shimmer"],.comment-author-button[data-effect="shimmer"]{background:linear-gradient(90deg,#e9bd65,#fff4c8,#c18b36,#fff4c8);background-size:220% auto;color:transparent!important;background-clip:text;-webkit-background-clip:text;}
-.rcc-profile-name[data-effect="float"]{}
-.rcc-profile-banner[data-effect="aurora"]{}
-.rcc-profile-banner.creator{}
-.rcc-founder-mark,.comment-creator-badge{}
 
 
 
@@ -37,7 +33,6 @@
 .member-code-gate{position:relative;margin:-24px 0 20px;padding:22px;border:1px solid #e9bd65;border-radius:14px;background:linear-gradient(135deg,#121827f5,#2b2418f2);text-align:center}
 .member-code-gate h3{margin:8px 0;color:#f8d989}
 .member-code-gate p{color:#d5d9e2}
-@media(prefers-reduced-motion:reduce){.rcc-profile-name[data-effect],.rcc-profile-banner[data-effect],.rcc-founder-mark,.comment-creator-badge{}}
 
 .member-locked-card{position:relative;overflow:hidden}
 .member-locked-card h3,.member-locked-card .desc,.member-locked-card .compat-status,.member-locked-card .tags,.member-locked-card .meta{filter:blur(3px);user-select:none}
@@ -57,15 +52,11 @@
 
 /* Vista previa de perfil como acceso principal y personalización desplegable */
 .rcc-instagram-editor{display:block;width:100%;padding:0;text-align:left;cursor:pointer;outline-offset:4px}
-.rcc-instagram-editor:hover,.rcc-instagram-editor:focus-visible{}
-.rcc-instagram-editor[aria-expanded="true"]{}
 .rcc-profile-customization{display:grid;gap:12px;margin-top:14px;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(5,8,14,.34);}
 .rcc-profile-customization[hidden]{display:none}
 .auth-email{display:inline-flex;align-items:center;gap:9px;max-width:220px}
 .auth-profile-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.25)}
 .auth-email span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-@media(prefers-reduced-motion:reduce){.rcc-instagram-editor,.rcc-profile-customization{}}
 
 /* RCC profile customization: gallery, animated wallpaper and VIP banner */
 .rcc-instagram-editor{background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -79,7 +70,6 @@
 .rcc-profile-banner{width:100%;background-size:cover;background-repeat:no-repeat;}
 .rcc-profile-content{position:relative;z-index:1}
 @media(max-width:560px){.rcc-profile-dialog{width:calc(100% - 16px);padding:18px}.rcc-profile-banner{max-width:100%}}
-@media(prefers-reduced-motion:reduce){.rcc-profile-banner{}}
 
 
 /* RCC profile editor: window-like expandable preview */
