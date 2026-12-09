@@ -1316,7 +1316,12 @@ async function openScript(s){
   }
   const sourceCandidate = s.source_url || s.compatibility?.sources?.find(value => typeof value === 'string' && value.startsWith('https://')) || s.review?.source || '';
   let sourceHref = '';
-  try { const candidate = new URL(sourceCandidate); if (candidate.protocol === 'https:' && !candidate.username && !candidate.password) sourceHref = candidate.href; }
+  try {
+    const candidate = new URL(sourceCandidate);
+    if (candidate.protocol === 'https:' && !candidate.username && !candidate.password) sourceHref = candidate.href;
+  } catch {
+    sourceHref = '';
+  }
   const sourceOnly = s.source_only === true && Boolean(sourceHref);
 
   // The metadata is ready. Download and cache source text only when an allowed user opens this ficha.
