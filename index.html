@@ -374,6 +374,8 @@ body.ios-glass :is(button,input,select,a):focus-visible{outline:2px solid #c0e6e
 #scripts>.card{content-visibility:auto;contain-intrinsic-size:auto 280px;}
 
 /* RCC bottom navigation: promote it to the page root so parent stacking contexts cannot bury it. */
+body .app{z-index:auto}
+body .hero{z-index:auto}
 body .main{margin-left:0!important}
 body .hamburger{display:none!important}
 body .sidebar{display:none}
@@ -382,9 +384,9 @@ body .section-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:f
 body .section-tabs button,body .section-tabs a{flex:0 0 auto;min-height:42px;padding:10px 14px}
 body .section-tabs #navFiltersButton{font-weight:800;border-color:var(--border-hover)}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-header{transition:transform .2s ease}
-body.rcc-header-hidden header{transform:translateY(-105%)}
-@media(prefers-reduced-motion:reduce){header{transition:none}}
+.app .main>header{transition:transform .2s ease}
+body.rcc-header-hidden .app .main>header{transform:translateY(-105%)}
+@media(prefers-reduced-motion:reduce){.app .main>header{transition:none}}
 </style>
 <link rel="stylesheet" href="assets/glass-controls.css?v=clean-1">
 <link rel="stylesheet" href="assets/catalog-ui.css?v=clean-1">
