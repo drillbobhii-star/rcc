@@ -145,6 +145,25 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   assert(requests.includes(metadataFile),'Opening a ficha must fetch its metadata shard');
   const expected=expectedLoaded.find(row=>row.id===sample.id);
   assert.equal(sample.description,expected.description);
+
+  // Concurrent detail opens share one scripts.json request and one metadata-shard request.
+  const detailManifestRequests=[];
+  const detailLoader=newLoader(async file=>{
+    detailManifestRequests.push(file);
+    return {ok:true,json:async()=>readJson(file)};
+  });
+  const detailInitial=await detailLoader.loadInitial();
+  const concurrentSample=detailInitial.find(row=>typeof row.record_file==='string');
+  assert(concurrentSample,'Expected an initial record with a metadata-shard reference');
+  await Promise.all([
+    detailLoader.loadMetadata(concurrentSample),
+    detailLoader.loadMetadata(concurrentSample)
+  ]);
+  assert.equal(detailManifestRequests.filter(file=>file==='scripts.json').length,1,
+    'Concurrent detail loads must share one full catalog manifest request');
+  assert.equal(detailManifestRequests.filter(file=>file===concurrentSample.record_file).length,1,
+    'Concurrent detail loads must share one metadata shard request');
+
   const sourceRequestsBefore=requests.filter(file=>file.startsWith('catalog-content/')).length;
   const code=await loader.loadCode(sample);
   assert.equal(code,expected.code,'On-demand source must match the catalog source');

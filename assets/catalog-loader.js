@@ -31,6 +31,7 @@
   const MAX_MEMORY_CONTENT_PARTS=8;
   const metadataById=new Map();
   let manifestPromise=null;
+  let detailManifestPromise=null;
   let initialPromise=null;
   let allIndexPromise=null;
   let databasePromise=null;
@@ -226,12 +227,23 @@
 
   async function ensureDetailManifest(){
     if(metadataParts.size&&contentParts.size)return;
-    const manifest=await json('scripts.json');
-    if(manifest.format!=='rcc-catalog-v2'||!Array.isArray(manifest.parts)||!Array.isArray(manifest.content_parts))throw Error('Manifiesto completo del catálogo inválido');
-    metadataParts.clear();
-    for(const [key,item] of descriptorMap(manifest.parts,metadataPath,'metadatos'))metadataParts.set(key,item);
-    contentParts.clear();
-    for(const [key,item] of descriptorMap(manifest.content_parts,contentPath,'contenido'))contentParts.set(key,item);
+    if(detailManifestPromise)return detailManifestPromise;
+    detailManifestPromise=(async()=>{
+      const manifest=await json('scripts.json');
+      if(manifest.format!=='rcc-catalog-v2'||!Array.isArray(manifest.parts)||!Array.isArray(manifest.content_parts))throw Error('Manifiesto completo del catálogo inválido');
+      const nextMetadata=descriptorMap(manifest.parts,metadataPath,'metadatos');
+      const nextContent=descriptorMap(manifest.content_parts,contentPath,'contenido');
+      metadataParts.clear();
+      for(const [key,item] of nextMetadata)metadataParts.set(key,item);
+      contentParts.clear();
+      for(const [key,item] of nextContent)contentParts.set(key,item);
+    })().catch(error=>{
+      detailManifestPromise=null;
+      metadataParts.clear();
+      contentParts.clear();
+      throw error;
+    });
+    return detailManifestPromise;
   }
 
   async function loadFacets(){
