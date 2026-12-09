@@ -375,6 +375,7 @@ body.ios-glass :is(button,input,select,a):focus-visible{outline:2px solid #c0e6e
 
 /* RCC bottom navigation: primary navigation stays fixed; advanced filters open as a bottom sheet. */
 body .main{margin-left:0!important}
+body .hamburger{display:none!important}
 body .sidebar{display:none}
 body .sidebar.open{display:flex;position:fixed;top:auto;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:auto;max-height:min(68vh,620px);height:auto;z-index:1301;transform:none;padding:14px 0;border:1px solid var(--border-glass);border-radius:18px;background:var(--bg);box-shadow:0 12px 36px rgba(0,0,0,.32)}
 body .section-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1300;display:flex;flex-wrap:nowrap;gap:8px;width:100%;max-width:none;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;border-top:1px solid var(--border-glass);background:var(--bg);scrollbar-width:thin}
