@@ -8,7 +8,7 @@
   const bootReady=new Promise(resolve=>{resolveBoot=resolve;});
   const scenes={
     explore:{title:'Del buscador a tu proyecto.',text:'Busca por nombre o etiqueta. Usa filtros de plataforma, dispositivo y entorno; abre una ficha para leer los requisitos, copiar o descargar.',art:'<div class="demo-search">Buscar: inventario Lua<span>⌕</span></div><div class="demo-result"><i></i><div>Inventario para tu proyecto<small>Lua / Roblox Studio</small></div><b>↗</b></div>'},
-    appearance:{title:'Un RCC que se siente tuyo.',text:'Elige entre ocho temas, incluido Cielo en blanco y azul claro. Ajusta color, cristal, esquinas, tamaño, densidad, movimiento y sonidos. Los cambios se ven al instante.',art:'<div class="demo-swatches"><i></i><i></i><i></i><i></i></div><div class="demo-slider"><span></span></div><small>COLOR / PANELES / DENSIDAD</small>'},
+    appearance:{title:'Un RCC sencillo y a tu manera.',text:'Elige entre ocho temas. Ajusta colores, transparencia de paneles, esquinas, tamaño, densidad y sonido opcional. Los cambios se ven al instante.',art:'<div class="demo-swatches"><i></i><i></i><i></i><i></i></div><div class="demo-slider"><span></span></div><small>COLOR / PANELES / DENSIDAD</small>'},
     tools:{title:'Entiende antes de transformar.',text:'En Herramientas puedes comparar versiones, abrir el análisis de código y ofuscar Lua/Luau. La biblioteca también permite copiar, descargar y consultar compatibilidad.',art:'<div class="demo-code"><span>local idea = "tu proyecto"</span><span>-- Lee. Compara. Prueba.</span><span>return idea</span></div><small>ANÁLISIS / COMPARACIÓN / LUA</small>'}
   };
   function scene(name) {
@@ -31,9 +31,6 @@
     if(dialog.open) return;
     returnFocus=document.activeElement;step=0;scene('explore');renderStep();
     dialog.showModal();document.body.classList.add('welcome-open');
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.body.classList.contains('motion-paused')){
-      let index=0;demoTimer=setInterval(()=>{if(step===0&&!document.hidden&&!document.body.classList.contains('motion-paused'))scene(['explore','appearance','tools'][++index%3]);},4800);
-    }
   }
   window.RCCGuidedTour = Object.freeze({ open: () => openGuide() });
   async function persist(keepalive=false) {
