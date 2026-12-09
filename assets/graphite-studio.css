@@ -14,9 +14,6 @@ body[data-ui="black"]::after {
 body[data-ui="black"] :is(.studio-dock,.studio-panel,.library-assistant,.card,.catalog-tools,.personalization,.modal-box,.member-dialog,.discord-panel,.code-preview,.language-panel,.motion-feature,.catalog-news) {
   background:linear-gradient(145deg,#e2eeff08,transparent 55%),var(--card-glass);
   border:1px solid var(--border-glass);
-  box-shadow:inset 0 1px 0 #dceaff12,0 14px 38px #03060933;
-  backdrop-filter:blur(var(--glass-blur,22px));
-  -webkit-backdrop-filter:blur(var(--glass-blur,22px));
 }
 body[data-ui="black"] .studio-dock{background:linear-gradient(110deg,#111820eb,#15191ceb)}
 body[data-ui="black"] :is(.hero-copy>.eyebrow,.brand-dot,.stat b,.code-keyword,.code-string,.compat-status){color:var(--accent)}
@@ -24,18 +21,15 @@ body[data-ui="black"] .hero h2{color:#f2f5f7}
 body[data-ui="black"] :is(.studio-primary,.btn-primary,.welcome-confirm,.section-tabs button[aria-pressed="true"]){background:var(--accent);border-color:var(--accent);color:#10202c}
 body[data-ui="black"] :is(.studio-actions button,.platform-shortcuts button,.quick-help,.theme-options button,.games-nav,.card-action){background:linear-gradient(165deg,#ffffff08,transparent),#171e24;border-color:var(--border-glass);color:#dce6ed}
 body[data-ui="black"] .theme-options button[aria-pressed="true"]{border-color:var(--accent);background:#233440}
-body[data-ui="black"] .card.show:hover{background:#202c35;border-color:#b7d9ef80;box-shadow:inset 0 1px 0 #ffffff16,0 20px 40px #03060950}
-body.studio-layout[data-ui="black"] .glass-background :is(.bg-text,.bg-text-rocio){color:#bbd8ed09;-webkit-text-stroke:1px #b7d9ef0d;text-shadow:none;opacity:.5}
-body[data-ui="black"] .code-preview{box-shadow:inset 0 1px 0 #ffffff15,18px 18px 0 #a4c5de05,0 30px 65px #02040560}
+body[data-ui="black"] .card.show:hover{background:#202c35;border-color:#b7d9ef80;}
+body.studio-layout[data-ui="black"] .glass-background :is(.bg-text,.bg-text-rocio){color:#bbd8ed09;-webkit-text-stroke:1px #b7d9ef0d;opacity:.5}
+body[data-ui="black"] .code-preview{}
 body[data-ui="black"] .welcome-dialog {
   width:min(900px,calc(100% - 28px));
   background:linear-gradient(120deg,#35465222,transparent 70%),#10161be8;
   border:1px solid #b7d9ef40;
-  box-shadow:inset 0 1px 0 #ecf5ff24,0 35px 100px #02040799;
-  backdrop-filter:blur(var(--glass-blur,22px));
-  -webkit-backdrop-filter:blur(var(--glass-blur,22px));
 }
-body[data-ui="black"] .welcome-dialog::backdrop{background:#05090c99;backdrop-filter:blur(16px)}
+body[data-ui="black"] .welcome-dialog::backdrop{background:#05090c99;}
 .welcome-dialog .welcome-content{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);column-gap:32px;padding:32px}
 .welcome-dialog :is(.welcome-top,.tour-progress,.tour-navigation){grid-column:1/-1}
 .welcome-dialog .welcome-stage{grid-column:1;grid-row:3/6;align-self:stretch;min-height:320px;margin:26px 0 0;background:linear-gradient(150deg,#bad8ed12,transparent 70%),repeating-linear-gradient(0deg,transparent 0 31px,#b7d9ef09 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#b7d9ef09 31px 32px);border-radius:18px}
@@ -43,7 +37,7 @@ body[data-ui="black"] .welcome-dialog::backdrop{background:#05090c99;backdrop-fi
 .welcome-dialog :is(#tourFirst,#tourLast){grid-column:2;min-width:0}
 .welcome-dialog .welcome-emblem{font-size:clamp(40px,5vw,68px);letter-spacing:-.08em}
 .welcome-dialog .welcome-emblem span{max-width:170px;margin:16px auto 0;line-height:1.8;font-size:8px;letter-spacing:2px}
-.welcome-dialog .welcome-orbit{width:160px;height:160px;border:1px solid var(--border-glass);border-radius:30px;transform:rotate(-18deg);animation:graphite-orbit 16s ease-in-out infinite}
+.welcome-dialog .welcome-orbit{width:160px;height:160px;border:1px solid var(--border-glass);border-radius:30px;transform:rotate(-18deg);}
 .welcome-dialog .welcome-signal{bottom:22px;left:16px;right:16px;font-size:7px;text-align:center;letter-spacing:1px}
 .welcome-dialog .welcome-lead{font-size:13px;margin:0 0 18px}
 .welcome-dialog .tour-demo-tabs{gap:6px}
@@ -56,7 +50,7 @@ body[data-ui="black"] .welcome-dialog::backdrop{background:#05090c99;backdrop-fi
 .welcome-dialog .tour-memory{font-size:11px}
 .welcome-dialog .tour-navigation{margin-top:24px}
 .welcome-dialog .tour-navigation .welcome-confirm{min-height:48px}
-@keyframes graphite-orbit{50%{transform:rotate(12deg) translateY(-10px)}}
+
 @media(max-width:700px){
   .welcome-dialog .welcome-content{grid-template-columns:minmax(0,1fr);padding:22px;column-gap:0}
   .welcome-dialog .welcome-stage{grid-column:1;grid-row:auto;min-height:160px;margin-top:18px}
@@ -68,5 +62,5 @@ body[data-ui="black"] .welcome-dialog::backdrop{background:#05090c99;backdrop-fi
   body[data-ui="black"] .welcome-dialog .tour-navigation{background:#10161b}
   .welcome-dialog .tour-demo-tabs button{flex:1}
 }
-body.motion-paused .welcome-dialog .welcome-orbit{animation:none!important}
-@media(prefers-reduced-motion:reduce){.welcome-dialog .welcome-orbit{animation:none!important}}
+body.motion-paused .welcome-dialog .welcome-orbit{}
+@media(prefers-reduced-motion:reduce){.welcome-dialog .welcome-orbit{}}
