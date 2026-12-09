@@ -23,7 +23,6 @@ body[data-ui="black"] :is(.studio-actions button,.platform-shortcuts button,.qui
 body[data-ui="black"] .theme-options button[aria-pressed="true"]{border-color:var(--accent);background:#233440}
 body[data-ui="black"] .card.show:hover{background:#202c35;border-color:#b7d9ef80;}
 body.studio-layout[data-ui="black"] .glass-background :is(.bg-text,.bg-text-rocio){color:#bbd8ed09;-webkit-text-stroke:1px #b7d9ef0d;opacity:.5}
-body[data-ui="black"] .code-preview{}
 body[data-ui="black"] .welcome-dialog {
   width:min(900px,calc(100% - 28px));
   background:linear-gradient(120deg,#35465222,transparent 70%),#10161be8;
@@ -62,5 +61,3 @@ body[data-ui="black"] .welcome-dialog::backdrop{background:#05090c99;}
   body[data-ui="black"] .welcome-dialog .tour-navigation{background:#10161b}
   .welcome-dialog .tour-demo-tabs button{flex:1}
 }
-body.motion-paused .welcome-dialog .welcome-orbit{}
-@media(prefers-reduced-motion:reduce){.welcome-dialog .welcome-orbit{}}
