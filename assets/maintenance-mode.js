@@ -5,6 +5,8 @@
   const timer = screen.querySelector("[data-rcc-maintenance-time]");
   const error = screen.querySelector("[data-rcc-maintenance-error]");
   const retry = screen.querySelector("[data-rcc-maintenance-retry]");
+  const login = screen.querySelector("[data-rcc-maintenance-login]");
+  const account = screen.querySelector("[data-rcc-maintenance-account]");
   let intervalId = 0;
   let deadline = 0;
   let requestPending = false;
@@ -36,10 +38,12 @@
 
     try {
       let accessToken = "";
+      let signedInEmail = "";
       try {
         const client = await window.rccSupabaseReady;
         const { data } = await client.auth.getSession();
         accessToken = data.session?.access_token || "";
+        signedInEmail = data.session?.user?.email?.trim().toLowerCase() || "";
       } catch {
         // Visitors can still receive the public maintenance status without a session.
       }
@@ -55,6 +59,14 @@
       if (state.bypass === true || state.active !== true) {
         closeScreen();
         return;
+      }
+
+      if (signedInEmail) {
+        account.textContent = "Sesión iniciada como " + signedInEmail + ". Esta cuenta no puede omitir el mantenimiento; vuelve más tarde.";
+        login.hidden = true;
+      } else {
+        account.textContent = "Inicia sesión con drillbobhii@gmail.com para acceder durante el mantenimiento.";
+        login.hidden = false;
       }
 
       const remainingMs = Number(state.remainingMs);
@@ -76,5 +88,17 @@
   }
 
   retry.addEventListener("click", checkMaintenance);
+  login.addEventListener("click", () => {
+    // Reuse RCC’s existing sign-in modal and Supabase auth flow.
+    document.getElementById("loginBtn")?.click();
+  });
+
+  window.rccSupabaseReady?.then(client => {
+    client.auth.onAuthStateChange(() => {
+      // Re-check the server-validated account after login/logout without resetting the timer.
+      checkMaintenance();
+    });
+  }).catch(() => {});
+
   checkMaintenance();
 })();
