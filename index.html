@@ -932,6 +932,7 @@ function rccIsGateCandidate(script) {
   const unlockedIds = new Set(scripts.map(item => String(item.id)).sort().slice(0, unlockedCount));
   return !unlockedIds.has(String(script.id));
 };
+let catalogSection = 'all';
 let studioOnly = false;
 let releaseView = '';
 let trendCounts = Object.create(null);
