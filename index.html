@@ -1060,9 +1060,10 @@ async function ensureCompleteCatalogIndex(){
     onProgress:({loaded,total})=>{
       document.getElementById('resultCount').textContent='Preparando búsqueda: '+loaded.toLocaleString('es')+' de '+total.toLocaleString('es')+' registros compactos…';
     },
-    onBatch:({scripts:partial,loaded})=>{
+    onBatch:({scripts:partial})=>{
+      // Publish each completed batch immediately; do not leave the UI waiting for all 54k rows.
       scripts=partial;
-      if(loaded<=catalogIndexManifest?.initial_count)render(false);
+      render(false);
     }
   }).then(all=>{
     scripts=all;
