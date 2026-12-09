@@ -7,7 +7,6 @@
       monochrome:{name:'Diagonal blanco y negro',accent:'#f5f5f2',accentSecondary:'#a6a6a0',accentTertiary:'#d7d7d0',bg:'#111113',surface:'#202023',text:'#f5f5f2',muted:'#b5b5b2',radius:'24px',colorScheme:'dark'},
       blue:{name:'Azul',accent:'#a8cefa',accentSecondary:'#66d6d3',accentTertiary:'#ba9cff',bg:'#0c1727',surface:'#142c46',text:'#e8f1fb',muted:'#9eb6d0',radius:'24px',colorScheme:'dark'},
       black:{name:'Negro',accent:'#b7d9ef',accentSecondary:'#89aab8',accentTertiary:'#888d95',bg:'#090909',surface:'#181818',text:'#eff3f7',muted:'#aeb9c2',radius:'24px',colorScheme:'dark'},
-      ios:{name:'iOS',accent:'#9ec9f5',accentSecondary:'#83c5cb',accentTertiary:'#c9b68d',bg:'#101a26',surface:'#172635',text:'#edf4fa',muted:'#aabecb',radius:'24px',colorScheme:'dark'},
       android:{name:'Android',accent:'#c1d6a4',accentSecondary:'#8cb69c',accentTertiary:'#d1b17e',bg:'#171d16',surface:'#263024',text:'#eaf1e3',muted:'#a7b59e',radius:'30px',colorScheme:'dark'},
       hyper:{name:'HyperOS',accent:'#edbda1',accentSecondary:'#c29be1',accentTertiary:'#f0a0aa',bg:'#241b20',surface:'#34282d',text:'#f6e9e7',muted:'#c2a9ac',radius:'20px',colorScheme:'dark'},
       nothing:{name:'Nothing',accent:'#f2a69c',accentSecondary:'#ededed',accentTertiary:'#a6a0a2',bg:'#1c1c1e',surface:'#28282b',text:'#f3f0f0',muted:'#aaa5a5',radius:'6px',colorScheme:'dark'}
@@ -16,8 +15,8 @@
     let state={...defaults};
     try{
       const saved=JSON.parse(localStorage.getItem('rcc_appearance'));
-      if(saved&&presets[saved.theme]){
-        state.theme=saved.theme;
+      if(saved){
+        state.theme=presets[saved.theme]?saved.theme:'black';
         for(const [key,min,max] of [['corners',4,36],['scale',90,120],['volume',0,100]])state[key]=Number.isFinite(saved[key])?Math.max(min,Math.min(max,saved[key])):defaults[key];
         state.sound=saved.sound===true;
         state.accent=/^#[0-9a-f]{6}$/i.test(saved.accent)?saved.accent:presets[saved.theme].accent;
@@ -46,7 +45,7 @@
       const preset=presets[state.theme];
       document.body.dataset.ui=state.theme;
       document.body.dataset.density=state.density;
-      document.body.classList.toggle('ios-glass',state.theme==='ios');
+      document.body.classList.remove('ios-glass');
       setThemeToken('--bg',state.customBg||preset.bg);
       const border=`color-mix(in srgb, ${state.accent} 23%, transparent)`;
       const borderStrong=`color-mix(in srgb, ${state.accent} 42%, transparent)`;
