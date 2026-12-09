@@ -72,16 +72,3 @@ for(const [id,view] of [['trendingTab','trending']]){
   window.addEventListener('online',()=>{if(releaseView==='trending')loadTrends();});
   setInterval(()=>{if(!document.hidden&&releaseView==='trending')loadTrends();},window.RCCTrendsConfig.refreshMs);
 })();
-(() => {
-  const logo=document.getElementById('logoHome');
-  const personalization=document.getElementById('personalization');
-  if(!logo||!personalization)return;
-  logo.onclick=event=>{event.preventDefault();selectSection('all');closeSidebar();window.scrollTo({top:0,behavior:'instant'});history.replaceState(null,'',location.pathname);document.getElementById('heroTitle')?.focus({preventScroll:true});};
-  const box=document.createElement('fieldset');box.className='logo-settings';box.innerHTML='<legend>Logo · Terminal RCC</legend><label>Animación <select id="logoAnimation"><option value="float">Flotar</option><option value="pulse">Respirar</option><option value="spin">Girar</option><option value="swing">Balancear</option><option value="flip">Voltear</option><option value="bounce">Rebotar</option><option value="orbit">Órbita</option><option value="glide">Deslizar</option><option value="tilt">Perspectiva</option><option value="breathe">Expansión suave</option><option value="none">Sin animación</option></select></label><label>Reproducción <select id="logoMode"><option value="fixed">Mantener selección</option><option value="auto">Cambiar automáticamente</option></select></label><label>Duración <input id="logoSpeed" type="range" min="2" max="12" value="5"><output id="logoSeconds">5 s</output></label><p>El modo automático cambia cada 12 segundos. Respeta la opción de reducir movimiento.</p>';
-  personalization.append(box);
-  const animation=box.querySelector('#logoAnimation'),mode=box.querySelector('#logoMode'),speed=box.querySelector('#logoSpeed');
-  try{const saved=JSON.parse(localStorage.getItem('rcc_logo17'));if(saved){if([...animation.options].some(o=>o.value===saved.animation))animation.value=saved.animation;mode.value=saved.mode==='auto'?'auto':'fixed';speed.value=Number(saved.speed)>=2&&Number(saved.speed)<=12?saved.speed:5;}}catch{}
-  function apply(save=false){logo.dataset.animation=animation.value;logo.style.setProperty('--logo-duration',speed.value+'s');box.querySelector('output').value=speed.value+' s';if(save)try{localStorage.setItem('rcc_logo17',JSON.stringify({animation:animation.value,mode:mode.value,speed:speed.value}));}catch{}}
-  box.addEventListener('input',()=>apply(true));apply();
-  setInterval(()=>{if(mode.value!=='auto'||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-paused'))return;const choices=[...animation.options].filter(o=>o.value!=='none');animation.value=choices[(choices.findIndex(o=>o.value===animation.value)+1)%choices.length].value;apply();},12000);
-})();
