@@ -9,28 +9,41 @@ const neo = read('../assets/rcc-neo.css');
 const forge = read('../assets/rcc-forge.css');
 const studio = read('../assets/studio.css');
 
-assert.match(html, /<body[^>]*data-rcc-layout="forge"/, 'The NEO shell must use a layout marker.');
-assert.doesNotMatch(html, /data-rcc-theme="forge"/, 'The old Forge theme marker must be removed.');
+assert.match(html, /<body[^>]*data-rcc-layout="forge"/, 'RCC must retain its layout marker.');
+assert.doesNotMatch(html, /data-rcc-theme="forge"/, 'The old Forge theme marker must stay removed.');
 assert.doesNotMatch(neo + forge, /data-rcc-theme="forge"/, 'Visual CSS must not depend on the old Forge theme marker.');
+
 assert.match(personalization, /setThemeToken\('--accent-secondary'/, 'Secondary accent tokens must be applied at runtime.');
-assert.match(personalization, /document\.addEventListener\('DOMContentLoaded', initializeAppearance/,
+assert.match(personalization, /setThemeToken\('--accent-tertiary'/, 'Tertiary accent tokens must be applied at runtime.');
+assert.match(personalization, /document\.addEventListener\('DOMContentLoaded',initializeAppearance/,
   'Saved appearance must be restored after the document is ready.');
 assert.match(personalization, /localStorage\.getItem\('rcc_appearance'\)/,
   'Appearance preferences must be restored from localStorage.');
 assert.match(personalization, /function persistAppearance\(\)/,
   'Appearance changes must use an explicit persistence helper.');
-assert.match(personalization, /localStorage\.setItem\('rcc_appearance', JSON\.stringify\(\{\.\.\.state, paletteVersion:2\}\)\)/,
+assert.match(personalization, /localStorage\.setItem\('rcc_appearance',JSON\.stringify\(\{\.\.\.state,paletteVersion:2\}\)\)/,
   'Appearance preferences must be saved with the current palette version.');
-assert.match(personalization, /const persisted = save \? persistAppearance\(\) : false;/,
+assert.match(personalization, /const persisted=save\?persistAppearance\(\):false;/,
   'Appearance preferences must be persisted before DOM mutations.');
-assert.match(personalization, /setThemeToken\('--accent-tertiary'/, 'Tertiary accent tokens must be applied at runtime.');
-assert.doesNotMatch(personalization, /panel\.scrollIntoView/, 'Opening appearance settings must not force page scrolling.');
-assert.match(studio, /var\(--bg-decoration-color,var\(--accent\)\)/, 'Decorative lettering must use the selected custom color.');
-assert.match(studio, /var\(--bg-decoration-opacity/, 'Decorative lettering must honor the opacity control.');
-assert.match(studio, /var\(--bg-decoration-blur/, 'Decorative lettering must honor the blur control.');
+assert.doesNotMatch(personalization, /updateScrollTint|backgroundTextBlur|bgTextOpacity|--glass-blur/,
+  'Appearance settings must not run scroll tint or expose removed background blur controls.');
+assert.doesNotMatch(personalization, /requestAnimationFrame|addEventListener\('scroll'/,
+  'Appearance settings must not add a continuous scroll rendering loop.');
+
+assert.doesNotMatch(html, /class="glass-background"|id="glassBackground"|class="blob blob[12]"/,
+  'The animated background DOM must be removed.');
+assert.doesNotMatch(html, /assets\/(?:interactive-glass|rcc-performance|rcc-reduced-effects)\.(?:css|js)/,
+  'The cursor-effect and scroll-blur layers must not be loaded.');
+assert.doesNotMatch(html, /assets\/rcc-(?:neo|forge)\.css/,
+  'The previous overlay layout stylesheets must not be loaded.');
+assert.match(html, /class="rcc-performance-note"/, 'The RCC performance note must remain visible.');
+assert.match(html, /RCC sacrificaba rendimiento por belleza/, 'The requested RCC note must keep its wording.');
+
+assert.match(studio, /var\(--bg-decoration-color,var\(--accent\)\)/,
+  'The studio stylesheet must remain compatible with theme accent tokens.');
 for (const [name, css] of [['rcc-neo.css', neo], ['rcc-forge.css', forge]]) {
-  assert.match(css, /var\(--accent\)/, name + ' must use the active accent token.');
+  assert.match(css, /var\(--accent\)/, name + ' must remain compatible with the active accent token.');
   assert.doesNotMatch(css, /#(?:c4f56b|8cc83f|ff9273|83d8d2|9d89ff|8be9ff)\b/i,
     name + ' must not retain the previous fixed Forge/NEO accent palette.');
 }
-console.log('RCC theme-token and layout-separation checks passed.');
+console.log('RCC clean-interface and theme-token checks passed.');

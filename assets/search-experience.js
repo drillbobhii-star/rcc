@@ -1,4 +1,4 @@
-/* Shared autocomplete and an illustrative executor reel; no code is run or copied. */
+/* Lightweight catalog autocomplete. */
 (() => {
   const $=id=>document.getElementById(id);
   function autocomplete(input,prefix,select) {
@@ -91,36 +91,4 @@
   searchInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.defaultPrevented){main.close();$('catalogHeading')?.scrollIntoView({block:'start',behavior:'instant'});}});
   assistantForm?.addEventListener('submit',()=>helper.close());
 
-  const clip=document.querySelector('.hero-intro .code-preview');
-  if(!clip)return;
-  clip.classList.add('executor-cinema');clip.removeAttribute('aria-hidden');clip.setAttribute('aria-label','Demostración animada de copiar y pegar código de la biblioteca');
-  clip.innerHTML=`<div class="cinema-bar"><span class="cinema-dot"></span><span>RCC / DEL CATÁLOGO AL EDITOR</span><button id="cinemaPause" type="button" aria-pressed="false" aria-label="Pausar demostración">Ⅱ</button></div><div class="cinema-stage" aria-hidden="true"><div class="cinema-source"><div class="cinema-window-label">BIBLIOTECA RCC <span>01</span></div><div class="cinema-code"><span>-- Tu proyecto</span><b>local</b> idea = <em>"RCC"</em><br><b>print</b>(idea)</div><span class="cinema-copy">Copiar código ↗</span></div><div class="cinema-transfer"><span class="cinema-avatar">RCC</span><i></i><span class="cinema-packet">{ código }</span><i></i></div><div class="cinema-target"><div class="cinema-window-label"><span id="cinemaExecutor">EDITOR</span><span>02</span></div><div class="cinema-paste"><span>-- Tu proyecto</span><b>local</b> idea = <em>"RCC"</em><br><b>print</b>(idea)</div><div class="cinema-placeholder">Pega y revisa el código aquí</div></div></div><div class="cinema-game" aria-hidden="true"><span>ESCENA ILUSTRATIVA / TU PROYECTO</span><div class="cinema-game-floor"></div><div class="cinema-game-platform"></div><div class="cinema-game-player">RCC</div><i class="cinema-game-token"></i></div><div class="cinema-caption"><span><i></i> Copiar → Pegar → Revisar</span><span>CLIP DEMOSTRATIVO</span></div><div class="cinema-controls"><label for="cinemaSelect">Ver con</label><select id="cinemaSelect" aria-label="Ejecutor de la demostración"><option value="">Cargando ejecutores…</option></select></div><p class="cinema-disclaimer">Animación ilustrativa. No ejecuta código ni confirma compatibilidad con el ejecutor. Consulta los requisitos de cada ficha.</p>`;
-  const logo=$('logoHome');
-  const mini=document.createElement('span');mini.className='logo-microclip';mini.setAttribute('aria-hidden','true');mini.innerHTML='<span>RCC</span><i>{ }</i><b>↗</b>';logo?.append(mini);
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let names=[],index=0,manualPause=false,manualSelection=false,rotation;
-  function setExecutor(name){$('cinemaExecutor').textContent=name;$('cinemaSelect').value=name;mini.title='RCC / '+name;}
-  function syncMotion() {
-    const paused=manualPause||reduced.matches||document.body.classList.contains('motion-paused');
-    clip.classList.toggle('cinema-paused',paused);mini.classList.toggle('cinema-paused',paused);
-    $('cinemaPause').setAttribute('aria-pressed',String(paused));$('cinemaPause').setAttribute('aria-label',paused?'Reanudar demostración':'Pausar demostración');$('cinemaPause').textContent=paused?'▶':'Ⅱ';
-    $('cinemaPause').disabled=reduced.matches||document.body.classList.contains('motion-paused');
-    clearInterval(rotation);
-    if(!paused&&!manualSelection)rotation=setInterval(()=>{if(!document.hidden&&names.length){index=(index+1)%names.length;setExecutor(names[index]);}},8000);
-  }
-  function loadExecutors() {
-    if(!window.RCCNavigation.ready())return;
-    names=window.RCCNavigation.executors().map(item=>item.name);
-    if(!names.length)names=['Editor de tu proyecto'];
-    $('cinemaSelect').replaceChildren(...names.map(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;return option;}));
-    // Delta is the initial illustration when it is present; every catalog executor remains selectable.
-    index=Math.max(0,names.findIndex(name=>name.toLowerCase()==='delta'));setExecutor(names[index]);syncMotion();
-    window.removeEventListener('rcc:results',loadExecutors);
-  }
-  $('cinemaSelect').onchange=event=>{index=names.indexOf(event.target.value);setExecutor(event.target.value);manualSelection=true;syncMotion();};
-  $('cinemaPause').onclick=()=>{manualPause=!manualPause;if(!manualPause)manualSelection=false;syncMotion();};
-  reduced.addEventListener('change',syncMotion);
-  new MutationObserver(syncMotion).observe(document.body,{attributes:true,attributeFilter:['class']});
-  if(window.RCCNavigation.ready())loadExecutors();else window.addEventListener('rcc:results',loadExecutors);
-  syncMotion();
 })();

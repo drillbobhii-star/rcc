@@ -3,12 +3,12 @@
   const $=id=>document.getElementById(id);
   const dialog=$('welcomeDialog');
   const search=$('search');
-  let step=0, returnFocus=null, completed=false, initialized=false, saveTimer, demoTimer, touched=false;
+  let step=0, returnFocus=null, completed=false, initialized=false, saveTimer, touched=false;
   let resolveBoot;
   const bootReady=new Promise(resolve=>{resolveBoot=resolve;});
   const scenes={
     explore:{title:'Del buscador a tu proyecto.',text:'Busca por nombre o etiqueta. Usa filtros de plataforma, dispositivo y entorno; abre una ficha para leer los requisitos, copiar o descargar.',art:'<div class="demo-search">Buscar: inventario Lua<span>⌕</span></div><div class="demo-result"><i></i><div>Inventario para tu proyecto<small>Lua / Roblox Studio</small></div><b>↗</b></div>'},
-    appearance:{title:'Un RCC que se siente tuyo.',text:'Elige entre ocho temas, incluido Cielo en blanco y azul claro. Ajusta color, cristal, esquinas, tamaño, densidad, movimiento y sonidos. Los cambios se ven al instante.',art:'<div class="demo-swatches"><i></i><i></i><i></i><i></i></div><div class="demo-slider"><span></span></div><small>COLOR / CRISTAL / MOVIMIENTO</small>'},
+    appearance:{title:'Un RCC sencillo y a tu manera.',text:'Elige entre nueve temas. Ajusta colores, transparencia de paneles, esquinas, tamaño, densidad y sonido opcional. Los cambios se ven al instante.',art:'<div class="demo-swatches"><i></i><i></i><i></i><i></i></div><div class="demo-slider"><span></span></div><small>COLOR / PANELES / DENSIDAD</small>'},
     tools:{title:'Entiende antes de transformar.',text:'En Herramientas puedes comparar versiones, abrir el análisis de código y ofuscar Lua/Luau. La biblioteca también permite copiar, descargar y consultar compatibilidad.',art:'<div class="demo-code"><span>local idea = "tu proyecto"</span><span>-- Lee. Compara. Prueba.</span><span>return idea</span></div><small>ANÁLISIS / COMPARACIÓN / LUA</small>'}
   };
   function scene(name) {
@@ -18,7 +18,7 @@
     box.querySelector('h3').textContent=data.title;box.querySelector('p').textContent=data.text;
     dialog.querySelectorAll('[data-demo]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.demo===name)));
   }
-  dialog.querySelectorAll('[data-demo]').forEach(button=>button.onclick=()=>{clearInterval(demoTimer);scene(button.dataset.demo);});
+  dialog.querySelectorAll('[data-demo]').forEach(button=>button.onclick=()=>scene(button.dataset.demo));
   function renderStep() {
     $('tourFirst').hidden=step!==0;$('tourLast').hidden=step!==1;$('tourBack').hidden=step===0;
     $('tourCounter').textContent=step===0?'01 / 02':'02 / 02';
@@ -31,9 +31,6 @@
     if(dialog.open) return;
     returnFocus=document.activeElement;step=0;scene('explore');renderStep();
     dialog.showModal();document.body.classList.add('welcome-open');
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.body.classList.contains('motion-paused')){
-      let index=0;demoTimer=setInterval(()=>{if(step===0&&!document.hidden&&!document.body.classList.contains('motion-paused'))scene(['explore','appearance','tools'][++index%3]);},4800);
-    }
   }
   window.RCCGuidedTour = Object.freeze({ open: () => openGuide() });
   async function persist(keepalive=false) {
@@ -60,16 +57,22 @@
   $('tourSkip').onclick=finish;
   dialog.addEventListener('cancel',event=>{event.preventDefault();finish();});
   dialog.addEventListener('close',()=>{
-    clearInterval(demoTimer);document.body.classList.remove('welcome-open');
+    document.body.classList.remove('welcome-open');
     if(dialog.returnValue==='finished'){search.focus({preventScroll:true});}
     else returnFocus?.focus({preventScroll:true});
   });
   document.addEventListener('keydown',event=>{
     if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!dialog.open&&!$('studioPanel').open&&!document.querySelector('.modal.open')){event.preventDefault();search.focus();search.select();}
   });
-  document.addEventListener('input',scheduleSave);document.addEventListener('change',scheduleSave);
-  document.addEventListener('click',scheduleSave);window.addEventListener('scroll',scheduleSave,{passive:true});
-  window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(completed) persist(true);});
+  // Save only after catalog navigation changes; avoid global input/click listeners.
+  window.addEventListener('rcc:results',scheduleSave);
+  let scrollSaveTimer=null;
+  function scheduleScrollSave(){
+    if(!initialized || !completed || scrollSaveTimer!==null) return;
+    scrollSaveTimer=setTimeout(()=>{scrollSaveTimer=null;scheduleSave();},1200);
+  }
+  window.addEventListener('scroll',scheduleScrollSave,{passive:true});
+  window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);clearTimeout(scrollSaveTimer);if(completed) persist(true);});
   for(const type of ['pointerdown','keydown','wheel','touchstart']) document.addEventListener(type,event=>{if(event.isTrusted)touched=true;},{once:true,passive:true});
   async function boot() {
     let data=null;

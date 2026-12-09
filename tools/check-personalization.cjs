@@ -1,4 +1,4 @@
-// Run with a local Netlify dev server on port 8889 and an external Playwright installation.
+// Run with a local Pages/Netlify dev server on port 8889 and an external Playwright installation.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {chromium} = require(path.join(path.resolve(process.argv[2]), 'playwright'));
@@ -27,13 +27,15 @@ const {chromium} = require(path.join(path.resolve(process.argv[2]), 'playwright'
     assert.notEqual(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),previous);
     await page.locator('#accentColor').evaluate(el=>{el.value='#f4cb88';el.dispatchEvent(new Event('input',{bubbles:true}));});
     assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).getPropertyValue('--accent').trim()),'#f4cb88');
-    await page.locator('#motionEnabled').uncheck();
     await page.locator('#density').selectOption('compact');
     await page.reload();
     assert.equal(await page.locator('body').getAttribute('data-ui'),'hyper');
     assert.equal(await page.locator('#accentColor').inputValue(),'#f4cb88');
     assert.equal(await page.locator('body').getAttribute('data-density'),'compact');
-    assert(await page.locator('body').evaluate(el=>el.classList.contains('motion-paused')));
+    assert.equal(await page.locator('#motionEnabled').count(),0);
+    assert.equal(await page.locator('#backgroundTextBlur').count(),0);
+    assert.equal(await page.locator('#backgroundTextColor').count(),0);
+    assert.equal(await page.locator('#bgRccText').count(),0);
     await page.locator('#gamesTab').click();
     assert.equal(await page.locator('body').getAttribute('data-ui'),'hyper');
     await page.setViewportSize({width:390,height:844});
@@ -44,13 +46,13 @@ const {chromium} = require(path.join(path.resolve(process.argv[2]), 'playwright'
     await page.locator('#resetAppearance').click();
     assert.equal(await page.locator('body').getAttribute('data-ui'),'black');
     await page.emulateMedia({reducedMotion:'reduce'});
-    assert.equal(await page.locator('#bgRccText').evaluate(el=>getComputedStyle(el).animationName),'none');
+    assert.equal(await page.locator('#bgRccText').count(),0);
     await page.addInitScript(()=>{
       Storage.prototype.getItem=()=>{throw new Error('Storage blocked')};
       Storage.prototype.setItem=()=>{throw new Error('Storage blocked')};
     });
     await page.reload();await page.waitForSelector('#scripts .card');
     assert.deepEqual(errors,[]);
-    console.log('Appearance OK: four themes, accent, saved preferences, reset, mobile layout, reduced motion, blocked storage and catalog navigation.');
+    console.log('Appearance OK: themes, accent, persisted preferences, reset, mobile layout, removed effects and blocked storage.');
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

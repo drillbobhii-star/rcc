@@ -1,6 +1,6 @@
 .notification-banners{position:fixed;z-index:2200;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;gap:10px;width:min(430px,calc(100% - 24px));pointer-events:none}
 .notification-announcer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.notification-banner{display:flex;align-items:center;gap:4px;padding:8px;border:1px solid var(--border-glass,#b6cee540);border-radius:24px;background:color-mix(in srgb,var(--surface,#181818) 95%,transparent);box-shadow:inset 0 1px 0 #ffffff18,0 18px 60px #03060c66;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:var(--text);pointer-events:auto;animation:notification-arrive .36s cubic-bezier(.2,.8,.2,1) both}
+.notification-banner{display:flex;align-items:center;gap:4px;padding:8px;border:1px solid var(--border-glass,#b6cee540);border-radius:24px;background:color-mix(in srgb,var(--surface,#181818) 95%,transparent);color:var(--text);pointer-events:auto;}
 .notification-banner-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:64px;border:0;padding:8px;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
 .notification-banner-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:14px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:27px}
 .notification-banner small{display:block;color:var(--muted);font:10px 'DM Sans',sans-serif;letter-spacing:1px;margin-bottom:6px}
@@ -13,16 +13,12 @@
 .notification-feed-item time{font-size:10px;color:var(--muted)}
 .notification-sound-control{display:flex;align-items:center;gap:10px;min-height:44px;font:12px 'DM Sans',sans-serif;margin-bottom:12px}
 .notification-sound-control input{accent-color:var(--accent);width:18px;height:18px}
-@keyframes notification-arrive{from{opacity:0;transform:translateY(-70px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.notification-banner{animation:none}}
-body.motion-paused .notification-banner{animation:none}
 
 /* Swipe-to-dismiss message banners */
-.notification-banner{touch-action:none;transition:transform .19s ease,opacity .19s ease}
-.notification-banner.is-swiping{transition:none;transform:translate(var(--swipe-x,0),var(--swipe-y,0));opacity:.88}
+.notification-banner{touch-action:none;}
+.notification-banner.is-swiping{transform:translate(var(--swipe-x,0),var(--swipe-y,0));opacity:.88}
 .notification-banner.dismiss-left{transform:translate(-120vw,var(--swipe-y,0)) rotate(-7deg);opacity:0;pointer-events:none}
 .notification-banner.dismiss-right{transform:translate(120vw,var(--swipe-y,0)) rotate(7deg);opacity:0;pointer-events:none}
 .notification-banner.dismiss-up{transform:translate(0,-130%) scale(.94);opacity:0;pointer-events:none}
 .notification-sound-choice{display:grid;gap:7px;margin:0 0 12px;font:12px 'DM Sans',sans-serif;color:var(--muted)}
 .notification-sound-choice select{width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--border-glass);border-radius:11px;background:var(--card-glass);color:var(--text);font:inherit}
-@media(prefers-reduced-motion:reduce){.notification-banner{transition:none}.notification-banner.is-swiping{transition:none}}
