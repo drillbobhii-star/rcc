@@ -1005,17 +1005,37 @@ function catalogFacetCount(group,value){
   return found?.count||0;
 }
 
-function populateCatalogFacets(){;
+function populateCatalogFacets(){
   const tagSelect=document.getElementById('tagFilter');
-  tagSelect.options.length=1;
-  const tags=facets.tags||[...new Set(scripts.flatMap(s=>s.tags||[]))].sort((a,b)=>a.localeCompare(b,'es')).map(value=>({value,count:0}));
-  tags.forEach(entry=>tagSelect.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value)));
   const gameFilter=document.getElementById('gameFilter');
-  gameFilter.options.length=1;
   const gameCounts=new Map();
   for(const script of scripts)if(script.catalog_section==='games'&&script.game)gameCounts.set(script.game,(gameCounts.get(script.game)||0)+1);
-  const games=facets.games||[...gameCounts].map(([value,count])=>({value,count}));
-  games.forEach(entry=>gameFilter.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value)));
+
+  // Keep native selects light on mobile: the full facet file contains 18k+ tags
+  // and 3.7k games. Only the most-used entries belong in the initial DOM.
+  const topOptions=(entries,limit)=>entries
+    .filter(entry=>entry&&typeof entry.value==='string'&&entry.value.trim()&&entry.value!=='[object Object]')
+    .sort((a,b)=>(Number(b.count)||0)-(Number(a.count)||0)||a.value.localeCompare(b.value,'es'))
+    .slice(0,limit);
+  const fillSelect=(select,entries,limit,allLabel)=>{
+    const selected=select.value;
+    const options=topOptions(entries,limit);
+    if(selected&&!options.some(entry=>entry.value===selected)){
+      const current=(entries||[]).find(entry=>entry?.value===selected);
+      if(current)options.push(current);
+    }
+    select.options.length=1;
+    select.options[0].textContent=(entries||[]).length>limit?allLabel+' · '+limit+' más usadas':allLabel;
+    for(const entry of options){
+      select.add(new Option(entry.value+(entry.count?' ('+entry.count+')':''),entry.value));
+    }
+  };
+
+  const tags=Array.isArray(facets.tags)?facets.tags:[...new Set(scripts.flatMap(s=>s.tags||[]))].map(value=>({value,count:0}));
+  const games=Array.isArray(facets.games)?facets.games:[...gameCounts].map(([value,count])=>({value,count}));
+  fillSelect(tagSelect,tags,120,'Todas');
+  fillSelect(gameFilter,games,150,'Todos los juegos');
+
   document.getElementById('webCount').textContent='· '+catalogFacetCount('sections','web');
   document.getElementById('javaCount').textContent='· '+catalogFacetCount('sections','java');
   document.getElementById('fivemCount').textContent='· '+catalogFacetCount('platforms','fivem');
