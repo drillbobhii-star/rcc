@@ -548,6 +548,44 @@ window.rccSupabaseReady = Promise.resolve().then(() => {
 }
 </style>
 
+
+<style id="rcc-crystal-layering">
+/* RCC · cristal integrado: mejora superficies existentes, sin añadir capas visuales. */
+:root {
+  --rcc-sticky-offset: 88px;
+}
+html { scroll-padding-top: calc(var(--rcc-sticky-offset) + 12px); }
+#catalogHeading, #analysis, #obfuscator, [data-scroll-anchor] {
+  scroll-margin-top: calc(var(--rcc-sticky-offset) + 14px);
+}
+@media (max-width: 900px) {
+  :root { --rcc-sticky-offset: 76px; }
+  /* Libera la barra fija del contexto de apilado del contenedor principal. */
+  .app { z-index: auto; }
+  body .section-tabs {
+    z-index: 1300;
+    background: rgba(12, 19, 27, .84);
+    border-color: rgba(211, 237, 249, .24);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    backdrop-filter: blur(26px) saturate(190%);
+    box-shadow: 0 12px 34px rgba(0,0,0,.34),
+                inset 0 1px 0 rgba(255,255,255,.13);
+    opacity: 1;
+  }
+}
+header {
+  z-index: 900;
+  background: rgba(9, 15, 22, .72);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  box-shadow: 0 1px 0 rgba(220, 241, 255, .045);
+}
+@media (prefers-reduced-transparency: reduce) {
+  header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
+  body .section-tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
+}
+</style>
+
 </head>
 <body data-ui="black" data-rcc-layout="forge" class="rcc-neo-ui">
 <script>
