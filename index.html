@@ -327,24 +327,11 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .topbar>.visitor-badge{position:static;right:auto;top:auto;margin-left:auto;flex:0 0 auto}
 @media(max-width:900px){.topbar>.visitor-badge{display:none!important}}
 
-/* Tema iOS: paleta fría y contraste legible. */
 .appearance-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 16px 0;padding:12px 14px;min-height:48px;border:1px solid var(--border-glass);border-radius:16px;background:var(--card-glass);color:var(--text);font:inherit;font-size:.85rem;cursor:pointer}
 .appearance-switch{width:36px;height:22px;padding:3px;border-radius:99px;background:#626875;flex-shrink:0}
 .appearance-switch::after{content:"";display:block;width:16px;height:16px;background:#fff;border-radius:50%;}
 .appearance-toggle[aria-pressed="true"] .appearance-switch{background:var(--accent)}
 .appearance-toggle[aria-pressed="true"] .appearance-switch::after{transform:translateX(14px)}
-body.ios-glass{--bg-glass:rgba(26,37,43,.78);--card-glass:rgba(51,66,73,.64);--border-glass:rgba(225,244,246,.25);--border-hover:rgba(238,253,255,.55);--muted:#b9c8ce;background-image:radial-gradient(ellipse at 15% 10%,rgba(120,175,182,.24),transparent 55%),radial-gradient(ellipse at 90% 75%,rgba(178,160,132,.18),transparent 60%);background-attachment:fixed}
-body.ios-glass .sidebar,body.ios-glass header,body.ios-glass .card,body.ios-glass .modal-box{background:var(--card-glass);}
-body.ios-glass .sidebar,body.ios-glass header,body.ios-glass .modal-box{background:var(--bg-glass)}
-body.ios-glass .card{border-radius:28px}
-body.ios-glass .card:hover{background:rgba(75,94,102,.78);border-color:var(--border-hover)}
-body.ios-glass .search-top input,body.ios-glass .device-toggle,body.ios-glass .section-tabs,body.ios-glass .appearance-toggle{border-radius:20px}
-body.ios-glass .section-tabs{width:100%;max-width:none;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(210,234,241,.07);border:1px solid var(--border-glass)}
-body.ios-glass .section-tabs button{border-radius:15px}
-body.ios-glass .modal-box{border-radius:30px}
-body.ios-glass :is(button,input,select,a):focus-visible{outline:2px solid #c0e6ed;outline-offset:4px}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.ios-glass{--bg-glass:#1a252b;--card-glass:#334249}}
-@media(max-width:600px){body.ios-glass .grid{grid-template-columns:minmax(0,1fr)}body.ios-glass .card{border-radius:22px}}
 
 /* RCC Roblox search + profile gating */
 .roblox-directory{max-width:1300px;margin:0 auto;padding:0 24px 24px;position:relative;z-index:2}.roblox-directory-box{padding:20px;border:1px solid var(--border-glass);border-radius:18px;background:var(--card-glass);}.roblox-directory h3{font-size:1.1rem;margin-bottom:6px}.roblox-directory p{color:var(--muted);font-size:.88rem;margin-bottom:14px}.roblox-search-row{display:flex;gap:10px;flex-wrap:wrap}.roblox-search-row input{flex:1;min-width:180px;padding:12px 14px;border-radius:12px;border:1px solid var(--border-glass);background:#ffffff0a;color:var(--text);font:inherit}.roblox-search-row button{padding:12px 18px;border-radius:12px;border:1px solid #8ca9d8;background:#8ca9d8;color:#101827;font-weight:800}.roblox-result{display:flex;align-items:center;gap:16px;margin-top:16px;padding:14px;border-radius:14px;background:#ffffff0a}.roblox-result img{width:76px;height:76px;object-fit:cover;border-radius:16px}.roblox-result[hidden]{display:none}.roblox-result small{display:block;color:var(--muted)}.script-gated{position:relative;overflow:hidden}.script-gate-overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(135deg,#080b13f2,#1b2032f0);border-radius:inherit}.script-gate-overlay strong{display:block;font-size:1.1rem}.script-gate-overlay p{max-width:340px;color:#c4cad8;margin:8px auto 14px;font-size:.86rem}.script-gate-overlay button{padding:10px 16px;border:1px solid #c8a65e;background:#c8a65e;color:#17120a;border-radius:10px;font-weight:800}.card.is-gated .card-action{opacity:.6}.rcc-profile-dialog{padding:0!important;overflow:hidden!important;max-width:560px!important;width:min(560px,calc(100% - 28px))!important;background:#0d111b!important;border:1px solid #ffffff30!important}.rcc-profile-dialog::backdrop{background:#02040bcc;}.rcc-profile-banner{height:170px;background:linear-gradient(120deg,#17253d,#34304d);background-size:cover;background-position:center;position:relative}.rcc-profile-banner.creator{height:210px;background-image:radial-gradient(circle at 75% 25%,#ffe7a455,transparent 32%),linear-gradient(120deg,#2b1b08,#151b31 52%,#5c421b)}.rcc-profile-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d111b,transparent 75%)}.rcc-profile-content{position:relative;padding:0 24px 24px;margin-top:-48px}.rcc-profile-avatar{width:96px;height:96px;object-fit:cover;border-radius:50%;border:4px solid #0d111b;background:#222;position:relative;z-index:1}.rcc-profile-name{font-size:1.5rem;font-weight:900;margin-top:12px}.rcc-profile-roblox{color:#aab8d1;margin-top:6px;font-size:.9rem}.rcc-founder-mark{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #e9bd65;border-radius:999px;color:#ffdf91;background:#e9bd6518;font-weight:900;font-size:.72rem;letter-spacing:1px;margin-top:10px}.rcc-profile-dialog .member-status{padding:0 24px 20px}.profile-banner-preview{height:90px;border-radius:12px;background:#1d2637 center/cover;margin:6px 0 10px;border:1px solid #ffffff22}.comment-person .comment-author-button{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;text-align:left}.comment-person .comment-author-button:hover{text-decoration:underline}.comment-banner-strip{height:48px;border-radius:9px;background:#273248 center/cover;margin:0 0 8px;border:1px solid #ffffff20}.comment-creator .comment-banner-strip{height:65px;background-image:linear-gradient(120deg,#5c421b,#111a30)}
@@ -798,11 +785,10 @@ header {
           </div>
         </section>
 
-        <div class="personalization-intro"><h2>Una interfaz que se siente tuya.</h2><p>Negro glass con textura de grafito y detalles azul claro; también Naranja y blanco, Cielo, Azul glass, iOS, Android, HyperOS y Nothing. Ajusta el cristal, las formas, el texto y los sonidos. Vista previa instantánea; preferencias guardadas en este navegador.</p></div>
+        <div class="personalization-intro"><h2>Una interfaz que se siente tuya.</h2><p>Negro glass con textura de grafito y detalles azul claro; también Naranja y blanco, Cielo, Azul glass, Android, HyperOS y Nothing. Ajusta el cristal, las formas, el texto y los sonidos. Vista previa instantánea; preferencias guardadas en este navegador.</p></div>
         <div class="theme-options" role="group" aria-label="Estilo de interfaz"><button type="button" data-theme="sky" aria-pressed="false"><span class="theme-art art-sky" aria-hidden="true">RCC</span><strong>Cielo</strong><small>Blanco, azul claro y tinta</small></button><button type="button" data-theme="blue" aria-pressed="false"><span class="theme-art art-blue" aria-hidden="true">RCC</span><strong>Azul</strong><small>Cristal azul profundo</small></button><button type="button" data-theme="black" aria-pressed="true"><span class="theme-art art-black" aria-hidden="true">RCC</span><strong>Negro</strong><small>Grafito, textura y azul claro</small></button>
           <button type="button" data-theme="orange" aria-pressed="false"><span class="theme-art art-orange" aria-hidden="true">RCC</span><strong>Naranja y blanco</strong><small>Papel cálido y naranja terracota</small></button>
           <button type="button" data-theme="monochrome" aria-pressed="false"><span class="theme-art art-monochrome" aria-hidden="true">RCC</span><strong>Diagonal infinito</strong><small>Mitad blanco, mitad negro · en movimiento</small></button>
-          <button type="button" data-theme="ios" aria-pressed="false"><span class="theme-art art-ios" aria-hidden="true">RCC</span><strong>iOS</strong><small>Azul frío y contraste</small></button>
           <button type="button" data-theme="android" aria-pressed="false"><span class="theme-art art-android" aria-hidden="true">RCC</span><strong>Android</strong><small>Formas y color material</small></button>
           <button type="button" data-theme="hyper" aria-pressed="false"><span class="theme-art art-hyper" aria-hidden="true">RCC</span><strong>HyperOS</strong><small>Capas suaves y aire</small></button>
           <button type="button" data-theme="nothing" aria-pressed="false"><span class="theme-art art-nothing" aria-hidden="true">RCC</span><strong>Nothing</strong><small>Contraste y precisión</small></button>
@@ -940,6 +926,9 @@ function rccIsGateCandidate(script) {
   const unlockedIds = new Set(scripts.map(item => String(item.id)).sort().slice(0, unlockedCount));
   return !unlockedIds.has(String(script.id));
 };
+let studioOnly = false;
+let releaseView = '';
+let trendCounts = Object.create(null);
 let trendStatus = 'loading';
 let filterDevice = 'all';
 let filterPlatform = 'all';
