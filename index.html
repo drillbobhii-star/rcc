@@ -1110,12 +1110,54 @@ async function loadMoreCatalog(){
 
 async function loadScripts(){
   catalogLoading=true;catalogLoadError=false;catalogStatus='loading';render();
+  let cachedSnapshot=null;
+  let cachedRendered=false;
   try{
-    catalogIndexManifest=await window.RCCCatalogLoader.getManifest();
-    facets=catalogIndexManifest.facets||{};
-    catalogTotal=catalogIndexManifest.total;
-    scripts=await window.RCCCatalogLoader.loadInitial();
-    catalogIndexComplete=scripts.length>=catalogTotal;
+    // Paint the last complete local index before waiting for the network.
+    cachedSnapshot=await window.RCCCatalogLoader.getCachedIndex();
+    if(cachedSnapshot&&cachedSnapshot.scripts.length===cachedSnapshot.total){
+      catalogIndexManifest=cachedSnapshot.manifest;
+      facets=catalogIndexManifest.facets||{};
+      catalogTotal=cachedSnapshot.total;
+      scripts=cachedSnapshot.scripts;
+      catalogIndexComplete=true;
+      catalogLoading=false;catalogStatus='ready';
+      cachedRendered=true;
+      populateCatalogFacets();
+      updateRecentCount();
+      buildSidebar();
+      render(false);
+    }
+
+    // Revalidate the saved snapshot against the current content-addressed manifest.
+    const latestManifest=await window.RCCCatalogLoader.getManifest();
+    if(cachedRendered&&window.RCCCatalogLoader.isCachedIndexCurrent(cachedSnapshot,latestManifest)){
+      catalogIndexManifest=latestManifest;
+      facets=latestManifest.facets||{};
+      catalogTotal=latestManifest.total;
+      populateCatalogFacets();
+      buildSidebar();
+      ensureCatalogFacets();
+      openSharedScript();
+      return;
+    }
+
+    if(cachedRendered){
+      // Keep showing the previous complete catalog until the replacement is complete.
+      const freshIndex=await window.RCCCatalogLoader.loadAllIndex();
+      catalogIndexManifest=latestManifest;
+      facets=latestManifest.facets||{};
+      catalogTotal=latestManifest.total;
+      scripts=freshIndex;
+      catalogIndexComplete=true;
+    }else{
+      catalogIndexManifest=latestManifest;
+      facets=latestManifest.facets||{};
+      catalogTotal=latestManifest.total;
+      scripts=await window.RCCCatalogLoader.loadInitial();
+      catalogIndexComplete=scripts.length>=catalogTotal;
+    }
+
     catalogLoading=false;catalogStatus='ready';
     populateCatalogFacets();
     updateRecentCount();
@@ -1123,8 +1165,24 @@ async function loadScripts(){
     render(false);
     ensureCatalogFacets();
     openSharedScript();
+
+    // Warm and persist the complete compact index without downloading full metadata or code.
+    if(!catalogIndexComplete){
+      window.RCCCatalogLoader.loadAllIndex().then(all=>{
+        if(catalogStatus==='ready'){
+          scripts=all;
+          catalogIndexComplete=true;
+        }
+      }).catch(error=>console.warn('No se pudo preparar la caché local del catálogo:',error));
+    }
   }catch(err){
-    console.error(err);
+    console.error('No se pudo actualizar el catálogo:',err);
+    if(cachedRendered){
+      // Offline or temporary server failure: the last saved catalog remains usable.
+      catalogLoading=false;catalogLoadError=false;catalogStatus='ready';
+      render(false);
+      return;
+    }
     catalogLoading=false;catalogLoadError=true;
     catalogStatus=scripts.length?'ready':'error';
     render(false);
