@@ -76,7 +76,7 @@ assert.match(source,/const contentPath=/,'Code paths must be restricted');
 
 const newLoader=(fetch,globals={})=>{
   const wrappedFetch=(url,options)=>fetch(String(url).replace(/^\/+/,''),options);
-  const context=vm.createContext({window:{},fetch:wrappedFetch,AbortController,AbortSignal,TextEncoder,setTimeout,...globals});
+  const context=vm.createContext({window:{},fetch:wrappedFetch,AbortController,AbortSignal,TextEncoder,setTimeout,clearTimeout,...globals});
   vm.runInContext(source,context);
   return context.window.RCCCatalogLoader;
 };
