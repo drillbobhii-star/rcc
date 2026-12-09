@@ -63,10 +63,12 @@
 
       if (signedInEmail) {
         account.textContent = "Sesión iniciada como " + signedInEmail + ". Esta cuenta no puede omitir el mantenimiento; vuelve más tarde.";
-        login.hidden = true;
+        login.hidden = false;
+        login.textContent = "Cambiar de cuenta";
       } else {
         account.textContent = "Inicia sesión con drillbobhii@gmail.com para acceder durante el mantenimiento.";
         login.hidden = false;
+        login.textContent = "Iniciar sesión";
       }
 
       const remainingMs = Number(state.remainingMs);
