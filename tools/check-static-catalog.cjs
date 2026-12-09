@@ -75,6 +75,8 @@ assert.match(source,/record_file/,'Every index entry must point to its full meta
 assert.match(source,/const indexPath=/,'Index paths must be restricted');
 assert.match(source,/const metadataPath=/,'Metadata paths must be restricted');
 assert.match(source,/const contentPath=/,'Code paths must be restricted');
+assert.match(source,/const basePath=typeof location/,'GitHub Pages project hosting must resolve catalog assets below /rcc/');
+assert.match(pageSource,/Keep the already-loaded page visible while the compact index expands/,'Index expansion must not hide the first-page results');
 
 const newLoader=(fetch,globals={})=>{
   const wrappedFetch=(url,options)=>fetch(String(url).replace(/^\/+/,''),options);
@@ -99,6 +101,16 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   assert(initial.every(row=>typeof row.id==='string'&&typeof row.name==='string'&&typeof row.record_file==='string'));
   assert(!requests.includes('catalog-facets.json'),'Initial render must not fetch optional filter facets');
 
+
+  const githubPagesRequests=[];
+  const githubPagesLoader=newLoader(async file=>{
+    githubPagesRequests.push(file);
+    return {ok:true,json:async()=>readJson(file.replace(/^rcc\\//,''))};
+  },{location:{hostname:'drillbobhii-star.github.io',pathname:'/rcc/'}});
+  const githubPagesInitial=await githubPagesLoader.loadInitial();
+  assert.equal(githubPagesInitial.length,50);
+  assert.deepEqual(githubPagesRequests,['rcc/catalog-index.json','rcc/'+indexManifest.initial.file],
+    'GitHub Pages project sites must request assets below /rcc/');
 
   // Scrolling requests only the next compact index page; no full metadata shard is fetched.
   const beforeRange=requests.length;
