@@ -38,7 +38,12 @@ function loadTrends(){
       trendCounts=Object.fromEntries(rows.map(row=>[row.id,row]));
       trendStatus='ready';trendsUpdatedAt=new Date();
     }catch{trendStatus='error';}
-    finally{trendsRequest=null;if(releaseView==='trending')render();renderTrendsStatus();}
+    finally{
+      trendsRequest=null;
+      // Trend metrics are not part of the visible catalog-card template.
+      // Update only the small status panel; never rebuild the catalog grid here.
+      renderTrendsStatus();
+    }
   })();
   return trendsRequest;
 }
@@ -56,10 +61,6 @@ async function recordCatalogAction(id,action){
   try{await trendsFetch({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,visitorId:getTrendsVisitor()})});trendsWriteFailed=false;if(releaseView==='trending')await loadTrends();}
   catch{trendsWriteFailed=true;}
   renderTrendsStatus();
-}
-for(const [id,view] of [['trendingTab','trending']]){
-  const tab=document.getElementById(id);
-  if(tab)tab.onclick=()=>{selectSection('all',{view});if(view==='trending')loadTrends();};
 }
 (() => {
   const panel=document.createElement('section');panel.id='trendsStatus';panel.className='trends-status';panel.hidden=true;

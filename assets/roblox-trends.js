@@ -16,8 +16,8 @@
   const format = new Intl.NumberFormat("es");
   let request = null, lastItems = [], updatedAt = null;
   function showTrends(on) {
-    // Keep RCC's own catalog ranking visible below Roblox's live popular games.
-    // release17.js uses this view to render trending Lua/scripts by real RCC activity.
+    // Keep RCC's catalog list visible below Roblox's live popular games.
+    // RCC statistics are shown in their own status panel, not injected into card rendering.
     panel.hidden = !on;
   }
   function render(items) {
@@ -63,6 +63,8 @@
     return request;
   }
   tab.textContent = "Popular";
+  // This module is the sole owner of the Tendencias tab click. Navigation itself
+  // remains in RCCNavigation; release17.js owns only RCC's statistics request.
   tab.onclick = () => {
     window.RCCNavigation?.section("all", { view: "trending" });
     window.loadTrends?.();
@@ -71,9 +73,9 @@
     document.getElementById("heroSubtitle").textContent = "Juegos populares de Roblox y scripts o recursos Lua destacados por actividad real en RCC.";
     load();
   };
-  for (const id of ["libraryTab","gamesTab","studioTab","studioNav","webTab","javaTab","fivemTab","favoritesBtn","recentBtn","gamesNav","webNav","javaNav","fivemNav"]) {
-    document.getElementById(id)?.addEventListener("click", () => { showTrends(false); tab.setAttribute("aria-pressed","false"); });
-  }
+  // selectSection emits this before changing its view, so programmatic navigation
+  // also closes the Roblox panel; the Tendencias click shows it again afterwards.
+  document.addEventListener("rcc:catalog-demand", () => showTrends(false));
   refresh.addEventListener("click", () => load(true));
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !panel.hidden) load(); });
   window.addEventListener("online", () => { if (!panel.hidden) load(true); });
