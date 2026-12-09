@@ -581,8 +581,22 @@ header {
 }
 </style>
 
+  <link rel="stylesheet" href="assets/maintenance-mode.css?v=1">
 </head>
 <body data-ui="black" data-rcc-layout="forge" class="rcc-neo-ui">
+<div id="rcc-maintenance-screen" role="dialog" aria-modal="true" aria-labelledby="rcc-maintenance-title">
+  <section class="rcc-maintenance-card">
+    <div class="rcc-maintenance-mark" aria-hidden="true">RCC</div>
+    <p class="rcc-maintenance-caption">RCC · Mantenimiento</p>
+    <h1 id="rcc-maintenance-title">Estamos trabajando para mejorar</h1>
+    <p>Estamos realizando ajustes y optimizaciones. Volveremos a estar disponibles cuando termine esta cuenta regresiva.</p>
+    <p class="rcc-maintenance-caption">Tiempo restante</p>
+    <div class="rcc-maintenance-time" data-rcc-maintenance-time aria-live="off">15:00:00</div>
+    <button type="button" data-rcc-maintenance-retry hidden>Reintentar conexión</button>
+    <p class="rcc-maintenance-error" data-rcc-maintenance-error role="status"></p>
+  </section>
+</div>
+<script src="assets/maintenance-mode.js?v=1"></script>
 <script>
 (() => {
   const view = new URLSearchParams(window.location.search).get("view");
