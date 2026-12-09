@@ -1674,7 +1674,7 @@ async function submitAuth(register){
       await applySession((await supabase.auth.getSession()).data.session?.user);closeAuth();showToast('Contraseña actualizada');return;
     }
     const signupRoblox=document.getElementById('signupRoblox')?.value.trim()||'';
-    let {data,error}=register?await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.rccAuthRedirect,data:signupRoblox?{roblox_username:signupRoblox}}}):await supabase.auth.signInWithPassword({email,password});
+    let {data,error}=register?await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.rccAuthRedirect,data:signupRoblox?{roblox_username:signupRoblox}:{}}}):await supabase.auth.signInWithPassword({email,password});
     if(error)throw error;
     if(register&&data.user?.identities?.length===0)throw new Error('already registered');
     if(register&&!data.session){
@@ -1963,7 +1963,7 @@ function followLabHash() {
 }
 window.addEventListener('hashchange', followLabHash);
 followLabHash();
-try { const code = sessionStorage.getItem('rcc_lab_code'); if (code) { sessionStorage.removeItem('rcc_lab_code'); window.openRccLab(code); } }
+try { const code = sessionStorage.getItem('rcc_lab_code'); if (code) { sessionStorage.removeItem('rcc_lab_code'); window.openRccLab(code); } } catch {}
 
 (() => {
   let copied = '';
