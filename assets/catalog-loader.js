@@ -5,8 +5,10 @@
   const contentPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   // Resolve catalog files relative to this script so both the domain root and
   // project subpaths (for example GitHub Pages /rcc/) work consistently.
-  const loaderScriptUrl=document.currentScript&&document.currentScript.src;
-  const catalogBaseUrl=loaderScriptUrl?new URL('../',loaderScriptUrl):new URL('./',location.href);
+  const loaderScriptUrl=typeof document!=='undefined'&&document.currentScript&&document.currentScript.src;
+  const catalogBaseUrl=loaderScriptUrl
+    ?new URL('../',loaderScriptUrl)
+    :(typeof location!=='undefined'?new URL('./',location.href):new URL('https://rcc.invalid/'));
   const rootPath=file=>new URL(String(file).replace(/^\/+/,''),catalogBaseUrl).pathname;
   // Build Unicode property escapes dynamically so older WebViews can parse this file.
   const searchWordPattern=(()=>{
