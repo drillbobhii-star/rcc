@@ -1,11 +1,11 @@
 /* Shared, side-effect-free matching rules for the catalog and regression tests. */
 (() => {
   const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  // Avoid regex-literal Unicode property escapes: older Chromium WebViews cannot parse them.
-  const wordPattern=(()=>{
-    try{return new RegExp('[^\\\\p{L}\\\\p{N}]+','gu');}
-    catch{return /[^a-z0-9\\u00c0-\\u024f]+/g;}
-  })();
+    // Build Unicode property escapes dynamically so older WebViews can parse this file.
+    const wordPattern=(()=>{
+      try{return new RegExp('[^\\p{L}\\p{N}]+','gu');}
+      catch{return /[^a-z0-9\u00c0-\u024f]+/g;}
+    })();
   const normalizeWords=value=>normalize(value).replace(wordPattern,' ');
   const stopWords = new Set('quiero necesito busco buscar busca dame muestra mostrar un una unos unas el la los las de del para por con en y que me puedes codigo codigos script scripts como hacer crear usar utilizar ejecutor ejecutores'.split(' '));
   const groups = [
