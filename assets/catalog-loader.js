@@ -139,7 +139,7 @@
         if(!rows){
           rows=await part(file);
           if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento del índice inválido: '+file);
-          if(!legacyMode)await cacheIndexPart(file,descriptor,rows);
+          if(!legacyMode)cacheIndexPart(file,descriptor,rows);
         }
         const ids=new Set();
         const normalized=rows.map((row,index)=>{
