@@ -73,7 +73,7 @@
   }
   async function load() {
     try {
-      const response = await fetch('/community-feed.json?ts=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(12000)});
+      const response = await fetch('/community-feed.json', {cache:'no-cache', signal:AbortSignal.timeout(12000)});
       if (!response.ok) throw new Error('Feed no disponible');
       const data = await response.json();
       if (data.schema !== 'rcc-community-feed-v1' || !Array.isArray(data.newest) || !Array.isArray(data.trending)) throw new Error('Formato de feed no válido');
@@ -88,7 +88,10 @@
     }
   }
   const nav = window.RCCNavigation;
-  const show = mode => { nav?.section('all',{view:mode}); render(mode); };
+  // The feed JSON is large (thousands of rows); fetch it only the first time the feed is shown.
+  let feedRequest = null;
+  const ensureFeed = () => feedRequest || (feedRequest = load());
+  const show = async mode => { nav?.section('all',{view:mode}); await ensureFeed(); render(mode); };
   // Popular is owned by roblox-trends.js; external community posts are not trends.
   for (const [id,sectionName] of [['libraryTab','all'],['gamesTab','games'],['webTab','web'],['vipTab','vip']]) {
     if (document.getElementById(id)) document.getElementById(id).onclick = () => { section.hidden=true; nav?.section(sectionName); };
@@ -134,5 +137,4 @@
       return true;
     };
   }
-  void load();
 })();

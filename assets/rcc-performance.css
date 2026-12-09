@@ -116,3 +116,25 @@ html.rcc-reduced-effects body.rcc-neo-ui :is(.card, .wb-person, .rcc-neo-rail-ca
 html.rcc-reduced-effects body.rcc-neo-ui :is(.blob, .bg-text, .bg-text-rocio, .glass-ripples, .ambient-ribbons) {
   animation: none !important;
 }
+
+/* The forge/neo layers set backdrop-filter with 4-class selectors, which beat the
+   lighter rules above. These selectors match that weight and load later, so the
+   performance intent actually applies. */
+
+/* Phones, tablets and reduced-motion: no live blur on chrome. The bars keep a
+   near-opaque background so text stays legible without re-blurring every frame. */
+html.rcc-reduced-effects body[data-rcc-layout="forge"].rcc-neo-ui.rcc-neo-layout-ready :is(header, .topbar, .sidebar, .hero, .stat, .rcc-neo-rail-card, .rcc-neo-mobilebar, .discord-panel) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.rcc-reduced-effects body[data-rcc-layout="forge"].rcc-neo-ui.rcc-neo-layout-ready :is(header, .topbar) {
+  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
+}
+
+/* Mouse devices keep blur on the top bars, but not on large content surfaces
+   while the page is scrolling. */
+html.rcc-is-scrolling body[data-rcc-layout="forge"].rcc-neo-ui.rcc-neo-layout-ready :is(.sidebar, .hero, .stat, .rcc-neo-rail-card) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
