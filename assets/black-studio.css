@@ -22,9 +22,9 @@ body[data-ui] .brand-symbol.rcc-white-mark{position:relative;display:inline-grid
 .platform-shortcuts button:hover{border-color:var(--accent)}
 .platform-shortcuts span{font:11px monospace;color:var(--muted)}
 .platform-shortcuts button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
-@keyframes rcc-mark-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes rcc-mark-draw{0%,100%{stroke-dashoffset:0;opacity:1}45%{stroke-dashoffset:0;opacity:1}65%{stroke-dashoffset:80;opacity:.45}85%{stroke-dashoffset:0;opacity:1}}
-@keyframes rcc-mark-orbit{to{transform:rotate(360deg)}}
+
+
+
 body.motion-paused .rcc-white-mark,body.motion-paused .rcc-white-mark * ,body.motion-paused .rcc-white-mark::after{animation:none!important}
 @media(prefers-reduced-motion:reduce){.rcc-white-mark,.rcc-white-mark *,.rcc-white-mark::after{animation:none!important}}
 @media(max-width:600px){.platform-shortcuts button{flex:1 1 130px}.platform-spotlight{padding:16px 0}}
