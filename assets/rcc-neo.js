@@ -62,7 +62,7 @@
     compare:()=>{const p=$('codeCompare');if(p){p.open=true;p.scrollIntoView({behavior:'auto',block:'start'})}}
   };
   companion?.querySelectorAll('[data-rcc-action]').forEach(b=>b.addEventListener('click',()=>{const action=b.dataset.rccAction;closeCompanion();actions[action]?.()}));
-  $('logoHome')?.addEventListener('click',event=>{event.preventDefault();goHome()});
+
   $('welcomeHelp')?.addEventListener('click',()=>{
     if(!welcome)return;
     welcome.hidden=false;$('rccNeoWelcomeOne').hidden=false;$('rccNeoWelcomeTwo').hidden=true;
