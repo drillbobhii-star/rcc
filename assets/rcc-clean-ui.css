@@ -29,13 +29,16 @@ body.rcc-neo-ui :is(.card, .discord-panel, .rcc-neo-rail-card,
   border-radius: 12px !important;
 }
 
-body.rcc-neo-ui :is(.card, .nav-item, .dev-btn, .btn, button, a,
-  .section-tabs, .search-top input, select, input, textarea) {
+body.rcc-neo-ui :is(.card, .nav-item, .dev-btn, .btn, .hamburger,
+  .section-tabs button, .search-top input, .games-nav, .quick-help,
+  .studio-actions button, .catalog-tools button, .catalog-tools select) {
   transition: none !important;
   animation: none !important;
 }
 
-body.rcc-neo-ui :is(.card, .nav-item, .btn, button, a):hover {
+body.rcc-neo-ui :is(.card, .nav-item, .dev-btn, .btn, .hamburger,
+  .section-tabs button, .games-nav, .quick-help, .studio-actions button,
+  .catalog-tools button):hover {
   transform: none !important;
   box-shadow: none !important;
 }
