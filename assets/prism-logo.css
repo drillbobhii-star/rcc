@@ -4,28 +4,8 @@ body[data-ui] .brand-symbol.rcc-prism{display:inline-grid;place-items:center;wid
 .prism-fold{stroke:var(--accent);stroke-width:.7;opacity:.25}
 .prism-letter{stroke:var(--text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .prism-satellite{fill:var(--accent);transform-origin:24px 24px;}
-#logoHome[data-animation=orbit]{}
-#logoHome[data-animation=glide]{}
-#logoHome[data-animation=tilt]{}
-#logoHome[data-animation=breathe]{}
-#logoHome[data-animation=none],#logoHome[data-animation=none] *{}
-
-
-
-
-
-
-body.motion-paused #logoHome,body.motion-paused #logoHome *{}
-@media(prefers-reduced-motion:reduce){#logoHome,#logoHome *{}}
 @media(max-width:600px){body[data-ui] .brand-symbol.rcc-prism,.rcc-prism svg{width:38px;height:38px}}
-/* Folded terminal ribbon: quiet float, orbiting registration dot. */
-.rcc-prism svg{}
 .prism-shell{stroke-dasharray:none;fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke-width:1.5}
 .prism-fold{opacity:.6;stroke-width:1.2}
 .prism-letter{stroke-width:2.2}
-.prism-satellite{transform-origin:24px 24px;}
-
-
-/* RCC orbital monogram: an engraved hexagon and a rotating registration ring. */
-.rcc-prism svg{}.rcc-frame{fill:color-mix(in srgb,var(--accent) 10%,transparent);stroke:var(--accent);stroke-width:1.3;stroke-linejoin:round}.rcc-monogram{stroke:var(--text);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.rcc-orbit{stroke:var(--accent);stroke-width:1;stroke-dasharray:35 12 6 16;transform-origin:32px 32px;opacity:.7}.rcc-beacon{fill:var(--accent);transform-origin:32px 32px;}
-body.motion-paused .rcc-prism *,#logoHome[data-animation=none] *{}@media(prefers-reduced-motion:reduce){.rcc-prism *{}}
+.prism-satellite{transform-origin:24px 24px;}.rcc-frame{fill:color-mix(in srgb,var(--accent) 10%,transparent);stroke:var(--accent);stroke-width:1.3;stroke-linejoin:round}.rcc-monogram{stroke:var(--text);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.rcc-orbit{stroke:var(--accent);stroke-width:1;stroke-dasharray:35 12 6 16;transform-origin:32px 32px;opacity:.7}.rcc-beacon{fill:var(--accent);transform-origin:32px 32px;}
