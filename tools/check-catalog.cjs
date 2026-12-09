@@ -165,6 +165,26 @@ for (const file of ['index.html', 'admin.html', 'soporte.html', 'soporte-enviado
     new vm.Script(match[1], { filename: file });
   }
 }
+// Browser compatibility guards for the progressive catalog startup.
+const catalogLoaderSource=fs.readFileSync(path.join(root,'assets/catalog-loader.js'),'utf8');
+const catalogFiltersSource=fs.readFileSync(path.join(root,'assets/catalog-filters.js'),'utf8');
+const catalogSearchSource=fs.readFileSync(path.join(root,'assets/catalog-search.js'),'utf8');
+new vm.Script(catalogLoaderSource,{filename:'assets/catalog-loader.js'});
+new vm.Script(catalogFiltersSource,{filename:'assets/catalog-filters.js'});
+new vm.Script(catalogSearchSource,{filename:'assets/catalog-search.js'});
+const unsupportedUnicodeRegex='/[^'+String.fromCharCode(92)+'p{L}'+String.fromCharCode(92)+'p{N}]+/gu';
+for(const [label,source] of [['loader',catalogLoaderSource],['filters',catalogFiltersSource],['search',catalogSearchSource]]){
+  assert(!source.includes(unsupportedUnicodeRegex),label+' must not contain an unsupported Unicode-property regex literal');
+}
+
+assert(!catalogLoaderSource.includes('AbortSignal.timeout('),'Catalog loader must not require AbortSignal.timeout');
+assert(catalogLoaderSource.includes('new AbortController()'),'Catalog requests should be cancellable when supported');
+assert(catalogLoaderSource.includes('Promise.race([fetch(rootPath(file),options),timeout])'),'Catalog requests must retain a timeout without relying on AbortSignal.timeout');
+assert(catalogFiltersSource.includes('normalizeWords'),'Catalog filters must expose the shared compatible word normalizer');
+assert(catalogSearchSource.includes('filters.normalizeWords'),'Catalog search must reuse the shared compatible word normalizer');
+const homeHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert(homeHtml.includes('<script id="rcc-supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/dist/umd/supabase.js" defer></script>'),'Supabase CDN must not block HTML parsing');
+assert(homeHtml.includes('window.rccSupabaseReady = new Promise('),'Supabase readiness must resolve independently from catalog startup');
 new vm.Script(fs.readFileSync(path.join(root,'assets/support.js'),'utf8'));
 const support=fs.readFileSync(path.join(root,'soporte.html'),'utf8');
 assert(support.includes('action="/api/send-error"') && support.includes('id="supportForm"'));

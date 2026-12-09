@@ -1,6 +1,12 @@
 /* Shared, side-effect-free matching rules for the catalog and regression tests. */
 (() => {
   const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    // Build Unicode property escapes dynamically so older WebViews can parse this file.
+    const wordPattern=(()=>{
+      try{return new RegExp('[^\\p{L}\\p{N}]+','gu');}
+      catch{return /[^a-z0-9\u00c0-\u024f]+/g;}
+    })();
+  const normalizeWords=value=>normalize(value).replace(wordPattern,' ');
   const stopWords = new Set('quiero necesito busco buscar busca dame muestra mostrar un una unos unas el la los las de del para por con en y que me puedes codigo codigos script scripts como hacer crear usar utilizar ejecutor ejecutores'.split(' '));
   const groups = [
     ['inventario','inventory'], ['boton','botones','button','buttons'], ['moneda','monedas','coins','coin'],
@@ -12,7 +18,7 @@
   function tokens(query) {
     const raw=normalize(query).slice(0,200);
     if(raw===lastQuery)return lastTokens;
-    const key=raw.replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const key=normalizeWords(raw).trim();
     const words=key.split(/\s+/).filter(Boolean);
     if(!words.length&&raw.trim())words.push(raw.trim());
     const meaningful=words.filter(word=>!stopWords.has(word));
@@ -25,7 +31,7 @@
       const text=typeof script.search==='string'&&script.search
         ? script.search
         : [script.name,script.description,script.game,script.platform,script.type,script.device,script.device==='both'?'pc mobile':'',script.compatibility?.runtime,script.compatibility?.context,...(script.tags||[]),...(script.executors||[])].join(' ');
-      cache.set(script,normalize(text).replace(/[^\p{L}\p{N}]+/gu,' '));
+      cache.set(script,normalizeWords(text));
     }
     return cache.get(script);
   }
@@ -42,5 +48,5 @@
     if(!any(filters.verification)&&(script.compatibility?.verification||'unverified')!==filters.verification)return false;
     return textMatches(searchable(script),filters.query);
   }
-  window.RCCCatalogFilters={matches,normalize,tokens,searchable,textMatches};
+  window.RCCCatalogFilters={matches,normalize,normalizeWords,tokens,searchable,textMatches};
 })();
