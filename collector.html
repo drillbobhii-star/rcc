@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RCC · Collector Control Center</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="stylesheet" href="/assets/collector-control.css?v=1">
+</head>
+<body>
+<div id="boot" class="boot"><span class="spinner"></span><strong>Verificando acceso…</strong></div>
+<main id="app" hidden>
+<header class="topbar">
+  <a class="brand" href="/admin.html"><span class="mark">R</span><span><b>RCC Collector</b><small>Control Center · GitHub Actions</small></span></a>
+  <div class="top-actions"><span id="connection" class="status">● Conectando</span><button id="refresh" class="button">Actualizar</button><button id="logout" class="button">Salir</button></div>
+</header>
+<section class="intro"><div><p class="eyebrow">AUTOMATIZACIÓN · CATÁLOGO RCC</p><h1>Centro de control del recolector</h1><p>Supervisa ejecuciones reales, inspecciona registros y administra la cola existente.</p></div><div class="live"><i></i> MONITOREO ACTIVO</div></section>
+<section class="stats">
+  <article><small>Recolectores</small><strong id="statCollectors">3</strong><span>Procesos configurados</span></article>
+  <article><small>En ejecución</small><strong id="statRunning">—</strong><span>GitHub Actions</span></article>
+  <article><small>Fallidos recientes</small><strong id="statFailed">—</strong><span>Últimas 12 ejecuciones</span></article>
+  <article><small>En cola</small><strong id="statQueued">—</strong><span>Despacho serializado</span></article>
+</section>
+<section class="layout">
+  <div class="main-column">
+    <section class="panel"><div class="panel-head"><div><h2>Recolectores</h2><p>Selecciona qué proceso quieres ejecutar.</p></div><button id="runSelected" class="button primary">▶ Ejecutar seleccionados</button></div>
+      <div id="collectors" class="collectors"><p class="empty">Cargando estado desde GitHub…</p></div>
+    </section>
+    <section class="panel"><div class="panel-head"><div><h2>Historial de ejecuciones</h2><p>Últimas ejecuciones por flujo de trabajo.</p></div></div><div id="runs" class="runs"><p class="empty">Esperando datos…</p></div></section>
+  </div>
+  <aside class="side-column">
+    <section class="panel schedule"><div class="panel-head"><div><h2>Programación</h2><p>Usa el dispatcher existente.</p></div></div>
+      <label class="toggle"><input id="scheduleEnabled" type="checkbox"><span>Activar ejecución automática</span></label>
+      <label>Intervalo<select id="interval"><option value="60">Cada hora</option><option value="360">Cada 6 horas</option><option value="720">Cada 12 horas</option><option value="1440">Cada 24 horas</option><option value="4320">Cada 3 días</option><option value="10080">Cada 7 días</option></select></label>
+      <div class="checks"><label><input type="checkbox" name="target" value="roblox" checked> Roblox</label><label><input type="checkbox" name="target" value="expansion" checked> Expansión</label><label><input type="checkbox" name="target" value="sources" checked> Fuentes públicas</label></div>
+      <p id="scheduleInfo" class="muted">Cargando programación…</p><button id="saveSchedule" class="button primary full">Guardar programación</button>
+    </section>
+    <section class="panel console-panel"><div class="panel-head"><div><h2>Consola de actividad</h2><p>Eventos y respuestas reales del panel.</p></div><button id="clearConsole" class="button tiny">Limpiar</button></div><div id="console" class="console" aria-live="polite"><div class="log info">[INFO] Esperando conexión con GitHub Actions…</div></div></section>
+  </aside>
+</section>
+<section class="panel log-panel"><div class="panel-head"><div><h2>Registros del trabajo</h2><p id="logTitle">Selecciona un trabajo para inspeccionar su salida completa.</p></div><button id="copyLogs" class="button tiny">Copiar</button></div><pre id="jobLogs" class="job-logs">No hay registros seleccionados.</pre></section>
+<footer>RCC Collector Control Center · Consola conectada a GitHub Actions</footer>
+</main>
+<meta name="supabase-anon-key" content="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNia3JweWZrdGVvbWN1a2Rpc2R3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5MjY3NzEsImV4cCI6MjEwODUwMjc3MX0.8F9JQtwGoxXrZE-zpSaM3WCy74VDtmXtpb0JYKlDM8U">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/dist/umd/supabase.js"></script>
+<script>
+window.rccCollectorSupabaseReady = Promise.resolve().then(() => {
+ const key=document.querySelector('meta[name="supabase-anon-key"]').content.trim();
+ if(!key||!window.supabase?.createClient) throw new Error("Supabase no está disponible.");
+ return window.supabase.createClient("https://cbkrpyfkteomcukdisdw.supabase.co",key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+});
+</script>
+<script src="/assets/collector-control.js?v=1"></script>
+</body></html>
