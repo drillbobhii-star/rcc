@@ -1,0 +1,60 @@
+/* RCC clean UI — phase 1: remove decorative rendering cost.
+   Profile/editor styles are intentionally excluded and remain unchanged. */
+
+body.rcc-neo-ui {
+  background: #080b10;
+}
+
+body.rcc-neo-ui :is(#glassBackground, .blob, .bg-text, .bg-text-rocio) {
+  display: none !important;
+}
+
+body.rcc-neo-ui :is(.sidebar, header, .topbar, .hamburger, .search-top input,
+  .btn-free, .chip, .card, .discord-panel, .rcc-neo-mobilebar,
+  .rcc-neo-rail-card, .rcc-neo-support, .rcc-neo-welcome-card,
+  .rcc-neo-widget-trigger, .rcc-neo-sidebar-widget) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+body.rcc-neo-ui :is(.sidebar, header, .topbar) {
+  background: #0d1118 !important;
+}
+
+body.rcc-neo-ui :is(.card, .discord-panel, .rcc-neo-rail-card,
+  .rcc-neo-support, .rcc-neo-widget-trigger, .rcc-neo-sidebar-widget) {
+  background: #111722 !important;
+  border-color: #273142 !important;
+  border-radius: 12px !important;
+}
+
+body.rcc-neo-ui :is(.card, .nav-item, .dev-btn, .btn, button, a,
+  .section-tabs, .search-top input, select, input, textarea) {
+  transition: none !important;
+  animation: none !important;
+}
+
+body.rcc-neo-ui :is(.card, .nav-item, .btn, button, a):hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body.rcc-neo-ui :is(.bg-text, .bg-text-rocio, .blob, .glass-ripples,
+  .ambient-ribbons, .motion-sample, .rcc-neo-welcome-orbit) {
+  animation: none !important;
+  filter: none !important;
+}
+
+body.rcc-neo-ui :is(.hero h2, .brand h1, .stat b) {
+  text-shadow: none !important;
+}
+
+/* Preserve the complete social-profile/editor experience and its current design.
+   No selectors inside .member-dialog, .rcc-profile-dialog or .rcc-instagram-editor. */
+
+@media (prefers-reduced-motion: reduce) {
+  body.rcc-neo-ui :is(.card, .nav-item, button, a) {
+    scroll-behavior: auto !important;
+  }
+}
