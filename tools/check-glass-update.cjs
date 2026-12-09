@@ -24,11 +24,13 @@ const assert=require('node:assert/strict');
  await page.evaluate(()=>openScript(scripts.find(s=>s.game_id && s.game_id!=='0' && s.tags.includes('Con clave'))));
  const play=page.locator('.game-links a').filter({hasText:'Jugar en Roblox'});assert.match(await play.getAttribute('href'),/^https:\/\/www.roblox.com\/games\/\d+$/);
  assert.match(await page.locator('.key-status').textContent(),/Requiere llave/);assert.equal(await page.locator('.game-links a').filter({hasText:'Obtener llave'}).count(), await page.evaluate(()=>scripts.find(s=>s.game_id && s.game_id!=='0' && s.tags.includes('Con clave')).key_url ? 1 : 0));
- await page.getByRole('button',{name:'¿Qué hace este código?',exact:true}).click();assert.match(await page.locator('#rccLab #result').textContent(),/Juego \/ contexto:/);
+ assert.equal(await page.getByRole('button',{name:'¿Qué hace este código?',exact:true}).count(),0);
+ assert.equal(await page.locator('#rccLab #analysisTab').count(),0);
+ assert.equal(await page.locator('#rccLab #analyze').count(),0);
  await page.goto('http://localhost:8889');await page.locator('#tourSkip').click();await page.locator('#assistantClose').click();await page.setViewportSize({width:390,height:844});
  await page.locator('#hamburger').click();await page.locator('#appearanceToggle').click();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.emulateMedia({reducedMotion:'reduce'});await page.screenshot({path:'/tmp/rcc-mobile.png',fullPage:false});
- assert.deepEqual(errors,[]);console.log('Browser OK: six themes, saved controls, sounds, Lua worker output, JavaScript rejection, game/key links, per-entry analysis and mobile layout; no page errors.');
+ assert.deepEqual(errors,[]);console.log('Browser OK: six themes, saved controls, sounds, Lua worker output, JavaScript rejection, game/key links, removal of code explainer and mobile layout; no page errors.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
