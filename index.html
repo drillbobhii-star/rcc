@@ -811,7 +811,7 @@ let showRecent = false;
 let visibleLimit = 50;
 
 let recentIds = [];
-try { const saved = JSON.parse(localStorage.getItem('rcc_recent')); if (Array.isArray(saved)) recentIds = saved.filter(id => typeof id === 'string').slice(0,10); }
+try { const saved = JSON.parse(localStorage.getItem('rcc_recent')); if (Array.isArray(saved)) recentIds = saved.filter(id => typeof id === 'string').slice(0,10); } catch { recentIds = []; }
 let currentCopiedId = null;
 
 const PLATFORMS = [
