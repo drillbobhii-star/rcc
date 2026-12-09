@@ -113,6 +113,9 @@
   .group-header::after{content:"";flex:1;height:1px;background:var(--border-glass);}
 
   .main{flex:1;margin-left:var(--sidebar-w);min-width:0;}
+  #rcc-maintenance-notice{margin:0;padding:12px 20px;text-align:center;background:#2a2114;color:#ffe0a3;border-bottom:1px solid #72562b;font-size:.9rem;font-weight:600;line-height:1.5}
+  #rcc-maintenance-notice strong{color:#fff0cc}
+  @media(max-width:600px){#rcc-maintenance-notice{padding:10px 14px;font-size:.82rem}}
   header{
     position:sticky;top:0;z-index:50;
     background:rgba(5, 5, 5, 0.6);
@@ -686,6 +689,7 @@ header {
 
 <div class="app">
   <div class="main">
+    <div id="rcc-maintenance-notice" role="status" aria-live="polite"><strong>RCC se está corrigiendo.</strong> Estamos trabajando para restablecer el catálogo. Por favor, vuelve más tarde. Gracias por tu paciencia.</div>
     <header>
       <div class="topbar">
         <button class="hamburger" id="hamburger" aria-label="Abrir menú de filtros" aria-controls="sidebar">☰</button>
@@ -1364,6 +1368,7 @@ function render(reset = true){
     document.getElementById('resultCount').append(' ',retry);
   }
   window.dispatchEvent(new CustomEvent('rcc:results', {detail:{count:list.length, query:searchInput.value.trim()}}));
+  const stats=catalogIndexManifest?.facets?.stats||{};
   const statsTotal=studioOnly?Math.max(0,catalogFacetCount('platforms','roblox')-catalogFacetCount('sections','games')):catalogSection==='games'?catalogFacetCount('sections','games'):catalogSection==='web'?catalogFacetCount('sections','web'):catalogSection==='java'?catalogFacetCount('sections','java'):catalogSection==='fivem'?catalogFacetCount('platforms','fivem'):catalogTotal;
   document.getElementById('statTotal').textContent = catalogIndexComplete ? (studioOnly?scripts.filter(s=>s.platform==='roblox'&&s.catalog_section!=='games').length:catalogSection==='all'?scripts.length:catalogSection==='fivem'?scripts.filter(s=>s.platform==='fivem').length:scripts.filter(s=>s.catalog_section===catalogSection).length) : (statsTotal||catalogTotal);
   document.getElementById('statPC').textContent = catalogIndexComplete ? scripts.filter(s=>s.device==='pc'||s.device==='both').length : (stats.pc||0);
