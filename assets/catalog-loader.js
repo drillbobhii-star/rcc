@@ -213,6 +213,7 @@
         onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
       }
       if(all.length!==manifest.total)throw Error('Índice incompleto');
+      await cacheCatalogIndex(all,manifest);
       return all;
     })().catch(error=>{allIndexPromise=null;throw error;});
     return allIndexPromise;
@@ -287,10 +288,12 @@
       let settled=false;
       const finish=value=>{if(settled)return;settled=true;resolve(value);};
       try{
-        const opening=window.indexedDB.open('rcc-script-cache',1);
+        const opening=window.indexedDB.open('rcc-script-cache',2);
         opening.onupgradeneeded=()=>{
           const db=opening.result;
           if(!db.objectStoreNames.contains('scripts'))db.createObjectStore('scripts',{keyPath:'id'});
+          if(!db.objectStoreNames.contains('catalogIndex'))db.createObjectStore('catalogIndex',{keyPath:'id'});
+          if(!db.objectStoreNames.contains('catalogMeta'))db.createObjectStore('catalogMeta',{keyPath:'key'});
         };
         opening.onsuccess=()=>finish(opening.result);
         opening.onerror=()=>finish(null);
@@ -298,6 +301,79 @@
       }catch{finish(null);}
     });
     return databasePromise;
+  }
+
+  function catalogManifestSignature(manifest){
+    if(!manifest||manifest.format!=='rcc-catalog-index-v1'||!Array.isArray(manifest.parts))return '';
+    return JSON.stringify({
+      format:manifest.format,total:manifest.total,
+      initial:manifest.initial,
+      parts:manifest.parts
+    });
+  }
+
+  async function readCachedCatalogIndex(){
+    try{
+      const db=await openDatabase();
+      if(!db||!db.objectStoreNames.contains('catalogIndex')||!db.objectStoreNames.contains('catalogMeta'))return null;
+      return await new Promise(resolve=>{
+        let meta=null,rows=null;
+        try{
+          const tx=db.transaction(['catalogMeta','catalogIndex'],'readonly');
+          const metaRequest=tx.objectStore('catalogMeta').get('current');
+          const rowsRequest=tx.objectStore('catalogIndex').getAll();
+          metaRequest.onsuccess=()=>{meta=metaRequest.result||null;};
+          rowsRequest.onsuccess=()=>{rows=rowsRequest.result||[];};
+          tx.oncomplete=()=>{
+            if(!meta||!Array.isArray(rows)||rows.length!==meta.total||!meta.manifest)return resolve(null);
+            const signature=catalogManifestSignature(meta.manifest);
+            if(!signature||signature!==meta.signature||rows.some(row=>row.__rccCacheSignature!==signature))return resolve(null);
+            const scripts=rows.map(row=>{
+              const item={...row};
+              delete item.__rccCacheSignature;
+              return item;
+            });
+            if(scripts.some(row=>typeof row.id!=='string'||!row.id))return resolve(null);
+            resolve({manifest:meta.manifest,signature,scripts,total:meta.total,savedAt:meta.savedAt||0});
+          };
+          tx.onerror=()=>resolve(null);
+          tx.onabort=()=>resolve(null);
+        }catch{resolve(null);}
+      });
+    }catch{return null;}
+  }
+
+  async function cacheCatalogIndex(rows,manifest){
+    try{
+      const signature=catalogManifestSignature(manifest);
+      if(!signature||!Array.isArray(rows)||rows.length!==manifest.total)return false;
+      const db=await openDatabase();
+      if(!db)return false;
+      const saved=await new Promise(resolve=>{
+        try{
+          const tx=db.transaction(['catalogIndex','catalogMeta'],'readwrite');
+          const indexStore=tx.objectStore('catalogIndex');
+          tx.objectStore('catalogMeta').clear();
+          indexStore.clear();
+          for(const row of rows)indexStore.put({...row,__rccCacheSignature:signature});
+          tx.oncomplete=()=>resolve(true);
+          tx.onerror=()=>resolve(false);
+          tx.onabort=()=>resolve(false);
+        }catch{resolve(false);}
+      });
+      if(!saved)return false;
+      return await new Promise(resolve=>{
+        try{
+          const tx=db.transaction('catalogMeta','readwrite');
+          tx.objectStore('catalogMeta').put({
+            key:'current',signature,total:rows.length,manifest,savedAt:Date.now()
+          });
+          tx.oncomplete=()=>resolve(true);
+          tx.onerror=()=>resolve(false);
+          tx.onabort=()=>resolve(false);
+        }catch{resolve(false);}
+      });
+    }catch{return false;}
   }
 
   async function readCachedCode(script){
@@ -405,6 +481,10 @@
     async loadAllIndex(options){return loadAllIndex(options);},
     async loadMetadata(script){return loadMetadata(script);},
     getManifest(){return loadManifest();},
+    async getCachedIndex(){return readCachedCatalogIndex();},
+    isCachedIndexCurrent(snapshot,manifest){
+      return Boolean(snapshot&&snapshot.signature&&snapshot.signature===catalogManifestSignature(manifest)&&snapshot.scripts?.length===manifest?.total);
+    },
     loadFacets(){return loadFacets()},
     async loadCode(script){
       if(!script||typeof script.id!=='string')throw Error('Script inválido');
@@ -425,8 +505,11 @@
         const db=await openDatabase();
         if(!db)return false;
         return await new Promise(resolve=>{
-          const tx=db.transaction('scripts','readwrite');
-          tx.objectStore('scripts').clear();
+          const stores=['scripts'];
+          if(db.objectStoreNames.contains('catalogIndex'))stores.push('catalogIndex');
+          if(db.objectStoreNames.contains('catalogMeta'))stores.push('catalogMeta');
+          const tx=db.transaction(stores,'readwrite');
+          for(const name of stores)tx.objectStore(name).clear();
           tx.oncomplete=()=>resolve(true);
           tx.onerror=()=>resolve(false);
           tx.onabort=()=>resolve(false);

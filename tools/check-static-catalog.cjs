@@ -59,6 +59,13 @@ assert.match(source,/request\(file,'force-cache'\)/,'Content-addressed files sho
 assert.match(source,/request\(file,'reload'\)/,'A failed cached response must retry from the network');
 assert.match(source,/openDatabase\(\)/,'Per-script source caching must use IndexedDB');
 assert.match(source,/store\.put\(\{/,'Opened source must be stored in IndexedDB');
+assert.match(source,/indexedDB\.open\('rcc-script-cache',2\)/,'The local database must upgrade without discarding the existing script cache');
+assert.match(source,/createObjectStore\('catalogIndex'/,'The complete compact index must have a persistent IndexedDB store');
+assert.match(source,/createObjectStore\('catalogMeta'/,'The local catalog snapshot must retain its manifest and version signature');
+assert.match(source,/async getCachedIndex\(\)/,'The loader must expose the saved catalog for immediate startup');
+assert.match(source,/isCachedIndexCurrent\(snapshot,manifest\)/,'Saved catalog data must be checked against the latest manifest');
+assert.match(source,/cacheCatalogIndex\(all,manifest\)/,'A complete compact index must be persisted after loading');
+
 assert.match(source,/record_file/,'Every index entry must point to its full metadata shard');
 assert.match(source,/const indexPath=/,'Index paths must be restricted');
 assert.match(source,/const metadataPath=/,'Metadata paths must be restricted');
