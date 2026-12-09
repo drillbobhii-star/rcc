@@ -7,11 +7,11 @@ type AuthUser = { email?: string };
 const ADMIN_EMAIL = "drillbobhii@gmail.com";
 
 async function isAdmin(request: Request, env: Env): Promise<boolean> {
-  const token = request.headers.get("authorization")?.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token || !env.SUPABASE_ANON_KEY) return false;
 
   try {
-    const base = (env.SUPABASE_URL || "https://cbkrpyfkteomcukdisdw.supabase.co").replace(/\\/+$/, "");
+    const base = (env.SUPABASE_URL || "https://cbkrpyfkteomcukdisdw.supabase.co").replace(/\/+$/, "");
     const response = await fetch(base + "/auth/v1/user", {
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
