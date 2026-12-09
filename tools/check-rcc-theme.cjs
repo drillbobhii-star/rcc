@@ -34,8 +34,8 @@ assert.doesNotMatch(personalization, /requestAnimationFrame|addEventListener\('s
 
 assert.deepEqual(themePresetNames, ['orange','sky','monochrome','blue','black','android','hyper','nothing'],
   'All eight appearance presets must remain available.');
-assert.doesNotMatch(html + personalization, /data-theme=[\"']ios[\"']|ios-glass|name:'iOS'|Azul frío y contraste/,
-  'The removed iOS appearance preset must not remain selectable or applied.');
+assert.doesNotMatch(html + personalization, /data-theme=[\"']ios[\"']|name:'iOS'|Azul frío y contraste|classList\\.(?:add|toggle)\\(['\"]ios-glass['\"]/,
+  'The removed iOS appearance preset must not remain selectable or applied; legacy cleanup is allowed.');
 assert.match(html, /let studioOnly = false;/, 'Roblox Studio state must be declared before catalog rendering.');
 assert.match(html, /let releaseView = '';/, 'Catalog view state must be declared before external trend scripts run.');
 assert.match(html, /let trendCounts = Object\.create\(null\);/, 'Trend counters must be shared with the external ranking script.');
