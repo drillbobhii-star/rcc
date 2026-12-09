@@ -1,8 +1,6 @@
 /* Keep the top search/header available on upward scroll and lift the bottom nav out of app stacking contexts. */
 (() => {
   const header=document.querySelector('.app .main > header');
-  const nav=document.querySelector('.app .section-tabs');
-  if(nav&&new URLSearchParams(location.search).get('view')!=='social')document.body.append(nav);
   if(!header)return;
   let previousY=Math.max(0,window.scrollY||0);
   let scheduled=false;
