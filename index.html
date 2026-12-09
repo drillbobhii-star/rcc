@@ -7,7 +7,7 @@
      crossorigin="anonymous"></script>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>RCC — Lua, juegos y JavaScript</title>
 
 <style>
@@ -573,6 +573,7 @@ html { scroll-padding-top: calc(var(--rcc-sticky-offset) + 12px); }
   }
 }
 header {
+  padding-top: env(safe-area-inset-top, 0px);
   z-index: 900;
   background: rgba(9, 15, 22, .72);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
