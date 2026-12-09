@@ -72,3 +72,16 @@ for(const [id,view] of [['trendingTab','trending']]){
   window.addEventListener('online',()=>{if(releaseView==='trending')loadTrends();});
   setInterval(()=>{if(!document.hidden&&releaseView==='trending')loadTrends();},window.RCCTrendsConfig.refreshMs);
 })();
+
+(() => {
+  const logo=document.getElementById('logoHome');
+  if(!logo)return;
+  logo.addEventListener('click',event=>{
+    event.preventDefault();
+    if(typeof selectSection==='function')selectSection('all');
+    if(typeof closeSidebar==='function')closeSidebar();
+    window.scrollTo({top:0,behavior:'instant'});
+    history.replaceState(null,'',location.pathname);
+    document.getElementById('heroTitle')?.focus({preventScroll:true});
+  });
+})();
