@@ -78,8 +78,3 @@
 @media (max-width: 480px) {
   #rcc-maintenance-screen .rcc-maintenance-card { padding: 28px 20px; }
 }
-#rcc-maintenance-screen .rcc-maintenance-account{margin:14px auto 12px;max-width:360px;color:#c4cfdd;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
-#rcc-maintenance-screen [data-rcc-maintenance-login][hidden]{display:none!important}
-
-/* Keep RCC’s existing sign-in dialog above the maintenance screen. */
-body:has(#rcc-maintenance-screen:not([hidden])) #authModal{z-index:2147483647!important}
