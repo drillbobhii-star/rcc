@@ -63,20 +63,7 @@ async function saveSchedule(env: Env, body: any) {
 async function overview(env: Env) {
   const collectors = await Promise.all(Object.entries(COLLECTORS).map(async ([id, config]) => {
     const payload = await gh(env, "/actions/workflows/" + config.workflow + "/runs?branch=main&per_page=12");
-    const runs = await Promise.all((payload.workflow_runs || []).map(async (run: any) => {
-      let jobs: any[] = [];
-      if (run.id) {
-        try {
-          const data = await gh(env, "/actions/runs/" + run.id + "/jobs?per_page=50");
-          jobs = (data.jobs || []).map((job: any) => ({
-            id: job.id, name: job.name, status: job.status, conclusion: job.conclusion,
-            started_at: job.started_at, completed_at: job.completed_at,
-            steps: (job.steps || []).map((step: any) => ({ name: step.name, status: step.status, conclusion: step.conclusion, number: step.number }))
-          }));
-        } catch { jobs = []; }
-      }
-      return { id: run.id, run_number: run.run_number, status: run.status, conclusion: run.conclusion, event: run.event, created_at: run.created_at, updated_at: run.updated_at, run_started_at: run.run_started_at, html_url: run.html_url, jobs };
-    }));
+    const runs = (payload.workflow_runs || []).map((run: any) => ({ id: run.id, run_number: run.run_number, status: run.status, conclusion: run.conclusion, event: run.event, created_at: run.created_at, updated_at: run.updated_at, run_started_at: run.run_started_at, html_url: run.html_url }));
     return { id, label: config.label, workflow: config.workflow, runs };
   }));
   return { configured: true, collectors, schedule: await schedule(env), fetchedAt: new Date().toISOString() };
@@ -107,6 +94,15 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     if (request.method === "GET") {
       const params = new URL(request.url).searchParams;
       if (params.get("action") === "logs") return json(await jobLogs(env, params.get("job") || ""));
+      if (params.get("action") === "jobs") {
+        const run = params.get("run") || "";
+        if (!/^\\d{1,20}$/.test(run)) throw Object.assign(new Error("ID de ejecución inválido."), { status: 400 });
+        const data = await gh(env, "/actions/runs/" + run + "/jobs?per_page=50");
+        return json({ jobs: (data.jobs || []).map((job: any) => ({
+          id: job.id, name: job.name, status: job.status, conclusion: job.conclusion,
+          steps: (job.steps || []).map((step: any) => ({ name: step.name, status: step.status, conclusion: step.conclusion, number: step.number }))
+        })) });
+      }
       if (params.get("action") === "schedule") return json(await schedule(env));
       return json(await overview(env));
     }
