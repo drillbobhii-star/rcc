@@ -4,7 +4,12 @@
   const metadataPath=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const contentPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const rootPath=file=>'/'+file.replace(/^\/+/, '');
-  const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
+  // Build Unicode property escapes dynamically so older WebViews can parse this file.
+  const searchWordPattern=(()=>{
+    try{return new RegExp('[^\\p{L}\\p{N}]+','gu');}
+    catch{return /[^a-z0-9\u00c0-\u024f]+/g;}
+  })();
+  const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(searchWordPattern,' ').trim().slice(0,240);
 
   const localThumbnail=/^\/assets\/script-thumbnails\/[a-f0-9]{64}\.(?:webp|png|jpe?g)$/i;
   function safeThumbnailUrl(value){
@@ -42,9 +47,21 @@
   let writesSincePrune=0;
 
   async function request(file,cache){
-    const response=await fetch(rootPath(file),{cache,signal:AbortSignal.timeout(30000)});
-    if(!response.ok)throw Error('Error '+response.status+': '+file);
-    return response.json();
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    let timer=null;
+    try{
+      const options={cache};
+      if(controller)options.signal=controller.signal;
+      const timeout=new Promise((_,reject)=>{
+        timer=setTimeout(()=>{
+          if(controller)controller.abort();
+          reject(new Error('Tiempo de espera agotado al cargar '+file));
+        },30000);
+      });
+      const response=await Promise.race([fetch(rootPath(file),options),timeout]);
+      if(!response.ok)throw Error('Error '+response.status+': '+file);
+      return await response.json();
+    }finally{if(timer!==null)clearTimeout(timer);}
   }
   async function json(file){return request(file,'no-cache');}
   async function part(file){
