@@ -43,7 +43,7 @@ body:is(.ios-glass, :not(.ios-glass)) .section-tabs button[aria-pressed="true"]{
 .eyebrow{display:block;color:#a9c78c;font-size:9px;font-weight:700;letter-spacing:2px;margin-bottom:16px}
 .hero h2{font-size:clamp(30px,3.7vw,52px);letter-spacing:-2px;line-height:1.13;max-width:560px;color:var(--text)}
 .hero p{font-size:14px;line-height:1.8;max-width:520px;margin-top:16px}
-.code-preview{background:#161d18;border:1px solid #384432;border-radius:12px;overflow:hidden;transform:rotate(2deg);}
+.code-preview{background:#161d18;border:1px solid #384432;border-radius:12px;overflow:hidden;}
 .code-preview-bar{padding:13px 16px;display:flex;gap:5px;align-items:center;border-bottom:1px solid #2b362c}
 .code-preview-bar>span{width:6px;height:6px;background:#58664f;border-radius:50%}.code-preview-bar>span:first-child{background:#b08b70}
 .code-preview-bar small{margin-left:10px;font:10px monospace;color:#9aa793}
