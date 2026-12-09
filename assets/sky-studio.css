@@ -39,7 +39,6 @@ body[data-ui] .welcome-dialog{background:color-mix(in srgb,var(--bg) 80%,transpa
 .welcome-dialog .welcome-stage::before{left:-55px;top:-40px}
 .welcome-dialog .welcome-stage::after{right:-45px;bottom:-60px;}
 .welcome-dialog .welcome-emblem{position:relative;z-index:1;letter-spacing:-.06em}
-.welcome-dialog .tour-demo{}
 body[data-ui] :is(button,a,summary){touch-action:manipulation}
 
 
@@ -67,8 +66,6 @@ body[data-ui] :is(button,a,summary){touch-action:manipulation}
   .welcome-dialog .tour-navigation{position:sticky;bottom:0;background:var(--bg);padding-block:12px;margin-bottom:0}
   .studio-actions{flex-wrap:wrap}
 }
-body.motion-paused .welcome-dialog :is(*,::before,::after){}
-@media(prefers-reduced-motion:reduce){.welcome-dialog *,.welcome-dialog *::before,.welcome-dialog *::after{}}
 body[data-ui="sky"] :is(.language-trigger,.language-panel,.studio-shortcut kbd){color:var(--text);background:#f7fbff;border-color:var(--border-glass)}
 body[data-ui="sky"] :is(.section-tabs button,.section-tabs a,.search-top input::placeholder){color:var(--muted)}
 body[data-ui="sky"] .section-tabs button[aria-pressed="true"]{color:#f8fcff}
