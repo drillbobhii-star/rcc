@@ -1534,7 +1534,8 @@ modal.addEventListener('keydown',e=>{
   const buttons=[...modal.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')]; const first=buttons[0], last=buttons.at(-1);
   if(e.shiftKey && document.activeElement===first){e.preventDefault(); last.focus();}
   else if(!e.shiftKey && document.activeElement===last){e.preventDefault(); first.focus();}
-}){
+});
+function selectSection(section, options={}){
   document.body.classList.remove('social-people');
   document.dispatchEvent(new Event('rcc:catalog-demand'));
   clearCatalogFilters();
