@@ -105,7 +105,7 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   const githubPagesRequests=[];
   const githubPagesLoader=newLoader(async file=>{
     githubPagesRequests.push(file);
-    return {ok:true,json:async()=>readJson(file.replace(/^rcc\\//,''))};
+    return {ok:true,json:async()=>readJson(file.startsWith('rcc/')?file.slice(4):file)};
   },{location:{hostname:'drillbobhii-star.github.io',pathname:'/rcc/'}});
   const githubPagesInitial=await githubPagesLoader.loadInitial();
   assert.equal(githubPagesInitial.length,50);
