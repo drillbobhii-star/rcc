@@ -64,9 +64,15 @@
   document.addEventListener('keydown',event=>{
     if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!dialog.open&&!$('studioPanel').open&&!document.querySelector('.modal.open')){event.preventDefault();search.focus();search.select();}
   });
-  document.addEventListener('input',scheduleSave);document.addEventListener('change',scheduleSave);
-  document.addEventListener('click',scheduleSave);window.addEventListener('scroll',scheduleSave,{passive:true});
-  window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(completed) persist(true);});
+  // Save only after catalog navigation changes; avoid global input/click listeners.
+  window.addEventListener('rcc:results',scheduleSave);
+  let scrollSaveTimer=null;
+  function scheduleScrollSave(){
+    if(!initialized || !completed || scrollSaveTimer!==null) return;
+    scrollSaveTimer=setTimeout(()=>{scrollSaveTimer=null;scheduleSave();},1200);
+  }
+  window.addEventListener('scroll',scheduleScrollSave,{passive:true});
+  window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);clearTimeout(scrollSaveTimer);if(completed) persist(true);});
   for(const type of ['pointerdown','keydown','wheel','touchstart']) document.addEventListener(type,event=>{if(event.isTrusted)touched=true;},{once:true,passive:true});
   async function boot() {
     let data=null;
