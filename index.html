@@ -48,6 +48,14 @@
   
 
   .app{display:flex;min-height:100vh;position:relative;z-index:1}
+  /* Navegación inferior persistente: la barra contiene las secciones y el lateral pasa a panel de filtros. */
+  .main{margin-left:0!important}
+  .sidebar{display:none}
+  .sidebar.open{display:flex;position:fixed;top:auto;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:auto;max-height:min(68vh,620px);height:auto;z-index:1301;transform:none;padding:14px 0;border:1px solid var(--border-glass);border-radius:18px;background:var(--bg);box-shadow:0 12px 36px rgba(0,0,0,.32)}
+  .section-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1300;display:flex;flex-wrap:nowrap;gap:8px;width:100%;max-width:none;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;border-top:1px solid var(--border-glass);background:var(--bg);scrollbar-width:thin}
+  .section-tabs button,.section-tabs a{flex:0 0 auto;min-height:42px;padding:10px 14px}
+  .section-tabs #navFiltersButton{font-weight:800;border-color:var(--border-hover)}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   
   /* (El resto de tu CSS para sidebar, tarjetas, etc. se mantiene igual) */
   .sidebar{
@@ -595,6 +603,7 @@ window.rccSupabaseReady = Promise.resolve().then(() => {
         <a class="help-link" href="#obfuscator">Generador de ofuscador ↗</a>
         <a class="help-link rocio-help-link" href="soporte.html"><img src="assets/rocio-ayuda.svg" alt="" aria-hidden="true"> Rocío ayuda ↗</a>
         <a class="help-link" href="rocio-informacion.html">Guía de la biblioteca ↗</a>
+        <button id="navFiltersButton" type="button" aria-controls="sidebar" aria-expanded="false">☷ Filtros</button>
       </nav>
       <div class="hero-intro"><div class="hero-copy"><span class="eyebrow">TU UNIVERSO DE CÓDIGO · RCC NEO</span>
       <h2 id="heroTitle" tabindex="-1">Explora más. Crea sin límites.</h2>
@@ -849,15 +858,17 @@ const activeFilters = document.getElementById('activeFilters');
 const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
 
+let facets = {};
 let catalogFacetsPromise=null;
 async function ensureCatalogFacets(){
   if(catalogIndexComplete){populateCatalogFacets();buildSidebar();return;}
   if(catalogIndexManifest?.facets?.tags&&catalogIndexManifest?.facets?.games&&catalogIndexManifest?.facets?.executors)return;
   if(!catalogFacetsPromise){
     catalogFacetsPromise=(async()=>{
-      const facets=await window.RCCCatalogLoader.loadFacets();
-      if(facets&&Object.keys(facets).length){
-        catalogIndexManifest={...catalogIndexManifest,facets:{...catalogIndexManifest.facets,...facets}};
+      const loadedFacets=await window.RCCCatalogLoader.loadFacets();
+      if(loadedFacets&&Object.keys(loadedFacets).length){
+        facets=loadedFacets;
+        catalogIndexManifest={...catalogIndexManifest,facets:{...catalogIndexManifest.facets,...loadedFacets}};
         populateCatalogFacets();
         buildSidebar();
       }else{
@@ -978,6 +989,7 @@ async function loadScripts(){
   catalogLoading=true;catalogLoadError=false;catalogStatus='loading';render();
   try{
     catalogIndexManifest=await window.RCCCatalogLoader.getManifest();
+    facets=catalogIndexManifest.facets||{};
     catalogTotal=catalogIndexManifest.total;
     scripts=await window.RCCCatalogLoader.loadInitial();
     catalogIndexComplete=scripts.length>=catalogTotal;
@@ -986,6 +998,7 @@ async function loadScripts(){
     updateRecentCount();
     buildSidebar();
     render(false);
+    ensureCatalogFacets();
     openSharedScript();
   }catch(err){
     console.error(err);
@@ -1427,8 +1440,9 @@ function showToast(msg){
   setTimeout(()=>t.classList.remove('show'), 2500);
 }
 
-function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('show'); }
-function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('show'); document.getElementById('navFiltersButton')?.setAttribute('aria-expanded','true'); }
+function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); document.getElementById('navFiltersButton')?.setAttribute('aria-expanded','false'); }
+document.getElementById('navFiltersButton')?.addEventListener('click',()=>sidebar.classList.contains('open')?closeSidebar():openSidebar());
 document.getElementById('hamburger').onclick = openSidebar;
 overlay.onclick = closeSidebar;
 
