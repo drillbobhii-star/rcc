@@ -213,7 +213,7 @@
         onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
       }
       if(all.length!==manifest.total)throw Error('Índice incompleto');
-      cacheCatalogIndex(all,manifest).catch(()=>{});
+      await cacheCatalogIndex(all,manifest);
       return all;
     })().catch(error=>{allIndexPromise=null;throw error;});
     return allIndexPromise;
@@ -327,13 +327,13 @@
           tx.oncomplete=()=>{
             if(!meta||!Array.isArray(rows)||rows.length!==meta.total||!meta.manifest)return resolve(null);
             const signature=catalogManifestSignature(meta.manifest);
-            if(!signature||signature!==meta.signature)return resolve(null);
+            if(!signature||signature!==meta.signature||rows.some(row=>row.__rccCacheSignature!==signature))return resolve(null);
             const scripts=rows.map(row=>{
               const item={...row};
               delete item.__rccCacheSignature;
               return item;
             });
-            if(scripts.some(row=>row.id==null||row.__rccCacheSignature!==undefined))return resolve(null);
+            if(scripts.some(row=>typeof row.id!=='string'||!row.id))return resolve(null);
             resolve({manifest:meta.manifest,signature,scripts,total:meta.total,savedAt:meta.savedAt||0});
           };
           tx.onerror=()=>resolve(null);
