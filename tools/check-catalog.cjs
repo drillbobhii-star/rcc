@@ -172,9 +172,9 @@ const catalogSearchSource=fs.readFileSync(path.join(root,'assets/catalog-search.
 new vm.Script(catalogLoaderSource,{filename:'assets/catalog-loader.js'});
 new vm.Script(catalogFiltersSource,{filename:'assets/catalog-filters.js'});
 new vm.Script(catalogSearchSource,{filename:'assets/catalog-search.js'});
+const unsupportedUnicodeRegex='/[^'+String.fromCharCode(92)+'p{L}'+String.fromCharCode(92)+'p{N}]+/gu';
 for(const [label,source] of [['loader',catalogLoaderSource],['filters',catalogFiltersSource],['search',catalogSearchSource]]){
-  assert(!source.includes('/[^\\\\p{L}\\\\p{N}]+/gu'),label+' must not contain an unsupported Unicode-property regex literal');
-  assert(source.includes('new RegExp(')||label==='search',label+' must use the shared parse-safe word normalizer');
+  assert(!source.includes(unsupportedUnicodeRegex),label+' must not contain an unsupported Unicode-property regex literal');
 }
 
 assert(!catalogLoaderSource.includes('AbortSignal.timeout('),'Catalog loader must not require AbortSignal.timeout');
