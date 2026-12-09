@@ -869,7 +869,7 @@ async function ensureCatalogFacets(){
     catalogFacetsPromise=(async()=>{
       const loadedFacets=await window.RCCCatalogLoader.loadFacets();
       if(loadedFacets&&Object.keys(loadedFacets).length){
-        facets=loadedFacets;
+        facets={...facets,...loadedFacets};
         catalogIndexManifest={...catalogIndexManifest,facets:{...catalogIndexManifest.facets,...loadedFacets}};
         populateCatalogFacets();
         buildSidebar();
