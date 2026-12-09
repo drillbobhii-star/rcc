@@ -3,8 +3,8 @@
 body[data-ui] .bg-text{display:block;color:var(--bg-decoration-color,var(--accent));font-family:'Manrope',sans-serif;font-size:42vw;letter-spacing:-.09em;filter:blur(var(--bg-decoration-blur,12px));opacity:var(--bg-decoration-opacity,.0784);animation:rcc-drift 24s ease-in-out infinite;z-index:0}
 body[data-ui] .bg-text-rocio{display:block;color:var(--bg-decoration-color,var(--accent));font:800 14vw 'Manrope',sans-serif;filter:blur(var(--bg-decoration-blur,12px));opacity:var(--bg-decoration-opacity,.0784);animation:rcc-orbit 36s ease-in-out infinite;z-index:0}
 body[data-ui] .blob{display:block;background:var(--accent);opacity:.10;filter:blur(90px);max-width:75vw;max-height:75vw}
-@keyframes rcc-drift{0%,100%{transform:translate(-52%,-50%) rotate(-12deg)}50%{transform:translate(-45%,-42%) rotate(4deg)}}
-@keyframes rcc-orbit{0%,100%{transform:translate(-85%,80%) rotate(12deg)}50%{transform:translate(-20%,-160%) rotate(-8deg)}}
+
+
 body[data-ui] .main{background:transparent}
 body[data-ui] :is(.sidebar,header,.card,.catalog-tools,.code-preview,.discord-panel,.modal-box,.language-trigger,.language-panel){background:var(--card-glass);border-color:var(--border-glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 body[data-ui] :is(.card,.code-preview,.discord-panel,.modal-box,.catalog-tools){border-radius:var(--ui-radius)}
@@ -35,7 +35,7 @@ body.motion-paused :is(.bg-text,.bg-text-rocio,.blob){animation-play-state:pause
 @media(prefers-reduced-motion:reduce){body[data-ui] *,body[data-ui] *::before,body[data-ui] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Equal diagonal bands travel toward the upper right, returning at a matching tile. */
 body[data-ui="monochrome"]::before{content:"";position:fixed;inset:-240px;pointer-events:none;z-index:0;background:repeating-linear-gradient(45deg,#111113 0 169.7056px,#f5f5f2 169.7056px 339.4112px);animation:monochrome-corner 18s linear infinite;will-change:transform}
-@keyframes monochrome-corner{from{transform:translate(0,0)}to{transform:translate(240px,-240px)}}
+
 body[data-ui="monochrome"]{--card-glass:#202023f5;--bg-glass:var(--card-glass);--muted:#c5c5cb}
 body[data-ui="monochrome"] :is(.bg-text,.bg-text-rocio,.blob){display:none}
 body[data-ui="monochrome"] :is(.hero-intro,.catalog-heading,.compat-note,.stats){position:relative;background:#18181bf5;border-radius:var(--ui-radius);padding:20px}
