@@ -1,4 +1,4 @@
-/* Shared autocomplete and an illustrative executor reel; no code is run or copied. */
+/* Lightweight catalog autocomplete. */
 (() => {
   const $=id=>document.getElementById(id);
   function autocomplete(input,prefix,select) {
@@ -91,4 +91,4 @@
   searchInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.defaultPrevented){main.close();$('catalogHeading')?.scrollIntoView({block:'start',behavior:'instant'});}});
   assistantForm?.addEventListener('submit',()=>helper.close());
 
-})();\n
+})();
