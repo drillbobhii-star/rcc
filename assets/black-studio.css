@@ -1,4 +1,4 @@
-/* Graphite surfaces and a white animated mark; alternate saved themes remain available. */
+/* Graphite surfaces and a static white mark; alternate saved themes remain available. */
 :root{--bg:#090909;--surface:#181818;--accent:#fff;--text:#f5f5f5;--muted:#b8b8b8}
 body[data-ui="black"]{--muted:#b8b8b8;--border-glass:#ffffff24;background:#090909;color:#f5f5f5;color-scheme:dark}
 body[data-ui="black"] .main{background:transparent}
@@ -23,8 +23,4 @@ body[data-ui] .brand-symbol.rcc-white-mark{position:relative;display:inline-grid
 .platform-shortcuts span{font:11px monospace;color:var(--muted)}
 .platform-shortcuts button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
 
-
-
-body.motion-paused .rcc-white-mark,body.motion-paused .rcc-white-mark * ,body.motion-paused .rcc-white-mark::after{}
-@media(prefers-reduced-motion:reduce){.rcc-white-mark,.rcc-white-mark *,.rcc-white-mark::after{}}
 @media(max-width:600px){.platform-shortcuts button{flex:1 1 130px}.platform-spotlight{padding:16px 0}}
