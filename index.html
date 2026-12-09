@@ -113,9 +113,6 @@
   .group-header::after{content:"";flex:1;height:1px;background:var(--border-glass);}
 
   .main{flex:1;margin-left:var(--sidebar-w);min-width:0;}
-  #rcc-maintenance-notice{margin:0;padding:12px 20px;text-align:center;background:#2a2114;color:#ffe0a3;border-bottom:1px solid #72562b;font-size:.9rem;font-weight:600;line-height:1.5}
-  #rcc-maintenance-notice strong{color:#fff0cc}
-  @media(max-width:600px){#rcc-maintenance-notice{padding:10px 14px;font-size:.82rem}}
   header{
     position:sticky;top:0;z-index:50;
     background:rgba(5, 5, 5, 0.6);
@@ -374,9 +371,6 @@ body .section-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:f
 body .section-tabs button,body .section-tabs a{flex:0 0 auto;min-height:42px;padding:10px 14px}
 body .section-tabs #navFiltersButton{font-weight:800;border-color:var(--border-hover)}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-.app .main>header{transition:transform .2s ease}
-body.rcc-header-hidden .app .main>header{transform:translateY(-105%)}
-@media(prefers-reduced-motion:reduce){.app .main>header{transition:none}}
 </style>
 <link rel="stylesheet" href="assets/glass-controls.css?v=clean-1">
 <link rel="stylesheet" href="assets/catalog-ui.css?v=clean-1">
@@ -580,25 +574,8 @@ header {
   body .section-tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
 }
 </style>
-
-  <link rel="stylesheet" href="assets/maintenance-mode.css?v=1">
 </head>
 <body data-ui="black" data-rcc-layout="forge" class="rcc-neo-ui">
-<div id="rcc-maintenance-screen" role="dialog" aria-modal="true" aria-labelledby="rcc-maintenance-title">
-  <section class="rcc-maintenance-card">
-    <div class="rcc-maintenance-mark" aria-hidden="true">RCC</div>
-    <p class="rcc-maintenance-caption">RCC · Mantenimiento</p>
-    <h1 id="rcc-maintenance-title">Estamos trabajando para mejorar</h1>
-    <p>Estamos realizando ajustes y optimizaciones. Volveremos a estar disponibles cuando termine esta cuenta regresiva.</p>
-    <p class="rcc-maintenance-caption">Tiempo restante</p>
-    <div class="rcc-maintenance-time" data-rcc-maintenance-time aria-live="off">Consultando...</div>
-    <p class="rcc-maintenance-account" data-rcc-maintenance-account role="status" aria-live="polite">Inicia sesión con drillbobhii@gmail.com para comprobar el acceso autorizado.</p>
-    <button type="button" data-rcc-maintenance-login>Iniciar sesión</button>
-    <button type="button" data-rcc-maintenance-retry hidden>Reintentar conexión</button>
-    <p class="rcc-maintenance-error" data-rcc-maintenance-error role="status"></p>
-  </section>
-</div>
-<script src="assets/maintenance-mode.js?v=1"></script>
 <script>
 (() => {
   const view = new URLSearchParams(window.location.search).get("view");
@@ -705,7 +682,6 @@ header {
 
 <div class="app">
   <div class="main">
-    <div id="rcc-maintenance-notice" role="status" aria-live="polite"><strong>RCC se está corrigiendo.</strong> Estamos trabajando para restablecer el catálogo. Por favor, vuelve más tarde. Gracias por tu paciencia.</div>
     <header>
       <div class="topbar">
         <button class="hamburger" id="hamburger" aria-label="Abrir menú de filtros" aria-controls="sidebar">☰</button>
@@ -2188,8 +2164,6 @@ console.log('%c¡ALTO AHÍ! 🛑 Esta página está protegida por RCC. No intent
 
 <script src="assets/chat-widget.js?v=2"></script>
 <script src="assets/community-feed.js?v=3"></script>
-
-<script src="assets/rcc-scroll-chrome.js?v=1"></script>
 
 <!-- Service worker registration; authentication remains in the normal sign-in flow. -->
 <script>
