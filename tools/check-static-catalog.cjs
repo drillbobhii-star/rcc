@@ -76,7 +76,7 @@ assert.match(source,/const contentPath=/,'Code paths must be restricted');
 
 const newLoader=(fetch,globals={})=>{
   const wrappedFetch=(url,options)=>fetch(String(url).replace(/^\/+/,''),options);
-  const context=vm.createContext({window:{},fetch:wrappedFetch,AbortController,AbortSignal,TextEncoder,setTimeout,clearTimeout,...globals});
+  const context=vm.createContext({window:{},fetch:wrappedFetch,URL,AbortController,AbortSignal,TextEncoder,setTimeout,clearTimeout,...globals});
   vm.runInContext(source,context);
   return context.window.RCCCatalogLoader;
 };
@@ -223,7 +223,7 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   try{
     const sampleRows=[
       {id:'one',name:'Uno',description:'Ejemplo Unicode ñ',platform:'python',device:'pc',type:'source',level:'free',file_extension:'py',executors:[],tags:['RCC','Python'],created_at:'2026-11-18',version:'2.0',catalog_section:'all',image:'/assets/script-thumbnails/'+ 'a'.repeat(64)+'.webp',compatibility:{environment:'standalone',verification:'unverified'},code:'-- áéíóú'.repeat(12000)},
-      {id:'two',name:'Dos',description:'Segundo ejemplo',platform:'web',device:'both',type:'source',level:'free',file_extension:'js',executors:[],tags:['Web'],created_at:'2026-11-19',version:'1.0',catalog_section:'web',image:'javascript:alert(1)',compatibility:{environment:'browser',verification:'js-syntax'},code:'// Unicode ñ'.repeat(12000)}
+      {id:'two',name:'Dos',description:'Segundo ejemplo',platform:'web',device:'both',type:'source',level:'free',file_extension:'js',executors:[],tags:['Web'],created_at:'2026-11-19',version:'1.0',catalog_section:'web',image:'javascript:alert(1)',reference_image:'https://rscripts.net/assets/games/example-thumb.webp',compatibility:{environment:'browser',verification:'js-syntax'},code:'// Unicode ñ'.repeat(12000)}
     ];
     const written=writeCatalog(sampleRows,temp);
     assert.equal(written.format,'rcc-catalog-v2');
@@ -237,7 +237,7 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
     const fixtureInitial=await fixtureLoader.loadInitial();
     assert.equal(fixtureInitial.length,2);
     assert.equal(fixtureInitial.find(row=>row.id==='one').thumbnail_url,'/assets/script-thumbnails/'+'a'.repeat(64)+'.webp');
-    assert.equal(fixtureInitial.find(row=>row.id==='two').thumbnail_url,'','Unsafe thumbnail URLs must be discarded');
+    assert.equal(fixtureInitial.find(row=>row.id==='two').thumbnail_url,'https://rscripts.net/assets/games/example-thumb.webp','A trusted reference image must fill an empty or unsafe primary thumbnail');
     const detail=await fixtureLoader.loadMetadata(fixtureInitial[0]);
     assert.equal(detail.description,'Ejemplo Unicode ñ');
     assert.equal(await fixtureLoader.loadCode(detail),sampleRows[0].code);
