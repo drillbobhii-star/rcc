@@ -9,6 +9,9 @@ const neo = read('../assets/rcc-neo.css');
 const forge = read('../assets/rcc-forge.css');
 const studio = read('../assets/studio.css');
 
+const iosTabsRule = html.match(/body\.ios-glass \.section-tabs\{([^}]*)\}/)?.[1] || '';
+const themePresetNames = [...personalization.matchAll(/^      ([a-z]+):\{/gm)].map(match => match[1]);
+
 assert.match(html, /<body[^>]*data-rcc-layout="forge"/, 'RCC must retain its layout marker.');
 assert.doesNotMatch(html, /data-rcc-theme="forge"/, 'The old Forge theme marker must stay removed.');
 assert.doesNotMatch(neo + forge, /data-rcc-theme="forge"/, 'Visual CSS must not depend on the old Forge theme marker.');
@@ -29,6 +32,15 @@ assert.doesNotMatch(personalization, /updateScrollTint|backgroundTextBlur|bgText
   'Appearance settings must not run scroll tint or expose removed background blur controls.');
 assert.doesNotMatch(personalization, /requestAnimationFrame|addEventListener\('scroll'/,
   'Appearance settings must not add a continuous scroll rendering loop.');
+
+assert.deepEqual(themePresetNames, ['orange','sky','monochrome','blue','black','ios','android','hyper','nothing'],
+  'All nine appearance presets must remain available.');
+assert.match(iosTabsRule, /width:100%/, 'The iOS theme must preserve the full-width fixed catalog navigation.');
+assert.match(iosTabsRule, /max-width:none/, 'The iOS theme must not constrain the navigation width.');
+assert.doesNotMatch(iosTabsRule, /width:fit-content|position:static|position:relative|display:block|transform:/,
+  'The iOS theme must not collapse or move the fixed navigation bar.');
+assert.doesNotMatch(html, /body\.(?:sky|blue|black|orange|monochrome|android|hyper|nothing)-glass \.section-tabs\s*\{/,
+  'Other themes must not introduce competing navigation layout rules.');
 
 assert.doesNotMatch(html, /class="glass-background"|id="glassBackground"|class="blob blob[12]"/,
   'The animated background DOM must be removed.');
