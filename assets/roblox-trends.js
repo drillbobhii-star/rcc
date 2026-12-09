@@ -16,8 +16,8 @@
   const format = new Intl.NumberFormat("es");
   let request = null, lastItems = [], updatedAt = null;
   function showTrends(on) {
-    // Keep RCC's own catalog ranking visible below Roblox's live popular games.
-    // release17.js uses this view to render trending Lua/scripts by real RCC activity.
+    // Keep RCC's catalog list visible below Roblox's live popular games.
+    // RCC statistics are shown in their own status panel, not injected into card rendering.
     panel.hidden = !on;
   }
   function render(items) {
