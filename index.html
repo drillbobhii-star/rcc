@@ -424,7 +424,7 @@ window.rccSupabaseReady = new Promise((resolve, reject) => {
 <style>
 .auth-controls [hidden]{display:none!important}.auth-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.auth-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;color:var(--muted)}
 #authModal{z-index:2100}#authModal .modal-box{width:min(100%,440px)}#authForm{display:grid;gap:14px}#authForm label{display:grid;gap:8px}#authForm input{width:100%;padding:13px;border:1px solid var(--border-glass);border-radius:14px;background:rgba(255,255,255,.06);color:var(--text);font:inherit}#authStatus{min-height:2.5em;color:var(--muted)}.favorite-button{margin-left:auto}.favorite-button[aria-pressed="true"]{color:#ffa9bd}button:disabled{opacity:.6;cursor:wait}
-@media(max-width:700px){.topbar{flex-wrap:wrap}.auth-controls{width:100%;justify-content:flex-end}.auth-email{max-width:60vw}}
+@media(max-width:700px){.topbar{flex-wrap:wrap}.auth-controls{width:auto;flex:0 1 auto;min-width:0;gap:5px;justify-content:flex-end}.auth-email{max-width:min(42vw,180px)}.auth-controls .btn{padding:8px 10px;font-size:.75rem;white-space:nowrap;min-width:0}}
 </style>
 <link rel="stylesheet" href="assets/motion-studio.css">
 <script src="assets/motion-studio.js?v=2-clean-ui" defer></script>
