@@ -48,7 +48,7 @@ function compactIndexRow(row,originalOrder,metadataFile,contentPointer){
     catalog_section:catalogSection,
     game:row.game||'',
     game_id:row.game_id||'',
-    thumbnail_url:safeThumbnailUrl(row.thumbnail_url||row.image),
+    thumbnail_url:safeThumbnailUrl(row.thumbnail_url)||safeThumbnailUrl(row.image)||safeThumbnailUrl(row.reference_image),
     reference_image:safeThumbnailUrl(row.reference_image),
     remote_loader:/loadstring|httpget/i.test(String(row.code||'')),
     type:row.type,
