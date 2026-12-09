@@ -6,10 +6,10 @@
   // Resolve catalog files relative to this script so both the domain root and
   // project subpaths (for example GitHub Pages /rcc/) work consistently.
   const loaderScriptUrl=typeof document!=='undefined'&&document.currentScript&&document.currentScript.src;
-  const catalogBaseUrl=loaderScriptUrl
-    ?new URL('../',loaderScriptUrl)
-    :(typeof location!=='undefined'?new URL('./',location.href):new URL('https://rcc.invalid/'));
-  const rootPath=file=>new URL(String(file).replace(/^\/+/,''),catalogBaseUrl).pathname;
+  const catalogBasePath=loaderScriptUrl
+    ?loaderScriptUrl.replace(/\/assets\/catalog-loader\.js(?:[?#].*)?$/,'/')
+    :(typeof location!=='undefined'?location.pathname.replace(/[^/]*$/,'/'):'/');
+  const rootPath=file=>catalogBasePath+String(file).replace(/^\/+/, '');
   // Build Unicode property escapes dynamically so older WebViews can parse this file.
   const searchWordPattern=(()=>{
     try{return new RegExp('[^\\p{L}\\p{N}]+','gu');}
