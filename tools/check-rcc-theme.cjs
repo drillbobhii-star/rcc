@@ -38,7 +38,7 @@ assert.doesNotMatch(html + personalization, /data-theme=[\"']ios[\"']|ios-glass|
   'The removed iOS appearance preset must not remain selectable or applied.');
 assert.match(html, /let studioOnly = false;/, 'Roblox Studio state must be declared before catalog rendering.');
 assert.match(html, /let releaseView = '';/, 'Catalog view state must be declared before external trend scripts run.');
-assert.match(html, /let trendCounts = Object\\.create\\(null\\);/, 'Trend counters must be shared with the external ranking script.');
+assert.match(html, /let trendCounts = Object\.create\(null\);/, 'Trend counters must be shared with the external ranking script.');
 assert.match(html, /let trendStatus = 'loading';/, 'Trend status must be declared in the shared page script.');
 assert.doesNotMatch(html, /body\.(?:sky|blue|black|orange|monochrome|android|hyper|nothing)-glass \.section-tabs\s*\{/,
   'Other themes must not introduce competing navigation layout rules.');
