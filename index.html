@@ -339,7 +339,7 @@ body.ios-glass .sidebar,body.ios-glass header,body.ios-glass .modal-box{backgrou
 body.ios-glass .card{border-radius:28px}
 body.ios-glass .card:hover{background:rgba(75,94,102,.78);border-color:var(--border-hover)}
 body.ios-glass .search-top input,body.ios-glass .device-toggle,body.ios-glass .section-tabs,body.ios-glass .appearance-toggle{border-radius:20px}
-body.ios-glass .section-tabs{width:fit-content;padding:6px;background:rgba(210,234,241,.07);border:1px solid var(--border-glass)}
+body.ios-glass .section-tabs{width:100%;max-width:none;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(210,234,241,.07);border:1px solid var(--border-glass)}
 body.ios-glass .section-tabs button{border-radius:15px}
 body.ios-glass .modal-box{border-radius:30px}
 body.ios-glass :is(button,input,select,a):focus-visible{outline:2px solid #c0e6ed;outline-offset:4px}
@@ -373,15 +373,20 @@ body.ios-glass :is(button,input,select,a):focus-visible{outline:2px solid #c0e6e
 /* Catalog cards render immediately; no reveal animation or hidden initial state. */
 #scripts>.card{content-visibility:auto;contain-intrinsic-size:auto 280px;}
 
-/* RCC bottom navigation: primary navigation stays fixed; advanced filters open as a bottom sheet. */
+/* RCC bottom navigation: promote it to the page root so parent stacking contexts cannot bury it. */
+body .app{z-index:auto}
+body .hero{z-index:auto}
 body .main{margin-left:0!important}
 body .hamburger{display:none!important}
 body .sidebar{display:none}
-body .sidebar.open{display:flex;position:fixed;top:auto;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:auto;max-height:min(68vh,620px);height:auto;z-index:1301;transform:none;padding:14px 0;border:1px solid var(--border-glass);border-radius:18px;background:var(--bg);box-shadow:0 12px 36px rgba(0,0,0,.32)}
-body .section-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1300;display:flex;flex-wrap:nowrap;gap:8px;width:100%;max-width:none;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;border-top:1px solid var(--border-glass);background:var(--bg);scrollbar-width:thin}
+body .sidebar.open{display:flex;position:fixed;top:auto;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:auto;max-height:min(68vh,620px);height:auto;z-index:1500;transform:none;padding:14px 0;border:1px solid var(--border-glass);border-radius:18px;background:var(--bg);box-shadow:0 12px 36px rgba(0,0,0,.32)}
+body .section-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;flex-wrap:nowrap;gap:8px;width:100%;max-width:none;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;border-top:1px solid var(--border-glass);background:var(--bg);scrollbar-width:thin}
 body .section-tabs button,body .section-tabs a{flex:0 0 auto;min-height:42px;padding:10px 14px}
 body .section-tabs #navFiltersButton{font-weight:800;border-color:var(--border-hover)}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.app .main>header{transition:transform .2s ease}
+body.rcc-header-hidden .app .main>header{transform:translateY(-105%)}
+@media(prefers-reduced-motion:reduce){.app .main>header{transition:none}}
 </style>
 <link rel="stylesheet" href="assets/glass-controls.css?v=clean-1">
 <link rel="stylesheet" href="assets/catalog-ui.css?v=clean-1">
@@ -925,6 +930,7 @@ let catalogLoadError = false;
 let catalogIndexManifest = null;
 let catalogIndexComplete = false;
 let catalogIndexPromise = null;
+let catalogIndexExpanding = false;
 let catalogMoreLoading = false;
 
 // Desactivación temporal del gating del catálogo: no bloquear scripts por ID.
@@ -1033,19 +1039,26 @@ async function ensureCompleteCatalogIndex(){
   if(catalogIndexComplete)return scripts;
   if(catalogIndexPromise)return catalogIndexPromise;
   catalogLoading=true;
+  catalogIndexExpanding=true;
   document.getElementById('resultCount').textContent='Ampliando el índice ligero para buscar en todo RCC…';
   catalogIndexPromise=window.RCCCatalogLoader.loadAllIndex({
     onProgress:({loaded,total})=>{
       document.getElementById('resultCount').textContent='Preparando búsqueda: '+loaded.toLocaleString('es')+' de '+total.toLocaleString('es')+' registros compactos…';
+    },
+    onBatch:({scripts:partial,loaded})=>{
+      scripts=partial;
+      if(loaded<=catalogIndexManifest?.initial_count)render(false);
     }
   }).then(all=>{
     scripts=all;
     catalogIndexComplete=true;
+    catalogIndexExpanding=false;
     catalogLoading=false;
     populateCatalogFacets();
     buildSidebar();
     return scripts;
   }).catch(error=>{
+    catalogIndexExpanding=false;
     catalogLoading=false;
     catalogLoadError=true;
     catalogIndexPromise=null;
@@ -1274,7 +1287,7 @@ function render(reset = true){
     if(typeof renderTrendsStatus==='function')renderTrendsStatus();
     return;
   }
-  if(catalogNeedsCompleteIndex()&&!catalogIndexComplete){
+  if(catalogNeedsCompleteIndex()&&!catalogIndexComplete&&!catalogIndexExpanding){
     document.getElementById('loadMore').hidden=true;
     grid.innerHTML='<div class="empty" role="status">Ampliando el índice ligero para buscar en todo el catálogo…</div>';
     ensureCompleteCatalogIndex().then(()=>render()).catch(()=>{
@@ -1370,7 +1383,7 @@ function render(reset = true){
   }
   
   const more=document.getElementById('loadMore');
-  const hasMore=catalogIndexComplete ? list.length>visibleLimit : scripts.length<catalogTotal;
+  const hasMore=!catalogIndexExpanding&&(catalogIndexComplete ? list.length>visibleLimit : scripts.length<catalogTotal);
   more.hidden=!hasMore;
   more.textContent=catalogIndexComplete
     ? 'Mostrar '+Math.min(50,Math.max(0,list.length-visibleLimit))+' más ('+Math.max(0,list.length-visibleLimit)+' pendientes)'
@@ -2145,6 +2158,8 @@ console.log('%c¡ALTO AHÍ! 🛑 Esta página está protegida por RCC. No intent
 
 <script src="assets/chat-widget.js?v=2"></script>
 <script src="assets/community-feed.js?v=3"></script>
+
+<script src="assets/rcc-scroll-chrome.js?v=1"></script>
 
 <!-- Service worker registration; authentication remains in the normal sign-in flow. -->
 <script>

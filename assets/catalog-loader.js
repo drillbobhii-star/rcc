@@ -124,6 +124,7 @@
       }
       if(!legacyMode&&(!value.facets||!value.facets.stats||value.facets.stats.total!==value.total))throw Error('Facetas del índice inválidas');
       if(!legacyMode&&value.facets_file!=='catalog-facets.json')throw Error('Referencia de facetas inválida');
+      if(!legacyMode)pruneIndexCache().catch(()=>{});
       return value;
     })().catch(error=>{manifestPromise=null;indexManifest=null;throw error;});
     return manifestPromise;
@@ -133,10 +134,15 @@
     if(indexData.has(file))return indexData.get(file);
     let promise=indexRequests.get(file);
     if(!promise){
-      promise=part(file).then(rows=>{
-        if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento del índice inválido: '+file);
+      promise=(async()=>{
+        let rows=legacyMode?null:await readCachedIndexPart(file,descriptor);
+        const fromCache=Array.isArray(rows);
+        if(!fromCache){
+          rows=await part(file);
+          if(!Array.isArray(rows)||rows.length!==descriptor.count)throw Error('Recuento del índice inválido: '+file);
+        }
         const ids=new Set();
-        return rows.map((row,index)=>{
+        const normalized=rows.map((row,index)=>{
           let item;
           if(legacyMode){
             if(!row||typeof row.id!=='string'||typeof row.name!=='string')throw Error('Registro antiguo inválido: '+file);
@@ -153,10 +159,10 @@
           ids.add(item.id);
           return item;
         });
-      }).then(rows=>{
-        indexData.set(file,rows);
-        return rows;
-      }).finally(()=>indexRequests.delete(file));
+        if(!legacyMode&&!fromCache)cacheIndexPart(file,descriptor,normalized);
+        indexData.set(file,normalized);
+        return normalized;
+      })().finally(()=>indexRequests.delete(file));
       indexRequests.set(file,promise);
     }
     return promise;
@@ -201,7 +207,7 @@
       const seen=new Set(all.map(row=>row.id));
       if(legacyMode)for(const row of firstPart.slice(manifest.initial_count)){if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);seen.add(row.id);all.push(row);}
       onProgress?.({loaded:all.length,total:manifest.total});
-      if(all.length)onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
+      if(all.length)onBatch?.({scripts:all,loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
       for(let offset=0;offset<manifest.parts.length;offset+=8){
         const batch=manifest.parts.slice(offset,offset+8);
         const values=await Promise.all(batch.map(entry=>fetchIndexPart(entry.file,entry)));
@@ -210,7 +216,7 @@
           seen.add(row.id);all.push(row);
         }
         onProgress?.({loaded:all.length,total:manifest.total});
-        onBatch?.({scripts:all.slice(),loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
+        onBatch?.({scripts:all,loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
       }
       if(all.length!==manifest.total)throw Error('Índice incompleto');
       return all;
@@ -287,10 +293,11 @@
       let settled=false;
       const finish=value=>{if(settled)return;settled=true;resolve(value);};
       try{
-        const opening=window.indexedDB.open('rcc-script-cache',1);
+        const opening=window.indexedDB.open('rcc-script-cache',2);
         opening.onupgradeneeded=()=>{
           const db=opening.result;
           if(!db.objectStoreNames.contains('scripts'))db.createObjectStore('scripts',{keyPath:'id'});
+          if(!db.objectStoreNames.contains('indexParts'))db.createObjectStore('indexParts',{keyPath:'file'});
         };
         opening.onsuccess=()=>finish(opening.result);
         opening.onerror=()=>finish(null);
@@ -298,6 +305,60 @@
       }catch{finish(null);}
     });
     return databasePromise;
+  }
+
+  async function readCachedIndexPart(file,descriptor){
+    try{
+      const db=await openDatabase();
+      if(!db||!db.objectStoreNames.contains('indexParts'))return null;
+      return await new Promise(resolve=>{
+        let result=null;
+        try{
+          const tx=db.transaction('indexParts','readonly');
+          const request=tx.objectStore('indexParts').get(file);
+          request.onsuccess=()=>{
+            const cached=request.result;
+            if(cached&&cached.count===descriptor.count&&cached.bytes===descriptor.bytes&&Array.isArray(cached.rows)&&cached.rows.length===descriptor.count)result=cached.rows;
+          };
+          tx.oncomplete=()=>resolve(result);
+          tx.onerror=()=>resolve(null);
+          tx.onabort=()=>resolve(null);
+        }catch{resolve(null);}
+      });
+    }catch{return null;}
+  }
+
+  async function cacheIndexPart(file,descriptor,rows){
+    try{
+      const db=await openDatabase();
+      if(!db||!db.objectStoreNames.contains('indexParts'))return;
+      await new Promise(resolve=>{
+        try{
+          const tx=db.transaction('indexParts','readwrite');
+          tx.objectStore('indexParts').put({file,count:descriptor.count,bytes:descriptor.bytes,rows,savedAt:Date.now()});
+          tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;
+        }catch{resolve();}
+      });
+    }catch{}
+  }
+
+  async function pruneIndexCache(){
+    try{
+      const db=await openDatabase();
+      if(!db||!db.objectStoreNames.contains('indexParts'))return;
+      const keep=new Set(indexParts.keys());
+      await new Promise(resolve=>{
+        try{
+          const tx=db.transaction('indexParts','readwrite');
+          const store=tx.objectStore('indexParts');
+          const request=store.getAllKeys();
+          request.onsuccess=()=>{
+            for(const key of request.result||[])if(!keep.has(key))store.delete(key);
+          };
+          tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;
+        }catch{resolve();}
+      });
+    }catch{}
   }
 
   async function readCachedCode(script){
@@ -425,8 +486,9 @@
         const db=await openDatabase();
         if(!db)return false;
         return await new Promise(resolve=>{
-          const tx=db.transaction('scripts','readwrite');
+          const tx=db.transaction(['scripts','indexParts'],'readwrite');
           tx.objectStore('scripts').clear();
+          tx.objectStore('indexParts').clear();
           tx.oncomplete=()=>resolve(true);
           tx.onerror=()=>resolve(false);
           tx.onabort=()=>resolve(false);

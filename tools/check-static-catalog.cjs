@@ -44,6 +44,8 @@ for(const file of files){
   if(fs.existsSync(target)&&fs.statSync(target).isFile())assert(fs.statSync(target).size<=25*1024*1024,file+': exceeds Cloudflare 25 MiB per-file limit');
 }
 const source=fs.readFileSync(path.join(root,'assets/catalog-loader.js'),'utf8');
+const pageSource=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const chromeSource=fs.readFileSync(path.join(root,'assets/rcc-scroll-chrome.js'),'utf8');
 const imageSource=fs.readFileSync(path.join(root,'assets/game-reference.js'),'utf8');
 assert.match(source,/safeThumbnailUrl/,'The progressive loader must sanitize compact thumbnail URLs');
 assert.match(imageSource,/script\.thumbnail_url/,'Game reference cards must use the compact thumbnail URL');
@@ -58,6 +60,16 @@ assert.match(source,/async loadMetadata\(script\)/,'Full metadata must be fetche
 assert.match(source,/request\(file,'force-cache'\)/,'Content-addressed files should reuse the browser cache');
 assert.match(source,/request\(file,'reload'\)/,'A failed cached response must retry from the network');
 assert.match(source,/openDatabase\(\)/,'Per-script source caching must use IndexedDB');
+assert.match(source,/rcc-script-cache',2/,'The local cache database must upgrade without losing the existing source store');
+assert.match(source,/createObjectStore\('indexParts'/,'Compact catalog index pages must have a persistent IndexedDB store');
+assert.match(source,/readCachedIndexPart\(file,descriptor\)/,'Index pages must be read from persistent local storage before the network');
+assert.match(source,/cacheIndexPart\(file,descriptor,rows\)/,'Downloaded index pages must be persisted for later visits');
+assert.match(pageSource,/catalogIndexExpanding/,'Search and trend views must show the first page while the full compact index expands');
+assert.match(pageSource,/catalogNeedsCompleteIndex\(\)&&!catalogIndexComplete&&!catalogIndexExpanding/,'The renderer must not replace progressive results with a blocking loader');
+assert.match(chromeSource,/requestAnimationFrame/,'Scroll chrome updates must be throttled to animation frames');
+assert.match(chromeSource,/rcc-header-hidden/,'The top header must hide on downward scroll and return on upward scroll');
+assert.match(pageSource,/body \.app\{z-index:auto\}/,'Fixed catalog navigation must escape the app stacking context');
+assert.match(pageSource,/body \.hero\{z-index:auto\}/,'Fixed catalog navigation must escape the hero stacking context');
 assert.match(source,/store\.put\(\{/,'Opened source must be stored in IndexedDB');
 assert.match(source,/record_file/,'Every index entry must point to its full metadata shard');
 assert.match(source,/const indexPath=/,'Index paths must be restricted');
