@@ -1408,7 +1408,7 @@ function copyCode(confirmed=false){
           recentIds=recentIds.filter(id=>id!==copiedId);
           recentIds.unshift(copiedId);
           if(recentIds.length > 10) recentIds.pop();
-          try { localStorage.setItem('rcc_recent', JSON.stringify(recentIds)); }
+          try { localStorage.setItem('rcc_recent', JSON.stringify(recentIds)); } catch {}
           updateRecentCount();
           
           if(showRecent) render();
