@@ -15,7 +15,7 @@
 body.ios-glass :is(button,.card-action,.discord-panel a){}
 body.ios-glass :is(.btn-free,.card-action,.load-more,.dev-btn,.games-nav,.btn-ghost){background-image:linear-gradient(155deg,#ffffff14,transparent 65%);border-radius:18px}
 @media(hover:hover){body.ios-glass button:hover:not(:disabled){}.language-list button:hover:not(:disabled){border-color:#c0dcd2}}
-body.ios-glass button:active:not(:disabled){transform:scale(.96)}
+
 .language-picker :focus-visible{outline:2px solid #d1eee6;outline-offset:3px}
 @media(max-width:600px){.language-panel{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){body.ios-glass button,body.ios-glass .card-action,body.ios-glass .discord-panel a{}body.ios-glass button:hover,body.ios-glass button:active{}}
