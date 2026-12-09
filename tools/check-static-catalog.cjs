@@ -45,7 +45,6 @@ for(const file of files){
 }
 const source=fs.readFileSync(path.join(root,'assets/catalog-loader.js'),'utf8');
 const pageSource=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const chromeSource=fs.readFileSync(path.join(root,'assets/rcc-scroll-chrome.js'),'utf8');
 const imageSource=fs.readFileSync(path.join(root,'assets/game-reference.js'),'utf8');
 assert.match(source,/safeThumbnailUrl/,'The progressive loader must sanitize compact thumbnail URLs');
 assert.match(imageSource,/script\.thumbnail_url/,'Game reference cards must use the compact thumbnail URL');
@@ -66,8 +65,7 @@ assert.match(source,/readCachedIndexPart\(file,descriptor\)/,'Index pages must b
 assert.match(source,/cacheIndexPart\(file,descriptor,rows\)/,'Downloaded index pages must be persisted for later visits');
 assert.match(pageSource,/catalogIndexExpanding/,'Search and trend views must show the first page while the full compact index expands');
 assert.match(pageSource,/catalogNeedsCompleteIndex\(\)&&!catalogIndexComplete&&!catalogIndexExpanding/,'The renderer must not replace progressive results with a blocking loader');
-assert.match(chromeSource,/requestAnimationFrame/,'Scroll chrome updates must be throttled to animation frames');
-assert.match(chromeSource,/rcc-header-hidden/,'The top header must hide on downward scroll and return on upward scroll');
+assert.doesNotMatch(pageSource,/rcc-scroll-chrome|rcc-header-hidden/,'The removed scroll-hide system must not be loaded or applied');
 assert.match(pageSource,/body \.app\{z-index:auto\}/,'Fixed catalog navigation must escape the app stacking context');
 assert.match(pageSource,/body \.hero\{z-index:auto\}/,'Fixed catalog navigation must escape the hero stacking context');
 assert.match(source,/store\.put\(\{/,'Opened source must be stored in IndexedDB');
