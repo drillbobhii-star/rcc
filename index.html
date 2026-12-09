@@ -243,7 +243,6 @@
   .actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
   .btn{padding:12px 24px;border-radius:12px;border:none;cursor:pointer;font-size:.92rem;font-weight:700;}
   .btn-primary{background:#fff;color:#000;flex:1;}
-  .btn-primary:hover{}
   .btn-ghost{background:rgba(255,255,255,0.1);color:var(--text);border:1px solid var(--border-glass)}
   .btn-ghost:hover{background: rgba(255,255,255,0.2);}
 
@@ -297,7 +296,6 @@ pre { tab-size:2; }
 .compat-detail a { color:inherit; }
 .load-more { display:block; margin:24px auto; padding:14px 28px; background:var(--bg); color:var(--text,#eee); border:1px solid var(--border-glass); border-radius:10px; cursor:pointer; }
 .load-more[hidden] { display:none; }
-@media(prefers-reduced-motion:reduce) { .card{ } }
 
 /* Game library: a distinct color atmosphere while preserving the RCC shell. */
 .section-tabs{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
@@ -306,7 +304,6 @@ pre { tab-size:2; }
 .games-nav{margin:0 16px;text-align:left}
 body.games-mode{--card-glass:color-mix(in srgb,var(--surface) 78%,transparent);--border-glass:color-mix(in srgb,var(--accent) 23%,transparent)}
 body.games-mode .main{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,transparent),transparent 65%)}
-.section-enter{}
 
 .discord-panel{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:28px;padding:22px 24px;border:1px solid var(--border-glass);border-radius:16px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .discord-panel small{color:var(--muted);letter-spacing:2px;font-size:.7rem}
@@ -321,7 +318,6 @@ body.games-mode .main{background:linear-gradient(135deg,color-mix(in srgb,var(--
 button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .device-toggle{grid-template-columns:repeat(2,1fr)}
 @media(max-width:600px){.discord-panel{align-items:start;flex-direction:column}.discord-panel a{width:100%;text-align:center}.game-tools label,.game-tools select{width:100%}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{}}
 
 .visitor-badge{position:absolute;right:18px;top:3px;display:grid;gap:3px;padding:7px 10px;border:1px solid var(--border-glass);border-radius:10px;background:var(--card-glass);text-align:right}
 .visitor-badge strong{font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--text)}
@@ -412,7 +408,6 @@ window.rccSupabaseReady = Promise.resolve().then(() => {
     auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}
   });
 });
-window.rccSupabaseReady.catch(() => {});
 </script>
 <script src="assets/member-access.js?v=4.0"></script>
 <link rel="stylesheet" href="assets/community.css">
@@ -806,11 +801,7 @@ function rccIsGateCandidate(script) {
   const unlockedCount = Math.floor(scripts.length * 0.15);
   const unlockedIds = new Set(scripts.map(item => String(item.id)).sort().slice(0, unlockedCount));
   return !unlockedIds.has(String(script.id));
-}
-let catalogSection = 'all';
-let studioOnly = false;
-let releaseView = '';
-let trendCounts = {};
+};
 let trendStatus = 'loading';
 let filterDevice = 'all';
 let filterPlatform = 'all';
@@ -820,7 +811,7 @@ let showRecent = false;
 let visibleLimit = 50;
 
 let recentIds = [];
-try { const saved = JSON.parse(localStorage.getItem('rcc_recent')); if (Array.isArray(saved)) recentIds = saved.filter(id => typeof id === 'string').slice(0,10); } catch {}
+try { const saved = JSON.parse(localStorage.getItem('rcc_recent')); if (Array.isArray(saved)) recentIds = saved.filter(id => typeof id === 'string').slice(0,10); }
 let currentCopiedId = null;
 
 const PLATFORMS = [
@@ -885,8 +876,7 @@ function catalogFacetCount(group,value){
   return found?.count||0;
 }
 
-function populateCatalogFacets(){
-  const facets=catalogIndexManifest?.facets||{};
+function populateCatalogFacets(){;
   const tagSelect=document.getElementById('tagFilter');
   tagSelect.options.length=1;
   const tags=facets.tags||[...new Set(scripts.flatMap(s=>s.tags||[]))].sort((a,b)=>a.localeCompare(b,'es')).map(value=>({value,count:0}));
@@ -1013,8 +1003,7 @@ document.getElementById('recentBtn').onclick = () => {
   selectSection('all', {recent:true});
 };
 
-function buildSidebar(){
-  const facets=catalogIndexManifest?.facets||{};
+function buildSidebar(){;
   const count=(group,value)=>catalogFacetCount(group,value);
   const total=catalogTotal||scripts.length;
   typeList.innerHTML='';
@@ -1216,8 +1205,7 @@ function render(reset = true){
     const retry=document.createElement('button');retry.type='button';retry.className='btn btn-ghost';retry.textContent='Carga incompleta · Reintentar';retry.onclick=loadScripts;
     document.getElementById('resultCount').append(' ',retry);
   }
-  window.dispatchEvent(new CustomEvent('rcc:results', {detail:{count:list.length, query:searchInput.value.trim()}}));
-  const stats=catalogIndexManifest?.facets?.stats||{};
+  window.dispatchEvent(new CustomEvent('rcc:results', {detail:{count:list.length, query:searchInput.value.trim()}};
   const statsTotal=studioOnly?Math.max(0,catalogFacetCount('platforms','roblox')-catalogFacetCount('sections','games')):catalogSection==='games'?catalogFacetCount('sections','games'):catalogSection==='web'?catalogFacetCount('sections','web'):catalogSection==='java'?catalogFacetCount('sections','java'):catalogSection==='fivem'?catalogFacetCount('platforms','fivem'):catalogTotal;
   document.getElementById('statTotal').textContent = catalogIndexComplete ? (studioOnly?scripts.filter(s=>s.platform==='roblox'&&s.catalog_section!=='games').length:catalogSection==='all'?scripts.length:catalogSection==='fivem'?scripts.filter(s=>s.platform==='fivem').length:scripts.filter(s=>s.catalog_section===catalogSection).length) : (statsTotal||catalogTotal);
   document.getElementById('statPC').textContent = catalogIndexComplete ? scripts.filter(s=>s.device==='pc'||s.device==='both').length : (stats.pc||0);
@@ -1328,7 +1316,7 @@ async function openScript(s){
   }
   const sourceCandidate = s.source_url || s.compatibility?.sources?.find(value => typeof value === 'string' && value.startsWith('https://')) || s.review?.source || '';
   let sourceHref = '';
-  try { const candidate = new URL(sourceCandidate); if (candidate.protocol === 'https:' && !candidate.username && !candidate.password) sourceHref = candidate.href; } catch {}
+  try { const candidate = new URL(sourceCandidate); if (candidate.protocol === 'https:' && !candidate.username && !candidate.password) sourceHref = candidate.href; }
   const sourceOnly = s.source_only === true && Boolean(sourceHref);
 
   // The metadata is ready. Download and cache source text only when an allowed user opens this ficha.
@@ -1415,7 +1403,7 @@ function copyCode(confirmed=false){
           recentIds=recentIds.filter(id=>id!==copiedId);
           recentIds.unshift(copiedId);
           if(recentIds.length > 10) recentIds.pop();
-          try { localStorage.setItem('rcc_recent', JSON.stringify(recentIds)); } catch {}
+          try { localStorage.setItem('rcc_recent', JSON.stringify(recentIds)); }
           updateRecentCount();
           
           if(showRecent) render();
@@ -1454,9 +1442,7 @@ function verificationLabel(s){
     'unverified':'No verificado · todavía no hay pruebas registradas'
   })[state] || 'No verificado · compatibilidad pendiente de pruebas';
 }
-function renderCompatibility(s){
-  const panel=document.getElementById('compatDetail');
-  const c=s.compatibility || {};
+function renderCompatibility(s){;
   const title=document.createElement('h4');title.textContent=verificationLabel(s);panel.appendChild(title);
   for(const [name,value] of [
     ['Entorno',c.runtime || 'Según el listado anterior'],
@@ -1543,8 +1529,7 @@ modal.addEventListener('keydown',e=>{
   const buttons=[...modal.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')]; const first=buttons[0], last=buttons.at(-1);
   if(e.shiftKey && document.activeElement===first){e.preventDefault(); last.focus();}
   else if(!e.shiftKey && document.activeElement===last){e.preventDefault(); first.focus();}
-});
-function selectSection(section, options={}){
+}){
   document.body.classList.remove('social-people');
   document.dispatchEvent(new Event('rcc:catalog-demand'));
   clearCatalogFilters();
@@ -1683,7 +1668,7 @@ async function submitAuth(register){
       await applySession((await supabase.auth.getSession()).data.session?.user);closeAuth();showToast('Contraseña actualizada');return;
     }
     const signupRoblox=document.getElementById('signupRoblox')?.value.trim()||'';
-    let {data,error}=register?await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.rccAuthRedirect,data:signupRoblox?{roblox_username:signupRoblox}:{}}}):await supabase.auth.signInWithPassword({email,password});
+    let {data,error}=register?await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.rccAuthRedirect,data:signupRoblox?{roblox_username:signupRoblox}}}):await supabase.auth.signInWithPassword({email,password});
     if(error)throw error;
     if(register&&data.user?.identities?.length===0)throw new Error('already registered');
     if(register&&!data.session){
@@ -1806,7 +1791,7 @@ loadScripts();
 
 <style>body.lab-open > :not(#rccLab):not(script):not(template){display:none!important}#rccLab[hidden]{display:none!important}</style>
 <section id="rccLab" hidden aria-label="Laboratorio de código"></section>
-<template id="rccLabTemplate"><style>:host{color-scheme:dark;--line:#344b63;--text:#eaf1fa;--muted:#b2c6da;}*{box-sizing:border-box}:host{margin:0;background:var(--bg);color:var(--text);font:15px 'DM Sans',sans-serif}header,main,footer{max-width:1240px;margin:auto;padding:28px 40px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}a{color:var(--text);text-decoration:none}a:hover{color:var(--accent)}.brand{font:800 26px Manrope,sans-serif;letter-spacing:-1px}.brand span{font-size:14px;color:var(--muted);letter-spacing:2px;margin-left:12px}.intro{padding:40px 0 30px;max-width:740px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:700}h1{font:600 clamp(42px,6vw,76px)/1.08 Manrope,sans-serif;letter-spacing:-3px;margin:22px 0}h1 em{font-style:normal;color:var(--accent)}p,small{color:var(--muted);line-height:1.7}button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 17px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.tabs{display:flex;gap:10px;margin:16px 0 25px;flex-wrap:wrap}.tabs [aria-pressed=true]{background:var(--accent);color:#172519;border-color:var(--accent)}.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}.editor{min-width:0;border-right:1px solid var(--line)}.bar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 22px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:1px;color:var(--muted);flex-wrap:wrap}.bar h2{font:inherit;margin:0}.bar button{font-size:13px;letter-spacing:0;padding:8px 12px}textarea{display:block;resize:vertical;width:100%;min-height:340px;background:#142021;border:0;color:#d3e9cd;padding:23px;font:14px/1.8 ui-monospace,monospace;tab-size:2;border-radius:0}.editor-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;gap:12px;color:var(--accent);font-size:13px}#privacy{font-size:12px;margin:0;padding:5px 22px 22px}.controls{padding:28px}h2{font:600 25px Manrope,sans-serif;letter-spacing:-.7px}.controls label:not(.check){display:block;margin:22px 0 9px;font-size:13px}.controls select{width:100%;margin-bottom:14px}.primary{background:var(--accent);color:#172519;width:100%;font-weight:700;margin:14px 0}small{display:block;font-size:12px}.check{display:flex;gap:10px;align-items:center;font-size:13px;margin:14px 0}.check input{accent-color:var(--accent)}.small{margin-bottom:14px}#mismatch{border-left:3px solid #e5bb78;padding:1px 15px 15px;background:#352f23}#mismatch p{color:#e5d2b4}#status{min-height:26px}.result{border:1px solid var(--line);border-radius:18px;overflow:hidden}.result pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:24px;margin:0;min-height:170px;font:14px/1.8 ui-monospace,monospace;color:#caddd3}.result pre.code{white-space:pre;overflow:auto;max-height:600px}footer{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding-bottom:40px}[hidden]{display:none!important}@media(max-width:760px){header,main,footer{padding:22px}.workspace{grid-template-columns:1fr}.editor{border-right:0;border-bottom:1px solid var(--line)}h1{letter-spacing:-2px}.controls{padding:22px}footer{gap:15px;flex-wrap:wrap}textarea{min-height:270px}}@media(prefers-reduced-motion:no-preference){button{}}
+<template id="rccLabTemplate"><style>:host{color-scheme:dark;--line:#344b63;--text:#eaf1fa;--muted:#b2c6da;}*{box-sizing:border-box}:host{margin:0;background:var(--bg);color:var(--text);font:15px 'DM Sans',sans-serif}header,main,footer{max-width:1240px;margin:auto;padding:28px 40px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}a{color:var(--text);text-decoration:none}a:hover{color:var(--accent)}.brand{font:800 26px Manrope,sans-serif;letter-spacing:-1px}.brand span{font-size:14px;color:var(--muted);letter-spacing:2px;margin-left:12px}.intro{padding:40px 0 30px;max-width:740px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:700}h1{font:600 clamp(42px,6vw,76px)/1.08 Manrope,sans-serif;letter-spacing:-3px;margin:22px 0}h1 em{font-style:normal;color:var(--accent)}p,small{color:var(--muted);line-height:1.7}button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 17px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.tabs{display:flex;gap:10px;margin:16px 0 25px;flex-wrap:wrap}.tabs [aria-pressed=true]{background:var(--accent);color:#172519;border-color:var(--accent)}.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}.editor{min-width:0;border-right:1px solid var(--line)}.bar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 22px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:1px;color:var(--muted);flex-wrap:wrap}.bar h2{font:inherit;margin:0}.bar button{font-size:13px;letter-spacing:0;padding:8px 12px}textarea{display:block;resize:vertical;width:100%;min-height:340px;background:#142021;border:0;color:#d3e9cd;padding:23px;font:14px/1.8 ui-monospace,monospace;tab-size:2;border-radius:0}.editor-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;gap:12px;color:var(--accent);font-size:13px}#privacy{font-size:12px;margin:0;padding:5px 22px 22px}.controls{padding:28px}h2{font:600 25px Manrope,sans-serif;letter-spacing:-.7px}.controls label:not(.check){display:block;margin:22px 0 9px;font-size:13px}.controls select{width:100%;margin-bottom:14px}.primary{background:var(--accent);color:#172519;width:100%;font-weight:700;margin:14px 0}small{display:block;font-size:12px}.check{display:flex;gap:10px;align-items:center;font-size:13px;margin:14px 0}.check input{accent-color:var(--accent)}.small{margin-bottom:14px}#mismatch{border-left:3px solid #e5bb78;padding:1px 15px 15px;background:#352f23}#mismatch p{color:#e5d2b4}#status{min-height:26px}.result{border:1px solid var(--line);border-radius:18px;overflow:hidden}.result pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:24px;margin:0;min-height:170px;font:14px/1.8 ui-monospace,monospace;color:#caddd3}.result pre.code{white-space:pre;overflow:auto;max-height:600px}footer{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding-bottom:40px}[hidden]{display:none!important}@media(max-width:760px){header,main,footer{padding:22px}.workspace{grid-template-columns:1fr}.editor{border-right:0;border-bottom:1px solid var(--line)}h1{letter-spacing:-2px}.controls{padding:22px}footer{gap:15px;flex-wrap:wrap}textarea{min-height:270px}}
 </style><header><a class="brand" href="index.html">RCC <span>/ LAB</span></a><a href="index.html">Volver al catálogo ↗</a></header>
 <main><div class="intro"><span class="eyebrow">LEE · COMPRENDE · TRANSFORMA</span><h1>Tu código,<br><em>bajo la lupa.</em></h1><p>Descubre qué hace un script y prepara una versión menos legible sin ejecutarlo.</p></div>
 <nav class="tabs" aria-label="Herramientas"><button id="analysisTab" aria-pressed="true">Sección de prueba</button><button id="obfuscatorTab" aria-pressed="false">Generador de ofuscador</button></nav>
@@ -1972,7 +1957,7 @@ function followLabHash() {
 }
 window.addEventListener('hashchange', followLabHash);
 followLabHash();
-try { const code = sessionStorage.getItem('rcc_lab_code'); if (code) { sessionStorage.removeItem('rcc_lab_code'); window.openRccLab(code); } } catch {}
+try { const code = sessionStorage.getItem('rcc_lab_code'); if (code) { sessionStorage.removeItem('rcc_lab_code'); window.openRccLab(code); } }
 
 (() => {
   let copied = '';
@@ -2029,7 +2014,6 @@ console.log('%c¡ALTO AHÍ! 🛑 Esta página está protegida por RCC. No intent
     prompted = true;
     if (window.confirm('Hay una nueva versión de RCC disponible. ¿Quieres recargar ahora?')) window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});
 })();
 </script>
 
