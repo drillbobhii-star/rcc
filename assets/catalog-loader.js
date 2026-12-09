@@ -3,7 +3,8 @@
   const indexPath=/^catalog-index\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const metadataPath=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const contentPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
-  const rootPath=file=>'/'+file.replace(/^\/+/, '');
+  const basePath=typeof location!=='undefined'&&location.hostname==='drillbobhii-star.github.io'&&location.pathname.startsWith('/rcc/')?'/rcc/':'/';
+  const rootPath=file=>basePath+file.replace(/^\/+/, '');
   const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,240);
 
   const localThumbnail=/^\/assets\/script-thumbnails\/[a-f0-9]{64}\.(?:webp|png|jpe?g)$/i;
