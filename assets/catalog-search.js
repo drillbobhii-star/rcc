@@ -1,7 +1,7 @@
 /* A catalog index, not a code generator. All suggestions originate in published metadata. */
 (() => {
   const filters=window.RCCCatalogFilters;
-  const normalize=text=>filters.normalize(text).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const normalize=text=>filters.normalizeWords(text).trim();
   function distance(a,b) {
     if(Math.abs(a.length-b.length)>2)return 3;
     const d=Array.from({length:a.length+1},()=>new Uint8Array(b.length+1));
