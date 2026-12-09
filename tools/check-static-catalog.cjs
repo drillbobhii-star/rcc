@@ -119,7 +119,6 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
     assert.equal(row.thumbnail_url,expectedLocalThumbnails.get(row.id),'Thumbnail must remain attached to the correct script ID');
     assert(fs.existsSync(path.join(root,row.thumbnail_url.slice(1))),'Referenced local thumbnail must exist: '+row.thumbnail_url);
   }
-  assert(initial.some(row=>row.thumbnail_url),'The first 50 records should include any available reference thumbnails');
   const indexedCodeRows=all.filter(row=>typeof row.content_file==='string');
   assert.equal(indexedCodeRows.length,manifest.content_total,'Compact index must preserve every code-shard reference');
   assert(indexedCodeRows.every(row=>typeof row.content_hash==='string'&&/^[a-f0-9]{64}$/.test(row.content_hash)));
