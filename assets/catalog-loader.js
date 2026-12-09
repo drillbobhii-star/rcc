@@ -3,7 +3,13 @@
   const indexPath=/^catalog-index\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const metadataPath=/^catalog\/part-\d{3,}-[a-f0-9]{16}\.json$/;
   const contentPath=/^catalog-content\/part-\d{3,}-[a-f0-9]{16}\.json$/;
-  const rootPath=file=>'/'+file.replace(/^\/+/, '');
+  // Resolve catalog files relative to this script so both the domain root and
+  // project subpaths (for example GitHub Pages /rcc/) work consistently.
+  const loaderScriptUrl=typeof document!=='undefined'&&document.currentScript&&document.currentScript.src;
+  const catalogBasePath=loaderScriptUrl
+    ?loaderScriptUrl.replace(/\/assets\/catalog-loader\.js(?:[?#].*)?$/,'/')
+    :(typeof location!=='undefined'?location.pathname.replace(/[^/]*$/,'/'):'/');
+  const rootPath=file=>catalogBasePath+String(file).replace(/^\/+/, '');
   // Build Unicode property escapes dynamically so older WebViews can parse this file.
   const searchWordPattern=(()=>{
     try{return new RegExp('[^\\p{L}\\p{N}]+','gu');}
@@ -226,8 +232,9 @@
       if(legacyMode)for(const row of firstPart.slice(manifest.initial_count)){if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);seen.add(row.id);all.push(row);}
       onProgress?.({loaded:all.length,total:manifest.total});
       if(all.length)onBatch?.({scripts:all,loaded:all.length,total:manifest.total,complete:all.length===manifest.total});
-      for(let offset=0;offset<manifest.parts.length;offset+=8){
-        const batch=manifest.parts.slice(offset,offset+8);
+      for(let offset=0;offset<manifest.parts.length;offset+=3){
+        // Keep request pressure modest for mobile browsers; each batch is rendered below.
+        const batch=manifest.parts.slice(offset,offset+3);
         const values=await Promise.all(batch.map(entry=>fetchIndexPart(entry.file,entry)));
         for(const rows of values)for(const row of rows){
           if(seen.has(row.id))throw Error('ID duplicado en índice: '+row.id);
