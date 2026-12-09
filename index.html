@@ -465,6 +465,100 @@ window.rccSupabaseReady = Promise.resolve().then(() => {
 
 
 
+
+<style id="rcc-mobile-bottom-nav">
+/* RCC · navegación inferior compacta: conserva los botones y sus listeners originales. */
+@media (max-width: 900px) {
+  body .section-tabs {
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255,255,255,.13);
+    background: rgba(8,8,8,.94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    scrollbar-width: none;
+    box-shadow: 0 -8px 28px rgba(0,0,0,.22);
+  }
+  body .section-tabs::-webkit-scrollbar { display:none; }
+  body .section-tabs button {
+    position:relative;
+    display:flex;
+    flex:0 0 68px;
+    min-width:68px;
+    min-height:56px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    padding:7px 4px 6px;
+    border:1px solid transparent;
+    border-radius:13px;
+    background:transparent;
+    color:rgba(255,255,255,.64);
+    font:600 0/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    letter-spacing:.05px;
+    white-space:normal;
+    text-align:center;
+    transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body .section-tabs button::before {
+    display:block;
+    min-height:22px;
+    color:currentColor;
+    font:500 21px/22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  body .section-tabs button::after {
+    display:block;
+    max-width:100%;
+    font:600 10px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    content:attr(data-nav-label);
+  }
+  body .section-tabs button > span { display:none!important; }
+  body .section-tabs #libraryTab::before { content:"⌂"; }
+  body .section-tabs #libraryTab::after { content:"Inicio"; }
+  body .section-tabs #executorsMainBtn::before { content:"⌘"; }
+  body .section-tabs #executorsMainBtn::after { content:"Ejecutores"; }
+  body .section-tabs #trendingTab::before { content:"✦"; }
+  body .section-tabs #trendingTab::after { content:"Tendencias"; }
+  body .section-tabs #gamesTab::before { content:"◈"; }
+  body .section-tabs #gamesTab::after { content:"Roblox"; }
+  body .section-tabs #studioTab::before { content:"▣"; }
+  body .section-tabs #studioTab::after { content:"Studio"; }
+  body .section-tabs #webTab::before { content:"〈/〉"; font-size:16px; }
+  body .section-tabs #webTab::after { content:"Web"; }
+  body .section-tabs #javaTab::before { content:"J"; font-weight:800; }
+  body .section-tabs #javaTab::after { content:"Java"; }
+  body .section-tabs #fivemTab::before { content:"五"; font-size:18px; }
+  body .section-tabs #fivemTab::after { content:"FiveM"; }
+  body .section-tabs #navFiltersButton {
+    flex-basis:64px;
+    min-width:64px;
+    margin-left:2px;
+    border-color:rgba(255,255,255,.14);
+    background:rgba(255,255,255,.055);
+    font-size:10px;
+  }
+  body .section-tabs #navFiltersButton::before { content:"☷"; }
+  body .section-tabs #navFiltersButton::after { content:"Filtros"; }
+  body .section-tabs button[aria-pressed="true"] {
+    color:#fff;
+    border-color:rgba(255,255,255,.18);
+    background:rgba(255,255,255,.105);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.025);
+  }
+  body .section-tabs button[aria-pressed="true"]::before { transform:translateY(-1px); }
+  body .section-tabs button:active { transform:scale(.96); }
+  body .section-tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .section-tabs button { transition:none; }
+}
+</style>
+
 </head>
 <body data-ui="black" data-rcc-layout="forge" class="rcc-neo-ui">
 <script>
