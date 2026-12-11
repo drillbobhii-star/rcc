@@ -4,12 +4,12 @@ type Env = SupabaseEnv;
 
 export async function onRequest({ request, env }: { request: Request; env: Env }) {
   const headers = new Headers({ "Cache-Control": "no-store" });
-  if (request.method !== "POST") {
-    headers.set("Allow", "POST");
+  if (!["GET", "POST"].includes(request.method)) {
+    headers.set("Allow", "GET, POST");
     return new Response(null, { status: 405, headers });
   }
   const url = new URL(request.url);
-  if (request.headers.get("origin") !== url.origin) {
+  if (request.method === "POST" && request.headers.get("origin") !== url.origin) {
     return json({ error: "Origen no permitido." }, 403, headers);
   }
 
@@ -18,15 +18,20 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
   appendBrowserCookie(headers, request, "rcc_visitor", id);
 
   try {
-    await supabaseRequest(env, "visitors?on_conflict=id", {
+    if (request.method === "POST") {
+      await supabaseRequest(env, "visitors?on_conflict=id", {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify({ id }),
+      });
+    }
+    const result = await supabaseRequest<number>(env, "rpc/rcc_count_visitors", {
       method: "POST",
-      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
-      body: JSON.stringify({ id }),
+      body: "{}",
     });
-    // Never expose aggregate visitor totals through the public API.
-    return json({ tracked: true }, 200, headers);
+    return json({ total: Number(result || 0) }, 200, headers);
   } catch (error) {
     console.error("[RCC visitors]", error);
-    return json({ error: "No se pudo registrar la visita temporalmente." }, 503, headers);
+    return json({ error: "El contador no está disponible temporalmente." }, 503, headers);
   }
 }
