@@ -1,0 +1,50 @@
+/* RCC Adsterra placements: restrained, in-flow and responsive. */
+.rcc-advertising{
+  width:min(616px,calc(100% - 32px));
+  margin:14px 24px 22px auto;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,300px));
+  justify-content:end;
+  align-items:start;
+  gap:16px;
+}
+.rcc-ad-slot{
+  min-width:0;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+}
+.rcc-ad-caption{
+  display:block;
+  width:100%;
+  color:var(--muted,#888);
+  font-size:9px;
+  line-height:1.2;
+  letter-spacing:.12em;
+  text-align:center;
+  text-transform:uppercase;
+}
+.rcc-ad-slot-native #container-9aad4bb1cd81bcc09dea7e57f5e75fe7{
+  width:100%;
+  min-width:0;
+  min-height:250px;
+}
+.rcc-ad-300-frame{
+  width:300px;
+  max-width:100%;
+  min-height:250px;
+  overflow:hidden;
+}
+@media(max-width:700px){
+  .rcc-advertising{
+    width:min(300px,calc(100% - 24px));
+    margin:14px auto 20px;
+    grid-template-columns:minmax(0,1fr);
+    justify-content:center;
+  }
+}
+@media(max-width:340px){
+  .rcc-ad-slot-300x250{display:none}
+}
