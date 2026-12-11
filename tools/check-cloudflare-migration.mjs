@@ -123,6 +123,21 @@ const visitorsPost = await visitors.onRequest({
   request: new Request("https://rcc.test/api/visitors", { method: "POST", headers: { origin: "https://rcc.test" } }),
   env,
 });
-assert.deepEqual(await visitorsPost.json(), { total: 17 });
+assert.deepEqual(await visitorsPost.json(), { tracked: true });
 assert.match(visitorsPost.headers.get("set-cookie"), /rcc_visitor=/);
+assert.ok(calls.some(call => call.path.startsWith("visitors?")), "Unique visits must still be saved privately.");
+assert.equal(calls.some(call => call.path === "rpc/rcc_count_visitors"), false, "The public endpoint must not fetch or expose aggregate totals.");
+
+const visitorsGet = await visitors.onRequest({
+  request: new Request("https://rcc.test/api/visitors", { method: "GET" }),
+  env,
+});
+assert.equal(visitorsGet.status, 405, "Public GET must not reveal visitor totals.");
+assert.equal(visitorsGet.headers.get("allow"), "POST");
+
+const visitorsBadOrigin = await visitors.onRequest({
+  request: new Request("https://rcc.test/api/visitors", { method: "POST", headers: { origin: "https://evil.test" } }),
+  env,
+});
+assert.equal(visitorsBadOrigin.status, 403);
 console.log("Cloudflare legacy API checks passed: journey sanitizing and persistence, workbench settings/favorites, trend origin and ID validation, visitors counter, cookies and method guards.");
