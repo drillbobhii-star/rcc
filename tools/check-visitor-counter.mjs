@@ -29,7 +29,7 @@ async function run(response, expectedFetchCheck) {
 
 {
   const result = await run(
-    { ok: true, json: async () => ({ tracked: true }) },
+    { ok: true },
     (url, options) => {
       assert.equal(url, "/api/visitors");
       assert.equal(options.method, "POST");
