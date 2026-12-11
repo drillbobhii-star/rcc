@@ -1,41 +1,19 @@
-.review-compact{margin:12px 0 18px}.patched-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #ba6657;border-radius:8px;background:#5b28231f;color:var(--text);padding:7px 10px;font:700 11px/1.4 inherit;cursor:pointer;text-align:left}.patched-badge::before{content:"!";display:grid;place-items:center;flex-shrink:0;width:16px;height:16px;border-radius:50%;background:#b65a45;color:#fff8f1;font-weight:800}.patched-badge:hover{border-color:var(--accent)}.patched-badge:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.review-tip{box-sizing:border-box;min-height:5.5em;margin:10px 0;padding:10px 12px;border-left:2px solid var(--accent);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--surface) 94%,var(--accent));color:var(--text);font-size:11px;line-height:1.5;opacity:0;overflow-wrap:anywhere;pointer-events:none}.review-tip[data-visible="true"],.card:hover .review-tip,.card:focus-within .review-tip{opacity:1}.review-tip small{display:block;margin-bottom:4px;letter-spacing:.13em;font-size:9px;font-weight:700;color:var(--accent)}.review-tip span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.review-tip-detail{min-height:0;opacity:1;font-size:13px}.review-tip-detail span{display:block;overflow:visible}
-.patched-confirm{box-sizing:border-box;max-width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;margin:auto;border:1px solid var(--border-glass,#9e7563);border-top:3px solid #bc604a;border-radius:20px;padding:26px;background:var(--surface,#202023);color:var(--text,#eef2f7);font:14px/1.7 'DM Sans',sans-serif}.patched-confirm::backdrop{background:#17191fb8;}.patched-confirm h3{font:800 22px/1.25 'Manrope',sans-serif;margin:0 0 16px}.patched-confirm p{margin:12px 0}.patched-countdown{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.patched-confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}.patched-confirm-actions button{min-height:44px}.patched-confirm-actions button:disabled{opacity:.45;cursor:wait}
-@media(max-width:600px){.patched-confirm{padding:20px}.patched-confirm-actions{display:grid;grid-template-columns:1fr 1fr}.review-tip{font-size:12px}}
+.review-compact{margin:12px 0 18px}
+.patched-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #ba6657;border-radius:8px;background:#5b28231f;color:var(--text);padding:7px 10px;font:700 11px/1.4 inherit;cursor:pointer;text-align:left}
+.patched-badge::before{content:"!";display:grid;place-items:center;flex-shrink:0;width:16px;height:16px;border-radius:50%;background:#b65a45;color:#fff8f1;font-weight:800}
+.patched-badge:hover{border-color:var(--accent)}
+.patched-badge:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.patched-confirm{box-sizing:border-box;max-width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;margin:auto;border:1px solid var(--border-glass,#9e7563);border-top:3px solid #bc604a;border-radius:20px;padding:26px;background:var(--surface,#202023);color:var(--text,#eef2f7);font:14px/1.7 'DM Sans',sans-serif}
+.patched-confirm::backdrop{background:#17191fb8}
+.patched-confirm h3{font:800 22px/1.25 'Manrope',sans-serif;margin:0 0 16px}
+.patched-confirm p{margin:12px 0}
+.patched-countdown{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.patched-confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}
+.patched-confirm-actions button{min-height:44px}
+.patched-confirm-actions button:disabled{opacity:.45;cursor:wait}
+@media(max-width:600px){.patched-confirm{padding:20px}.patched-confirm-actions{display:grid;grid-template-columns:1fr 1fr}}
 .art-orange{background:linear-gradient(135deg,#fffdf9 0 62%,#c4551d 62%);color:#ad4515}
 body[data-ui="orange"]{--muted:#6d594e;--border-glass:#c4551d40;--card-glass:#fffdf9f5;--bg-glass:#fffdf9f5;background:#fff6ee;color:#352317}
 body[data-ui="orange"] :is(.hero-intro,.catalog-heading,.stat,.compat-note){color:#352317}
-body[data-ui="orange"] :is(.badge,.tag,.executor-warning,.compat-detail,.review-tip,.patched-confirm){color:#352317;background:#fff2e7;border-color:#c4551d55}
+body[data-ui="orange"] :is(.badge,.tag,.executor-warning,.compat-detail,.patched-confirm){color:#352317;background:#fff2e7;border-color:#c4551d55}
 body[data-ui="orange"] .btn-primary{background:#ad4515;color:#fffdf9}
-
-/* RCC note stickers: text and reaction change together. */
-.review-tip-content{display:flex;align-items:center;gap:10px;min-width:0}
-.review-tip-media{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,transparent)}
-.review-tip-emoji{font-size:29px;line-height:1}
-.review-tip-content>span{flex:1;min-width:0}
-.review-tip{pointer-events:auto}
-.review-tip small{pointer-events:none}
-@media(max-width:600px){.review-tip-media{flex-basis:50px;width:50px;height:50px}.review-tip-content{gap:8px}}
-/* Keep reaction emoji centered inside a fixed square. */
-.review-tip-media{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 58px;width:58px;height:58px;min-width:58px;min-height:58px;overflow:hidden;isolation:isolate}
-.review-tip-emoji{position:relative;z-index:1;display:block;line-height:1}
-@media(max-width:600px){.review-tip-media{flex-basis:50px;width:50px;height:50px;min-width:50px;min-height:50px}}
-
-/* Local RCC meme stickers */
-.review-tip-image{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
-.review-tip-image[hidden]{display:none}
-
-/* Nota RCC: texto primero y reacción independiente a la derecha. */
-.review-tip-content{display:flex;align-items:center;gap:12px;min-width:0}
-.review-tip-content>span:not(.review-tip-emoji){order:1;flex:1 1 auto;min-width:0}
-.review-tip-media{order:2;position:relative;display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;min-width:56px;min-height:56px;overflow:hidden;border-radius:10px}
-.review-tip-image{display:block;width:100%;height:100%;object-fit:contain}
-.review-tip-image[hidden],.review-tip-emoji[hidden]{display:none!important}
-.review-tip-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;line-height:1}
-@media(max-width:600px){.review-tip-content{gap:9px}.review-tip-media{flex-basis:48px;width:48px;height:48px;min-width:48px;min-height:48px}}
-
-/* Memes reales para las notas RCC; sin emojis de sustitución. */
-.review-tip-media{background:transparent}
-.review-tip-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:9px}
-.review-tip-media.review-meme-missing::after{content:"MEME NO DISPONIBLE";display:grid;place-items:center;width:100%;height:100%;padding:3px;box-sizing:border-box;text-align:center;font-size:7px;font-weight:800;line-height:1.2;color:var(--muted)}
-.review-tip-emoji{display:none!important}
