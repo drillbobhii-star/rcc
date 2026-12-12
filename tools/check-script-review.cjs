@@ -11,7 +11,7 @@ const nativeContainer = 'container-9aad4bb1cd81bcc09dea7e57f5e75fe7';
 assert.equal(html.split(socialBar).length - 1, 0);
 assert.equal(html.split(nativeBanner).length - 1, 1);
 assert.equal(html.split(nativeContainer).length - 1, 1);
-assert(html.indexOf(nativeBanner) < html.indexOf('id="scripts"'));
+assert(html.indexOf(nativeBanner) < html.indexOf('<div class="grid" id="scripts">'));
 assert(!html.slice(0, html.indexOf('id="scripts"')).includes('NOTA RCC'));
 
 const dom = new JSDOM(html, { url: 'https://example.test', runScripts: 'outside-only' });
