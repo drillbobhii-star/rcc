@@ -133,7 +133,12 @@ assert.equal(focus,buttons[4]);
 
 open();
 buttons[2].click();
-dialog.close();
+now+=10000;
+for(const fn of [...intervals.values()])fn();
+stored.set('rcc.executor.pendingUrl','https://attacker.example/fake');
+get('#executorProceed').click();
+assert.deepEqual(destinations,['https://getsolara.dev/download/','https://www.xeno.onl/downloads']);
+assert.equal(dialog.open,false);
 assert.equal(intervals.size,0);
 assert.equal(stored.size,0);
 
