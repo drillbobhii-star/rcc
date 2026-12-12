@@ -116,6 +116,9 @@
     adScript.async=false;
     adScript.src='https://bauval.org/22/c52d327315212dfaf635f4d3380ed946';
     adScript.addEventListener('error',()=>{
+      adFrame.hidden=true;
+      adFrame.style.minHeight='0';
+      adFrame.style.display='none';
       adStatus.textContent='El anuncio no pudo cargarse. La cuenta atrás continuará normalmente.';
     });
     adFrame.append(optionsScript,adScript);
