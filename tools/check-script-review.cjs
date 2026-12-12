@@ -5,6 +5,11 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
+const socialBar = 'https://bauval.org/14/fc6ba4026bb400fdcddecf5eac03b770';
+assert.equal((html.match(new RegExp(socialBar.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\const html = fs.readFileSync('index.html', 'utf8');
+'), 'g')) || []).length, 1);
+assert(html.indexOf(socialBar) < html.lastIndexOf('</body>'));
+assert(!html.slice(0, html.indexOf(socialBar)).includes('NOTA RCC'));
 const dom = new JSDOM(html, { url: 'https://example.test', runScripts: 'outside-only' });
 const { window } = dom;
 const context = dom.getInternalVMContext();
