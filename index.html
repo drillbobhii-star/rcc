@@ -1617,7 +1617,11 @@ function verificationLabel(s){
     'unverified':'No verificado · todavía no hay pruebas registradas'
   })[state] || 'No verificado · compatibilidad pendiente de pruebas';
 }
-function renderCompatibility(s){;
+function renderCompatibility(s){
+  const panel=document.getElementById('compatDetail');
+  if(!panel)return;
+  const c=s.compatibility||{};
+  panel.replaceChildren();
   const title=document.createElement('h4');title.textContent=verificationLabel(s);panel.appendChild(title);
   for(const [name,value] of [
     ['Entorno',c.runtime || 'Según el listado anterior'],
@@ -1628,7 +1632,6 @@ function renderCompatibility(s){;
     ['Ejecutores',c.executor_status==='not-applicable'?'Usa el entorno indicado en esta ficha; no requiere ejecutor externo.':'Sin pruebas en Solara, Wave, Xeno, Hydrogen, Nihon, Delta, Fluxus, Arceus X, Codex o Vega X.']
   ]){const p=document.createElement('p');p.textContent=name+': '+value;panel.appendChild(p);}
   if(s.type==='loadstring'){const p=document.createElement('p');p.textContent='Este código descarga contenido remoto que puede cambiar. Su disponibilidad y contenido no se han validado.';panel.appendChild(p);}
-
 }
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let modalReturnFocus = null;

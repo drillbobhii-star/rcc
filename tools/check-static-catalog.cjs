@@ -64,6 +64,7 @@ assert.match(source,/createObjectStore\('indexParts'/,'Compact catalog index pag
 assert.match(source,/readCachedIndexPart\(file,descriptor\)/,'Index pages must be read from persistent local storage before the network');
 assert.match(source,/cacheIndexPart\(file,descriptor,rows\)/,'Downloaded index pages must be persisted for later visits');
 assert.match(pageSource,/catalogIndexExpanding/,'Search and trend views must show the first page while the full compact index expands');
+assert.match(pageSource,/function renderCompatibility\(s\)\{\s*const panel=document\.getElementById\('compatDetail'\);\s*if\(!panel\)return;\s*const c=s\.compatibility\|\|\{\};\s*panel\.replaceChildren\(\);/,'Script compatibility details must use the current detail panel and tolerate missing compatibility metadata');
 assert.match(pageSource,/catalogNeedsCompleteIndex\(\)&&!catalogIndexComplete&&!catalogIndexExpanding/,'The renderer must not replace progressive results with a blocking loader');
 assert.doesNotMatch(pageSource,/rcc-scroll-chrome|rcc-header-hidden/,'The removed scroll-hide system must not be loaded or applied');
 assert.match(pageSource,/body \.app\{z-index:auto\}/,'Fixed catalog navigation must escape the app stacking context');
