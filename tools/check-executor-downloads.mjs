@@ -156,5 +156,8 @@ assert.equal(intervals.size,0);
 assert.equal(stored.size,0);
 
 get('#executorAdFrame').children[1].dispatch('error');
+assert.equal(get('#executorAdFrame').hidden,true);
+assert.equal(get('#executorAdFrame').style.minHeight,'0');
+assert.equal(get('#executorAdFrame').style.display,'none');
 assert.match(get('#executorAdStatus').textContent,/no pudo cargarse/i);
-console.log('Executor wait view OK: eight destinations, one lazy ad load, 10-second progress, visibility pause/resume, early-click rejection, exact URL preservation, cancellation, reopen reset, focus return and ad-load fallback.');
+console.log('Executor wait view OK: eight destinations, one lazy ad load, 10-second progress, visibility pause/resume, early-click rejection, exact URL preservation, cancellation, reopen reset, focus return and collapsed ad-load fallback.');
