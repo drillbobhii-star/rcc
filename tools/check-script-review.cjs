@@ -6,9 +6,13 @@ const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const socialBar = 'https://bauval.org/14/fc6ba4026bb400fdcddecf5eac03b770';
-assert.equal(html.split(socialBar).length - 1, 1);
-assert(html.indexOf(socialBar) < html.lastIndexOf('</body>'));
-assert(!html.slice(0, html.indexOf(socialBar)).includes('NOTA RCC'));
+const nativeBanner = 'https://bauval.org/21/9aad4bb1cd81bcc09dea7e57f5e75fe7';
+const nativeContainer = 'container-9aad4bb1cd81bcc09dea7e57f5e75fe7';
+assert.equal(html.split(socialBar).length - 1, 0);
+assert.equal(html.split(nativeBanner).length - 1, 1);
+assert.equal(html.split(nativeContainer).length - 1, 1);
+assert(html.indexOf(nativeBanner) < html.indexOf('id="scripts"'));
+assert(!html.slice(0, html.indexOf('id="scripts"')).includes('NOTA RCC'));
 
 const dom = new JSDOM(html, { url: 'https://example.test', runScripts: 'outside-only' });
 const { window } = dom;
