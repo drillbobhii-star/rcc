@@ -4,3 +4,17 @@
 .ambient-ribbons{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}.ambient-ribbons i{position:absolute;inset:15% auto auto -15%;width:65vw;height:35vw;min-height:180px;border:1px solid color-mix(in srgb,var(--accent,#9ec9f5) 14%,transparent);border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent,#9ec9f5) 5%,transparent),transparent 70%);transform:rotate(-28deg);}.ambient-ribbons i:nth-child(2){inset:50% -20% auto auto;}.ambient-ribbons i:nth-child(3){inset:5% -10% auto auto;width:26vw;height:50vw;}
 @media(max-width:420px){.executor-drawer{padding:20px}.executor-options{grid-template-columns:1fr}.executor-option{padding:12px 16px}}
 .executor-option{align-items:flex-start;flex-wrap:wrap}.executor-option-info{flex:1 1 110px}.executor-platforms{display:grid;gap:6px;margin-top:12px;width:100%}.executor-platform{display:grid;grid-template-columns:16px minmax(0,1fr);gap:3px 6px;align-items:center;padding:7px;border:1px solid var(--border-glass);border-radius:8px;font-size:10px;line-height:1.4}.executor-platform svg{width:16px;height:16px;grid-row:span 2}.executor-platform-status{grid-column:2;font-size:9px;color:var(--muted)}.executor-platform.is-declared{background:color-mix(in srgb,var(--accent) 8%,transparent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}.executor-platform.is-declared svg{color:var(--accent)}.executor-platform.is-unconfirmed{border-style:dashed}.executor-drawer .executor-platform-note{font-size:11px;padding-top:12px;border-top:1px solid var(--border-glass)}
+
+/* One lightweight executor wait view; the ad loader is injected once on first use. */
+.executor-ad-slot{display:grid;justify-items:center;gap:7px;margin:18px auto 20px;padding:12px;width:min(100%,324px);box-sizing:border-box;border:1px solid var(--border-glass);border-radius:16px;background:var(--surface,transparent)}
+.executor-ad-frame{width:min(300px,100%);min-height:250px;overflow:hidden}
+.executor-ad-frame iframe{max-width:100%;border:0}
+.executor-ad-status{max-width:300px;margin:0!important;font-size:10px!important;text-align:center}
+.executor-wait-meter{display:grid;gap:8px;margin:16px 0 18px}
+.executor-progress{height:9px;width:100%;overflow:hidden;border-radius:999px;background:var(--surface,#7772);border:1px solid var(--border-glass)}
+.executor-progress span{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent);transition:width .12s linear}
+.executor-wait-meter p{margin:0!important;font-size:12px!important;text-align:center}
+.executor-confirm-actions{align-items:center}
+.executor-confirm-actions #executorProceed{min-width:145px}
+.executor-confirm-actions #executorProceed:disabled{opacity:.45;cursor:wait}
+@media(max-width:420px){.executor-ad-slot{margin:14px auto;padding:8px}.executor-ad-frame{width:100%}}
