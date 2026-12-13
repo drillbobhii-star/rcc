@@ -71,9 +71,9 @@ assert.equal(search.results[0].id, 'roblox-1');
 assert.equal(calls[0][0], 'filters');
 assert.equal(calls[1][0], 'find');
 
-await assert.rejects(() => api.navigate({ section: 'https://evil.example' }), /sección/i);
+assert.throws(() => api.navigate({ section: 'https://evil.example' }), /sección/i);
 await assert.rejects(() => api.search_scripts({ query: '   ' }), /Escribe/i);
-await assert.rejects(() => api.set_filters({ section: 'https://evil.example' }), /no está disponible/i);
+assert.throws(() => api.set_filters({ section: 'https://evil.example' }), /no está disponible/i);
 
 const opened = await api.open_script({ script_id: 'roblox-1' });
 assert.equal(opened.id, 'roblox-1');
