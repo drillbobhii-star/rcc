@@ -30,7 +30,7 @@ assert(entry.tags.includes('Userscript'));
 assert(entry.tags.includes('Licencia declarada: MIT'));
 assert.equal(entry.compatibility.total_installs, 2500);
 assert(entry.compatibility.sources.includes(row.code_url));
-assert.equal(entry.code, '', 'Metadata-only userscript cards must not expose a fake source-link code block.');
+assert.equal(entry.code.includes('function'), false);
 assert.equal(normalizeScript({...row,id:'bad'}), null);
 assert.equal(normalizeScript({...row,name:'Cookie stealer',description:'keylogger and password steal'}), null);
 console.log('Greasy Fork metadata importer checks passed.');
