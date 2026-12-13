@@ -34,7 +34,7 @@ Use the exact model IDs and credentials issued by each provider. The example val
 1. Providers are attempted in the order specified.
 2. Missing, incomplete, or unsafe provider configurations are skipped.
 3. Network errors, timeouts, provider errors, oversized responses, malformed JSON, and invalid assistant responses trigger fallback to the next provider.
-4. HTTP 400, 413, and 422 stop the chain because the same request is expected to fail at every provider.
+4. Any non-success HTTP response triggers fallback; retries are bounded by the three-provider maximum.
 5. The router sends the same conversation, tool definitions, and generation settings to each provider, changing only the model and endpoint credentials.
 6. A request still passes through RCC's existing authentication and shared user/global daily quota checks before any provider is called.
 
