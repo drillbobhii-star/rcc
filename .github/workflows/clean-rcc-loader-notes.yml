@@ -9,12 +9,6 @@ on:
       - "tools/clean-rcc-loader-notes.cjs"
       - ".github/workflows/clean-rcc-loader-notes.yml"
   workflow_dispatch:
-    inputs:
-      branch:
-        description: Branch to clean
-        required: false
-        default: automation/rcc-catalog-expansion
-        type: string
 
 permissions:
   contents: write
@@ -31,7 +25,7 @@ jobs:
       - name: Check out selected branch
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.inputs.branch || github.ref_name }}
+          ref: automation/rcc-catalog-expansion
           token: ${{ github.token }}
 
       - name: Set up Node.js
@@ -44,7 +38,7 @@ jobs:
 
       - name: Commit catalog content rewrite
         env:
-          TARGET_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
+          TARGET_BRANCH: automation/rcc-catalog-expansion
         run: |
           git add scripts.json catalog/ catalog-content/ catalog-index/ catalog-facets.json functions/api/lib/catalog-ids.json
           if git diff --cached --quiet; then
