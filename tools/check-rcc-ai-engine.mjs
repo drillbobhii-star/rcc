@@ -17,7 +17,7 @@ assert.match(engine, /RCC_AI_GATEWAY_TOKEN/);
 assert.match(engine, /MAX_PROVIDERS = 3/);
 assert.match(engine, /AbortSignal\.timeout\(timeoutMs\)/);
 assert.match(engine, /shouldTryNextProvider/);
-assert.match(engine, /status !== 400 && status !== 413 && status !== 422/);
+assert.match(engine, /status >= 400/);
 assert.match(engine, /responseText\.length > MAX_RESPONSE_LENGTH/);
 assert.match(engine, /candidate\.role !== "assistant"/);
 assert.match(api, /requestRccAiWithFallback/);
