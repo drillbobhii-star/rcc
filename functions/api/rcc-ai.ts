@@ -64,7 +64,7 @@ const TOOLS = [
       type: { type: "string", enum: ["all", "source", "loadstring"] }, query: { type: "string", maxLength: 200 },
       tag: { type: "string", maxLength: 100 }, environment: { type: "string", maxLength: 50 },
       verification: { type: "string", maxLength: 50 }, review: { type: "string", maxLength: 50 },
-      sort: { type: "string", enum: ["original", "newest", "oldest", "az", "za"] },
+      sort: { type: "string", enum: ["original", "newest", "az", "za"] },
       game: { type: "string", maxLength: 100 }, origin: { type: "string", enum: ["all", "original", "community"] },
       view: { type: "string", enum: ["", "trending"] },
     },
@@ -114,10 +114,15 @@ async function resolveActor(request: Request, env: Env, headers: Headers): Promi
   if (bearer) {
     const userId = await verifyUser(bearer, env);
     if (userId instanceof Response) return userId;
-    const rows = await supabaseRequest<Array<{ is_banned: boolean }>>(
-      env,
-      "profiles?select=is_banned&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
-    ).catch(() => []);
+    let rows: Array<{ is_banned: boolean }>;
+    try {
+      rows = await supabaseRequest<Array<{ is_banned: boolean }>>(
+        env,
+        "profiles?select=is_banned&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+      );
+    } catch {
+      return json({ error: "No se pudo comprobar el estado de tu cuenta." }, 503, headers);
+    }
     if (rows[0]?.is_banned) return json({ error: "Tu cuenta está restringida." }, 403, headers);
     return { key: "user:" + userId, authenticated: true, userId };
   }
@@ -224,7 +229,7 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
   const globalLimit = limitFrom(env.RCC_AI_GLOBAL_DAILY_LIMIT, 500, 10000);
 
   try {
-    const quota = await supabaseRequest<Array<{ allowed: boolean; actor_requests: number; global_requests: number }>>(
+    const quota = await supabaseRequest<Array<{ allowed: boolean; actor_requests: number; global_requests: number; turn_requests: number }>>(
       env,
       "rpc/rcc_ai_consume_turn_quota",
       {
@@ -241,7 +246,9 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       return json({
         error: quota[0]?.global_requests >= globalLimit
           ? "RCC AI alcanzó su límite global diario. Inténtalo mañana."
-          : "Alcanzaste tu límite diario de RCC AI.",
+          : quota[0]?.actor_requests >= actorLimit
+            ? "Alcanzaste tu límite diario de RCC AI."
+            : "La conversación alcanzó el máximo de pasos de herramientas para este turno.",
         quota_exhausted: true,
       }, 429, headers);
     }
