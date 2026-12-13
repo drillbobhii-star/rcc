@@ -165,11 +165,9 @@
 
   function openPanel() {
     panel.hidden = false;
-    if (panel.dataset.positioned !== 'true') {
-      const rect = panel.getBoundingClientRect();
-      clampPosition(panel, rect.left, rect.top);
-      panel.dataset.positioned = 'true';
-    }
+    const rect = panel.getBoundingClientRect();
+    clampPosition(panel, rect.left, rect.top);
+    panel.dataset.positioned = 'true';
     launcher.setAttribute('aria-expanded', 'true');
     if (!messages.childElementCount) {
       appendMessage('¡Hola! Puedo buscar scripts, abrir secciones, aplicar filtros y ayudarte con las herramientas de RCC.');
@@ -314,6 +312,13 @@
     node.addEventListener('pointerup', finish);
     node.addEventListener('pointercancel', finish);
   }
+
+  launcher.addEventListener('click', event => {
+    if (event.detail === 0) {
+      if (panel.hidden) openPanel();
+      else closePanel();
+    }
+  });
 
   launcher.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
