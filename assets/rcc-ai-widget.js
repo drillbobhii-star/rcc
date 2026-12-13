@@ -3,9 +3,12 @@
   if (document.getElementById('rccAiRoot')) return;
 
   const STORAGE_KEY = 'rcc-ai-position-v1';
+  const PANEL_STORAGE_KEY = 'rcc-ai-panel-position-v1';
   const MAX_HISTORY = 18;
   const MAX_TOOL_ACTIONS = 6;
   let position = null;
+  let panelPosition = null;
+  let panelManuallyPositioned = false;
   let dragging = null;
   let panel = null;
   let log = null;
@@ -21,7 +24,7 @@
     '#rccAiRoot{position:fixed;width:54px;height:54px;z-index:9550;pointer-events:none;touch-action:none}',
     '#rccAiLauncher{position:absolute;inset:0;display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--border-glass,#ffffff40);border-radius:50%;background:var(--accent,#9ec9f5);color:#07121d;font:800 23px system-ui;box-shadow:0 8px 24px #0007;cursor:grab;pointer-events:auto;touch-action:none}',
     '#rccAiLauncher:focus-visible,#rccAiPanel button:focus-visible,#rccAiInput:focus-visible{outline:2px solid var(--accent,#9ec9f5);outline-offset:3px}',
-    '#rccAiPanel{position:fixed;left:0;bottom:68px;width:min(390px,calc(100vw - 20px));height:min(570px,calc(100dvh - 100px));min-height:220px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-glass,#ffffff30);border-radius:18px;background:var(--surface,rgba(13,19,30,.98));color:var(--text,#f4f7fb);box-shadow:0 14px 44px #0009;font:14px/1.45 system-ui,sans-serif;pointer-events:auto}',
+    '#rccAiPanel{position:fixed;left:0;top:0;width:min(390px,calc(100vw - 20px));height:min(570px,calc(100dvh - 40px));min-height:180px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-glass,#ffffff30);border-radius:18px;background:var(--surface,rgba(13,19,30,.98));color:var(--text,#f4f7fb);box-shadow:0 14px 44px #0009;font:14px/1.45 system-ui,sans-serif;pointer-events:auto}',
     '#rccAiPanel[hidden]{display:none!important}',
     '.rcc-ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border-glass,#ffffff20);background:var(--panel,rgba(255,255,255,.05));cursor:grab;user-select:none;touch-action:none}',
     '.rcc-ai-head strong{display:block;font-size:14px}.rcc-ai-head small{display:block;color:var(--muted,#aab6c5);font-size:11px}',
@@ -73,30 +76,53 @@
   function savePosition() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(position)); } catch (_) {}
   }
+  function loadPanelPosition() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PANEL_STORAGE_KEY) || 'null');
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        panelManuallyPositioned = true;
+        return saved;
+      }
+    } catch (_) {}
+    return null;
+  }
+  function savePanelPosition() {
+    if (!panelPosition) return;
+    try { localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(panelPosition)); } catch (_) {}
+  }
   function place() {
     position.x = clamp(position.x, 6, Math.max(6, window.innerWidth - 60));
     position.y = clamp(position.y, 6, Math.max(6, window.innerHeight - 60));
     root.style.left = position.x + 'px';
     root.style.top = position.y + 'px';
-    if (panel) {
-      const panelWidth = Math.min(390, Math.max(0, window.innerWidth - 20));
-      const left = clamp(position.x + 27 - panelWidth / 2, 10, Math.max(10, window.innerWidth - panelWidth - 10));
-      panel.style.width = panelWidth + 'px';
-      panel.style.left = left + 'px';
-      panel.style.right = 'auto';
+    if (!panel) return;
+
+    const panelWidth = Math.min(390, Math.max(180, window.innerWidth - 20));
+    panel.style.width = panelWidth + 'px';
+    panel.style.right = 'auto';
+    if (!panelManuallyPositioned) {
       const openBelow = position.y < window.innerHeight * 0.45;
       const availableHeight = openBelow
         ? window.innerHeight - position.y - 78
         : position.y - 18;
-      panel.style.height = Math.max(220, Math.min(570, availableHeight)) + 'px';
-      if (openBelow) {
-        panel.style.top = (position.y + 68) + 'px';
-        panel.style.bottom = 'auto';
-      } else {
-        panel.style.top = 'auto';
-        panel.style.bottom = (window.innerHeight - position.y + 14) + 'px';
-      }
+      const panelHeight = Math.max(180, Math.min(570, availableHeight));
+      const left = clamp(position.x + 27 - panelWidth / 2, 10, Math.max(10, window.innerWidth - panelWidth - 10));
+      const top = openBelow ? position.y + 68 : position.y - panelHeight - 14;
+      panelPosition = {
+        x: left,
+        y: clamp(top, 10, Math.max(10, window.innerHeight - panelHeight - 10))
+      };
+      panel.style.height = panelHeight + 'px';
+    } else {
+      const panelHeight = Math.max(180, Math.min(570, window.innerHeight - 20));
+      panel.style.height = panelHeight + 'px';
+      panelPosition = panelPosition || { x: 10, y: 10 };
+      panelPosition.x = clamp(panelPosition.x, 10, Math.max(10, window.innerWidth - panelWidth - 10));
+      panelPosition.y = clamp(panelPosition.y, 10, Math.max(10, window.innerHeight - panelHeight - 10));
     }
+    panel.style.left = panelPosition.x + 'px';
+    panel.style.top = panelPosition.y + 'px';
+    panel.style.bottom = 'auto';
   }
   position = loadPosition();
   place();
@@ -118,6 +144,7 @@
     panel = document.createElement('section');
     panel.id = 'rccAiPanel';
     panel.hidden = true;
+    panelPosition = loadPanelPosition();
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Conversación con RCC AI');
 
@@ -189,28 +216,46 @@
   function startDrag(event) {
     if (event.button !== undefined && event.button !== 0) return;
     if (event.target.closest('button')) return;
-    beginDrag(event);
+    beginDrag(event, 'panel');
   }
-  function beginDrag(event) {
+  function beginDrag(event, target = 'launcher') {
     if (event.button !== undefined && event.button !== 0) return;
-    dragging = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, x: position.x, y: position.y };
+    const current = target === 'panel' ? panelPosition : position;
+    if (!current) return;
+    dragging = {
+      target,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: current.x,
+      y: current.y
+    };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch (_) {}
     event.preventDefault();
   }
-  launcher.addEventListener('pointerdown', beginDrag);
+  launcher.addEventListener('pointerdown', event => beginDrag(event, 'launcher'));
   document.addEventListener('pointermove', event => {
     if (!dragging || event.pointerId !== dragging.pointerId) return;
     const dx = event.clientX - dragging.startX;
     const dy = event.clientY - dragging.startY;
-    if (Math.abs(dx) + Math.abs(dy) > 5) dragMovedUntil = Date.now() + 300;
-    position.x = dragging.x + dx;
-    position.y = dragging.y + dy;
+    if (Math.abs(dx) + Math.abs(dy) > 5) {
+      if (dragging.target === 'launcher') dragMovedUntil = Date.now() + 300;
+      else panelManuallyPositioned = true;
+    }
+    if (dragging.target === 'panel') {
+      panelPosition = { x: dragging.x + dx, y: dragging.y + dy };
+    } else {
+      position.x = dragging.x + dx;
+      position.y = dragging.y + dy;
+    }
     place();
   });
   document.addEventListener('pointerup', event => {
     if (!dragging || event.pointerId !== dragging.pointerId) return;
+    const target = dragging.target;
     dragging = null;
-    if (dragMovedUntil > Date.now()) savePosition();
+    if (target === 'panel' && panelManuallyPositioned) savePanelPosition();
+    else if (target === 'launcher' && dragMovedUntil > Date.now()) savePosition();
   });
   document.addEventListener('pointercancel', () => { dragging = null; });
   window.addEventListener('resize', place);
