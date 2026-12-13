@@ -28,7 +28,7 @@
 
   const style = element('style');
   style.textContent = [
-    '#rccAIHost{position:fixed;inset:0;z-index:2147482990;pointer-events:none;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef3fb}',
+    '#rccAIHost{position:fixed;inset:0;z-index:1999;pointer-events:none;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef3fb}',
     '#rccAIHost *{box-sizing:border-box}',
     '.rcc-ai-heading .rcc-ai-mark{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0;border-radius:50%;background:#8fb5cf;color:#102338;font-size:13px}',
     '#rccAIButton{position:fixed;right:24px;bottom:104px;pointer-events:auto;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid #9bbbd84d;border-radius:999px;background:#17283b;color:#f1f7ff;box-shadow:0 8px 28px #0005;font:700 13px system-ui;cursor:grab;touch-action:none}',
@@ -100,7 +100,7 @@
     bubble.textContent = String(text || '');
     if (withLogin) {
       const login = element('button', { type: 'button' }, 'Iniciar sesión');
-      login.addEventListener('click', () => document.getElementById('loginBtn')?.click());
+      login.addEventListener('click', () => { closePanel(); document.getElementById('loginBtn')?.click(); });
       bubble.append(document.createElement('br'), login);
     }
     messages.append(bubble);
