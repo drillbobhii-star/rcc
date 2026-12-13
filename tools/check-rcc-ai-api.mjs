@@ -1,29 +1,29 @@
-import assert from "node:assert/strict";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import * as ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const entry = path.join(root, "functions", "api", "rcc-ai.ts");
-const options = {
-  noEmit: true,
-  strict: true,
-  skipLibCheck: true,
-  target: ts.ScriptTarget.ES2022,
-  module: ts.ModuleKind.ESNext,
-  moduleResolution: ts.ModuleResolutionKind.Bundler,
-  lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"]
-};
-const program = ts.createProgram([entry], options);
-const diagnostics = ts.getPreEmitDiagnostics(program);
-const errors = diagnostics.filter(item => item.category === ts.DiagnosticCategory.Error);
-if (errors.length) {
-  const format = ts.formatDiagnosticsWithColorAndContext(errors, {
-    getCurrentDirectory: () => root,
-    getCanonicalFileName: name => name,
-    getNewLine: () => "\n"
-  });
-  console.error(format);
-  assert.equal(errors.length, 0, "RCC AI Cloudflare Function must type-check.");
-}
-console.log("RCC AI Cloudflare Function: TypeScript checks passed.");
+const compiler = path.join(root, "node_modules", "typescript", "bin", "tsc");
+
+const result = spawnSync(process.execPath, [
+  compiler,
+  "--noEmit",
+  "--strict",
+  "--skipLibCheck",
+  "--target", "ES2022",
+  "--module", "ESNext",
+  "--moduleResolution", "Bundler",
+  "--lib", "ES2022,DOM,DOM.Iterable",
+  entry
+], {
+  cwd: root,
+  encoding: "utf8"
+});
+
+if (result.error) throw result.error;
+if (result.stdout) process.stdout.write(result.stdout);
+if (result.stderr) process.stderr.write(result.stderr);
+if (result.status !== 0) process.exit(result.status ?? 1);
+
+console.log("RCC AI Cloudflare Function: TypeScript CLI checks passed.");
