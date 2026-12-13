@@ -393,8 +393,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       return reply({ error: "El motor no devolvió una respuesta válida." }, 502);
     }
 
-    const content = candidate.content === null ? null : cleanString(candidate.content, MAX_MESSAGE_LENGTH);
-    if (candidate.content !== null && content === null) return reply({ error: "La respuesta del motor excede el límite." }, 502);
+    const content = candidate.content == null ? null : cleanString(candidate.content, MAX_MESSAGE_LENGTH);
+    if (candidate.content != null && content === null) return reply({ error: "La respuesta del motor excede el límite." }, 502);
 
     const message: Record<string, unknown> = { role: "assistant", content };
     if (candidate.tool_calls !== undefined) {
@@ -430,7 +430,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       }
     });
   } catch (error) {
-    console.error("[RCC AI] Gateway request failed.", error instanceof Error ? error.name : "unknown");
+    console.error("[RCC AI] Provider route failed.", error instanceof Error ? error.name : "unknown");
     return reply({ error: "No se pudo conectar con el motor de IA en este momento." }, 503);
   }
 }
