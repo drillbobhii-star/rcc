@@ -1751,6 +1751,11 @@ function getNavigationSearchIndex() {
 }
 window.RCCNavigation = {
   ready: () => catalogStatus === 'ready' && !catalogLoading,
+  whenReady: async () => {
+    if (!window.RCCCatalogReady && catalogStatus !== 'ready') return false;
+    if (catalogStatus !== 'ready') await window.RCCCatalogReady;
+    return catalogStatus === 'ready' && !catalogLoading;
+  },
   complete: () => catalogIndexComplete,
   expandIndex: () => ensureCompleteCatalogIndex(),
   status: () => catalogStatus,
@@ -1783,6 +1788,8 @@ window.RCCNavigation = {
   assistantSubjects: () => [...new Set(scripts.map(script => script.name).filter(Boolean))],
   script: id => scripts.find(script => script.id === id),
   find: async (query = '', options = {}) => {
+    if (catalogStatus !== 'ready' && window.RCCCatalogReady) await window.RCCCatalogReady;
+    if (catalogStatus !== 'ready' || catalogLoading) throw new Error('El catálogo todavía no está disponible.');
     if (!catalogIndexComplete) await ensureCompleteCatalogIndex();
     const requested = typeof options.section === 'string' ? options.section : 'current';
     const section = requested === 'current'
@@ -1899,6 +1906,8 @@ window.RCCNavigation = {
     return window.RCCNavigation.state();
   },
   openScript: async id => {
+    if (catalogStatus !== 'ready' && window.RCCCatalogReady) await window.RCCCatalogReady;
+    if (catalogStatus !== 'ready' || catalogLoading) throw new Error('El catálogo todavía no está disponible.');
     const scriptId = String(id || '').slice(0, 120);
     if (!scriptId) throw new Error('Falta el ID de la ficha.');
     const script = await window.RCCNavigation.loadScript(scriptId);
@@ -2100,7 +2109,7 @@ async function voteForScript(scriptId,button){
 }
 
 window.rccSessionReady=initializeAuth();
-loadScripts();
+window.RCCCatalogReady = loadScripts();
 </script>
 
 
