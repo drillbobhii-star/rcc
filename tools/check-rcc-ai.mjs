@@ -27,6 +27,10 @@ assert.doesNotMatch(actionsSource, /\beval\s*\(|new\s+Function\s*\(/);
 assert.doesNotMatch(widgetSource, /\beval\s*\(|new\s+Function\s*\(|\.innerHTML\b/);
 assert.doesNotMatch(widgetSource, /rccChatLauncher|rccChatPanel/);
 assert.match(widgetSource, /localStorage\.setItem\(STORAGE_KEY/);
+assert.match(widgetSource, /PANEL_STORAGE_KEY/);
+assert.match(widgetSource, /beginDrag\(event, 'panel'\)/);
+assert.match(widgetSource, /target === 'panel'/);
+assert.match(widgetSource, /savePanelPosition\(\)/);
 assert.match(widgetSource, /fetch\('\/api\/rcc-ai'/);
 
 const calls = [];
