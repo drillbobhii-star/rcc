@@ -22,7 +22,7 @@ assert.doesNotMatch(widget, /SUPABASE_SERVICE_ROLE_KEY|RCC_AI_GATEWAY_TOKEN|ANTH
 
 for (const name of [
   "rcc_search_catalog", "rcc_navigate", "rcc_apply_filters",
-  "rcc_open_script", "rcc_open_obfuscator", "rcc_get_state"
+  "rcc_open_script", "rcc_open_obfuscator", "rcc_toggle_filters", "rcc_close_script", "rcc_get_state"
 ]) {
   assert.ok(bridge.includes(name), "Missing browser action: " + name);
   assert.ok(api.includes(name), "Missing server tool schema: " + name);
