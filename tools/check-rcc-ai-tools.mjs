@@ -48,6 +48,8 @@ const navigation = {
   expandIndex: async () => true,
   state: () => ({ ...currentState }),
   restore: next => { currentState = { ...next }; },
+  setFiltersOpen: open => Boolean(open),
+  closeScript: () => true,
   section: (section, options = {}) => {
     currentState = { ...currentState, section, studio: options.studio === true, view: options.view || "" };
   },
@@ -63,7 +65,7 @@ const window = {
 vm.runInNewContext(source, { window, document });
 
 assert.equal(window.RCCAI.version, 1);
-assert.equal(window.RCCAI.toolDefinitions.length, 6);
+assert.equal(window.RCCAI.toolDefinitions.length, 8);
 
 const search = await window.RCCAI.execute("rcc_search_catalog", {
   query: "Blox Fruits autofarm", section: "games", limit: 3
@@ -87,6 +89,11 @@ await assert.rejects(
   window.RCCAI.execute("rcc_apply_filters", { verification: "made-up-value" }),
   /no existe/
 );
+
+const filtersOpen = await window.RCCAI.execute("rcc_toggle_filters", { open: true });
+assert.equal(filtersOpen.open, true);
+const closedScript = await window.RCCAI.execute("rcc_close_script", {});
+assert.equal(closedScript.closed, true);
 
 const opened = await window.RCCAI.execute("rcc_open_script", { id: "game-1" });
 assert.equal(opened.opened, true);
