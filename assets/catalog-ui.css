@@ -81,3 +81,75 @@ body:is(.ios-glass, :not(.ios-glass)) :is(button,input,select,a,.card):focus-vis
 @media(max-width:1100px){.hero-intro{grid-template-columns:1.2fr 1fr;gap:24px}.hero h2{font-size:38px}.code-preview pre{font-size:10px}.stat{margin-right:26px;padding-right:26px}}
 @media(max-width:900px){.topbar{padding:16px 22px}.hero{padding:24px 22px 0}.catalog-heading{padding:0 22px}.catalog-tools,.compat-note{margin-left:22px;margin-right:22px}body:is(.ios-glass, :not(.ios-glass)) .grid{padding:22px}.ad-banner{padding:0 22px}.hamburger{border-radius:8px;flex-shrink:0}.mobile-visitors{margin-left:auto}.catalog-free{display:none}}
 @media(max-width:600px){.hero-intro{grid-template-columns:1fr;gap:24px}.hero h2{font-size:36px;letter-spacing:-1.5px}.hero p{font-size:13px}.code-preview{transform:none;}.code-preview pre{font-size:11px;padding:15px 20px}.code-preview-bar{padding:10px 16px}.section-tabs{margin-bottom:24px!important}.discord-panel{padding:17px;gap:14px}.discord-panel a{width:100%;text-align:center}.stats{gap:0}.stat{padding-right:22px;margin-right:22px}.stat b{font-size:24px}.catalog-heading{align-items:start;flex-direction:column;gap:12px}.catalog-heading h2{font-size:20px}.catalog-tools{gap:12px}.catalog-tools label{min-width:calc(50% - 12px)}.catalog-tools button{width:100%}body:is(.ios-glass, :not(.ios-glass)) .grid{grid-template-columns:minmax(0,1fr)}body:is(.ios-glass, :not(.ios-glass)) .card{border-radius:12px}.topbar{gap:10px}.mobile-visitors{font-size:9px}.search-top{min-width:140px}.search-top input{font-size:11px;padding-left:10px}.modal{padding:12px}.modal-body{padding:18px}.modal-head{padding:16px}}
+
+
+/* Desktop-only layout corrections; mobile and tablet retain their existing rules. */
+@media(min-width:901px){
+  body .topbar{
+    box-sizing:border-box;
+    width:100%;
+    max-width:1440px;
+    padding:12px 22px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  body .topbar>*{min-width:0}
+  body .search-top{flex:1 1 300px;min-width:0;max-width:640px}
+  body .search-top input{box-sizing:border-box;width:100%;min-width:0}
+
+  body .hero-intro{
+    grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);
+    gap:24px;
+    min-width:0;
+  }
+  body .hero-copy,
+  body .hero .code-preview{min-width:0}
+  body .hero .code-preview{width:100%;max-width:100%}
+  body .hero .studio-actions{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:18px;
+    min-width:0;
+  }
+  body .hero .studio-actions :is(a,button){
+    max-width:100%;
+    min-width:0;
+    white-space:normal;
+  }
+  body .hero .platform-shortcuts{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    min-width:0;
+  }
+  body .hero .platform-shortcuts>*{max-width:100%}
+
+  body:is(.ios-glass, :not(.ios-glass)) .section-tabs{
+    gap:8px;
+    margin-bottom:0;
+    padding:9px 12px;
+    border:0;
+    border-top:1px solid var(--border-glass);
+    border-radius:0;
+    background:var(--surface);
+  }
+  body:is(.ios-glass, :not(.ios-glass)) .section-tabs button,
+  body:is(.ios-glass, :not(.ios-glass)) .section-tabs a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    min-height:42px;
+    padding:10px 14px;
+    white-space:nowrap;
+  }
+}
+@media(min-width:901px) and (max-width:1100px){
+  body .hero-intro{
+    grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);
+    gap:18px;
+  }
+}
