@@ -29,8 +29,8 @@ body:is(.ios-glass, :not(.ios-glass)) .games-nav{padding:11px 13px;background:#2
 .nav-item .ico{font-size:14px;width:20px}.nav-item .count{font-size:10px;border-radius:5px;background:#2b352c;color:#b7c4b5}
 .nav-item.active{background:#263321;border-color:#3a4a32;color:#d5edc0}.nav-item.active::before{background:var(--accent);width:3px;left:0}
 body header{background:var(--surface);border-color:#29322b;}
-.topbar{padding:12px 22px;gap:12px;min-width:0;flex-wrap:wrap}
-.search-top{flex:1 1 300px;min-width:0;max-width:640px}
+.topbar{padding:19px 36px;gap:20px}
+.search-top{max-width:600px}
 .search-top input{padding:12px 46px 12px 16px;background:#1a211b;border-color:var(--border-glass);border-radius:9px;font-size:13px;}
 .search-top input::placeholder{color:#95a193}.search-top svg{width:18px;height:18px}
 .catalog-free{margin-left:auto;font-size:11px;color:#b6c4b1;display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -39,7 +39,7 @@ body header{background:var(--surface);border-color:#29322b;}
 body:is(.ios-glass, :not(.ios-glass)) .section-tabs{border:0;background:transparent;border-radius:0;padding:0;gap:24px;margin-bottom:34px}
 body:is(.ios-glass, :not(.ios-glass)) .section-tabs button{padding:10px 0;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:12px;color:#9ea99d}
 body:is(.ios-glass, :not(.ios-glass)) .section-tabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent);background:transparent}
-.hero-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);align-items:center;gap:24px;min-width:0}.hero-copy,.code-preview{min-width:0}.studio-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px;min-width:0}.studio-actions :is(a,button){max-width:100%;min-width:0;white-space:normal}.platform-shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.platform-shortcuts>*{max-width:100%}
+.hero-intro{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:38px}
 .eyebrow{display:block;color:#a9c78c;font-size:9px;font-weight:700;letter-spacing:2px;margin-bottom:16px}
 .hero h2{font-size:clamp(30px,3.7vw,52px);letter-spacing:-2px;line-height:1.13;max-width:560px;color:var(--text)}
 .hero p{font-size:14px;line-height:1.8;max-width:520px;margin-top:16px}
@@ -78,13 +78,55 @@ body:is(.ios-glass, :not(.ios-glass)) .load-more{background:#263420;color:#cee6b
 body:is(.ios-glass, :not(.ios-glass)) .modal-box{background:#18211b;border-radius:16px;border-color:#4b5d40;}.modal-head h3{font-size:17px}.modal-body{line-height:1.7}.modal-body pre{background:#101712;border-color:#35432e;color:#d4e0cb}.btn-primary{background:var(--accent);color:#24301b}.toast{background:var(--accent);color:#24301b;font-size:13px}
 body:is(.ios-glass, :not(.ios-glass)) :is(button,input,select,a,.card):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 @media(min-width:1550px){.catalog-tools{margin-left:auto;margin-right:auto}}
-@media(max-width:1100px){.hero-intro{grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);gap:18px;min-width:0}.hero h2{font-size:38px}.code-preview pre{font-size:10px}.stat{margin-right:26px;padding-right:26px}}
+@media(max-width:1100px){.hero-intro{grid-template-columns:1.2fr 1fr;gap:24px}.hero h2{font-size:38px}.code-preview pre{font-size:10px}.stat{margin-right:26px;padding-right:26px}}
 @media(max-width:900px){.topbar{padding:16px 22px}.hero{padding:24px 22px 0}.catalog-heading{padding:0 22px}.catalog-tools,.compat-note{margin-left:22px;margin-right:22px}body:is(.ios-glass, :not(.ios-glass)) .grid{padding:22px}.ad-banner{padding:0 22px}.hamburger{border-radius:8px;flex-shrink:0}.mobile-visitors{margin-left:auto}.catalog-free{display:none}}
 @media(max-width:600px){.hero-intro{grid-template-columns:1fr;gap:24px}.hero h2{font-size:36px;letter-spacing:-1.5px}.hero p{font-size:13px}.code-preview{transform:none;}.code-preview pre{font-size:11px;padding:15px 20px}.code-preview-bar{padding:10px 16px}.section-tabs{margin-bottom:24px!important}.discord-panel{padding:17px;gap:14px}.discord-panel a{width:100%;text-align:center}.stats{gap:0}.stat{padding-right:22px;margin-right:22px}.stat b{font-size:24px}.catalog-heading{align-items:start;flex-direction:column;gap:12px}.catalog-heading h2{font-size:20px}.catalog-tools{gap:12px}.catalog-tools label{min-width:calc(50% - 12px)}.catalog-tools button{width:100%}body:is(.ios-glass, :not(.ios-glass)) .grid{grid-template-columns:minmax(0,1fr)}body:is(.ios-glass, :not(.ios-glass)) .card{border-radius:12px}.topbar{gap:10px}.mobile-visitors{font-size:9px}.search-top{min-width:140px}.search-top input{font-size:11px;padding-left:10px}.modal{padding:12px}.modal-body{padding:18px}.modal-head{padding:16px}}
 
 
-/* Desktop-only corrections for the fixed bottom navigation and compact search. */
+/* Desktop-only layout corrections; mobile and tablet retain their existing rules. */
 @media(min-width:901px){
+  body .topbar{
+    box-sizing:border-box;
+    width:100%;
+    max-width:1440px;
+    padding:12px 22px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  body .topbar>*{min-width:0}
+  body .search-top{flex:1 1 300px;min-width:0;max-width:640px}
+  body .search-top input{box-sizing:border-box;width:100%;min-width:0}
+
+  body .hero-intro{
+    grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);
+    gap:24px;
+    min-width:0;
+  }
+  body .hero-copy,
+  body .hero .code-preview{min-width:0}
+  body .hero .code-preview{width:100%;max-width:100%}
+  body .hero .studio-actions{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:18px;
+    min-width:0;
+  }
+  body .hero .studio-actions :is(a,button){
+    max-width:100%;
+    min-width:0;
+    white-space:normal;
+  }
+  body .hero .platform-shortcuts{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    min-width:0;
+  }
+  body .hero .platform-shortcuts>*{max-width:100%}
+
   body:is(.ios-glass, :not(.ios-glass)) .section-tabs{
     gap:8px;
     margin-bottom:0;
@@ -104,7 +146,10 @@ body:is(.ios-glass, :not(.ios-glass)) :is(button,input,select,a,.card):focus-vis
     padding:10px 14px;
     white-space:nowrap;
   }
-  body .topbar{box-sizing:border-box;width:100%;max-width:1440px}
-  body .search-top{flex:1 1 300px;min-width:0;max-width:640px}
-  body .search-top input{box-sizing:border-box;width:100%;min-width:0}
+}
+@media(min-width:901px) and (max-width:1100px){
+  body .hero-intro{
+    grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);
+    gap:18px;
+  }
 }
