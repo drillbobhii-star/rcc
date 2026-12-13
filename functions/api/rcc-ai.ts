@@ -6,6 +6,7 @@ type Env = SupabaseEnv & {
   RCC_AI_GATEWAY_TOKEN?: string;
   RCC_AI_MODEL?: string;
   RCC_AI_DAILY_LIMIT?: string;
+  RCC_AI_GLOBAL_DAILY_LIMIT?: string;
 };
 
 type ToolName =
@@ -356,19 +357,29 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   const limitValue = Number.parseInt(env.RCC_AI_DAILY_LIMIT || "20", 10);
   const dailyLimit = Number.isFinite(limitValue) ? Math.max(1, Math.min(1000, limitValue)) : 20;
+  const globalLimitValue = Number.parseInt(env.RCC_AI_GLOBAL_DAILY_LIMIT || "500", 10);
+  const globalDailyLimit = Number.isFinite(globalLimitValue) ? Math.max(1, Math.min(100000, globalLimitValue)) : 500;
   try {
-    const quota = await supabaseRequest<{ allowed: boolean; used: number; limit: number; windowEndsAt: string }>(
+    const quota = await supabaseRequest<{ allowed: boolean; scope: string; used: number; limit: number; userUsed?: number; userLimit?: number; globalUsed?: number; globalLimit?: number; windowEndsAt: string }>(
       env,
       "rpc/rcc_consume_ai_quota",
       {
         method: "POST",
-        body: JSON.stringify({ p_user_id: actor.id, p_daily_limit: dailyLimit })
+        body: JSON.stringify({ p_user_id: actor.id, p_user_daily_limit: dailyLimit, p_global_daily_limit: globalDailyLimit })
       }
     );
     if (quota?.allowed !== true) {
+      const globalLimitReached = quota?.scope === "global";
       return reply({
-        error: "Alcanzaste el límite diario de consultas de RCC AI.",
-        quota: { used: quota?.used || dailyLimit, limit: quota?.limit || dailyLimit, resetsAt: quota?.windowEndsAt || null }
+        error: globalLimitReached
+          ? "RCC AI alcanzó el límite global diario. Vuelve a intentarlo mañana."
+          : "Alcanzaste tu límite diario de consultas de RCC AI.",
+        quota: {
+          scope: globalLimitReached ? "global" : "user",
+          used: quota?.used || (globalLimitReached ? globalDailyLimit : dailyLimit),
+          limit: quota?.limit || (globalLimitReached ? globalDailyLimit : dailyLimit),
+          resetsAt: quota?.windowEndsAt || null
+        }
       }, 429);
     }
   } catch (error) {
