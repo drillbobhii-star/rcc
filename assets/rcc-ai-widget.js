@@ -111,6 +111,7 @@
   function setBusy(value, label = '') {
     busy = value;
     send.disabled = value;
+    clearButton.disabled = value;
     send.textContent = value ? '…' : 'Enviar';
     input.disabled = value;
     if (label) {
@@ -130,7 +131,9 @@
     try {
       const buttonRect = launcher.getBoundingClientRect();
       const panelRect = panel.hidden ? null : panel.getBoundingClientRect();
-      const position = { button: { left: Math.round(buttonRect.left), top: Math.round(buttonRect.top) } };
+      let previous = {};
+      try { previous = JSON.parse(localStorage.getItem('rcc.ai.position.v1') || '{}') || {}; } catch { previous = {}; }
+      const position = { ...previous, button: { left: Math.round(buttonRect.left), top: Math.round(buttonRect.top) } };
       if (panelRect) position.panel = { left: Math.round(panelRect.left), top: Math.round(panelRect.top) };
       localStorage.setItem('rcc.ai.position.v1', JSON.stringify(position));
     } catch { /* Position persistence is optional. */ }
