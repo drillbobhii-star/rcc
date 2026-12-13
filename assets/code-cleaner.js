@@ -4,6 +4,12 @@
   'use strict';
   const generatedAttribution = [
     /^--\s*fuente\s*:\s*https?:\/\//i,
+    /^--\\s*rcc source attribution\\s*$/i,
+    /^\\/\\/\\s*rcc source attribution\\s*$/i,
+    /^#\\s*rcc source attribution\\s*$/i,
+    /^;\\s*rcc source attribution\\s*$/i,
+    /^--\\s*(?:autor|author|fuente original|página original|original post|source page)\\s*:\\s*https?:\\/\\//i,
+    /^\\/\\/\\s*(?:fuente|autor|author|fuente original|página original|original post|source page)\\s*:\\s*https?:\\/\\//i,
     /^--\s*(?:source|original source|original file|source url|url de origen)\s*:\s*https?:\/\//i,
     /^--\s*rcc\s*:\s*loader externo no verificado\b/i,
     /^--\s*rcc\s*[·—-]\s*publicación externa de robloxscripts\.com\b/i,
