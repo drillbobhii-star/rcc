@@ -81,10 +81,7 @@ function rowToEntry(row, checkedAt = new Date().toISOString()) {
     tags,
     version: 'Sin versión publicada',
     created_at: dateOnly(row.createdAt),
-    code: '-- RCC · Publicación externa de RobloxScripts.com; código no alojado ni auditado por RCC.\n'
-      + '-- Autor indicado por la fuente: ' + author + '\n'
-      + '-- Revisa la publicación original antes de usarla: ' + source + '\n'
-      + 'loadstring(game:HttpGet(' + JSON.stringify(raw) + '))()',
+    code: 'loadstring(game:HttpGet(' + JSON.stringify(raw) + '))()',
     game: gameName,
     game_id: /^\d+$/.test(placeId) ? placeId : '0',
     catalog_section: 'games',
@@ -92,6 +89,7 @@ function rowToEntry(row, checkedAt = new Date().toISOString()) {
     review: {
       provider: 'RobloxScripts.com',
       source,
+      author,
       checkedAt: checkedDate,
       status: 'unverified',
       commentsStatus: 'unavailable',
