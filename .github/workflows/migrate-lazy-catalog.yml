@@ -55,7 +55,8 @@ jobs:
           assert.equal(indexManifest.total, before.length);
           assert.equal(indexedTotal, before.length, 'The browser index must include every catalog record');
           assert.equal(indexManifest.initial_count, Math.min(50, before.length));
-          assert.equal(facetsManifest.stats.total, before.length, 'Filter facets must match the complete catalog');
+          assert.equal(facetsManifest.format, 'rcc-catalog-facets-v1');
+          assert.equal(indexManifest.facets.stats.total, before.length, 'Filter facets must match the complete catalog');
           console.log('Browser index verified:', indexedTotal, 'of', before.length, 'records.');
           console.log(
             'RCC lazy catalog ready:',
