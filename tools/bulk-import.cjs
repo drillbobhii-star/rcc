@@ -46,6 +46,15 @@ const SOURCES = {
   robloxscripts: 'https://robloxscripts.com',
   rscripts: 'https://api.rscripts.net'
 };
+const WEB_SOURCE_HOSTS = new Set([
+  'wearedevs.net', 'www.wearedevs.net',
+  'rscripts.info', 'www.rscripts.info',
+  'pastebin.com', 'www.pastebin.com',
+  'robloxscripts.com', 'www.robloxscripts.com',
+  'scriptblox.com', 'www.scriptblox.com',
+  'rscripts.net', 'www.rscripts.net',
+  'github.com', 'raw.githubusercontent.com', 'create.roblox.com'
+]);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const SOURCE_METRICS = Object.create(null);
 function metricsFor(provider) {
@@ -732,15 +741,16 @@ function extractCodeFromHtml(html) {
   const candidates = matches.map(match => htmlDecode(match[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')));
   return candidates.sort((a, b) => b.length - a.length)[0] || '';
 }
-async function importAllowlistedPages(existing) {
+async function importAllowlistedPages(existing, discoveredUrls = []) {
   const stats = metricsFor('Web allowlist');
-  const urls = String(process.env.RCC_BULK_SOURCE_URLS || '').split(/\s*,\s*/).filter(Boolean);
+  const configuredUrls = String(process.env.RCC_BULK_SOURCE_URLS || '').split(/\s*,\s*/).filter(Boolean);
+  const urls = [...new Set([...configuredUrls, ...discoveredUrls])].slice(0, 100);
   const added = [];
   stats.listings += urls.length;
   if (!urls.length) console.log('[Web allowlist] Sin URLs configuradas en RCC_BULK_SOURCE_URLS.');
   for (const value of urls) {
     if (added.length >= TARGET_LIMIT) break;
-    const url = safeUrl(value, ['wearedevs.net', 'www.wearedevs.net', 'rscripts.info', 'www.rscripts.info', 'pastebin.com', 'www.pastebin.com']);
+    const url = safeUrl(value, [...WEB_SOURCE_HOSTS]);
     if (!url) { console.warn('URL externa ignorada: dominio o protocolo no permitido.'); stats.rejected++; continue; }
     try {
       const html = await fetchText(url);
@@ -759,30 +769,46 @@ async function importAllowlistedPages(existing) {
 }
 function providerName(url) { try { return new URL(url).hostname; } catch { return 'Fuente'; } }
 async function searchWebUrls() {
+  const queries = [
+    'Roblox game scripts source code Luau',
+    'Roblox Studio Luau modules scripts examples',
+    'site:wearedevs.net/scripts Roblox',
+    'site:rscripts.info Roblox script',
+    'site:pastebin.com Roblox script',
+    'site:robloxscripts.com/script Roblox',
+    'site:scriptblox.com/script Roblox',
+    'site:rscripts.net/script Roblox',
+    'site:github.com Roblox game scripts Luau',
+    'site:create.roblox.com/docs Luau scripts'
+  ];
   const found = [];
-  const query = 'Roblox Studio Luau open source scripts GitHub examples';
-  if (process.env.SERPER_API_KEY) {
-    const response = await fetchResponse('https://google.serper.dev/search', {
-      method: 'POST', headers: { 'X-API-KEY': process.env.SERPER_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q: query, num: 20 }), accept: 'application/json'
-    });
-    const payload = await response.json();
-    for (const row of payload.organic || []) if (row.link) found.push(row.link);
-  } else if (process.env.TAVILY_API_KEY) {
-    const response = await fetchResponse('https://api.tavily.com/search', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ api_key: process.env.TAVILY_API_KEY, query, search_depth: 'advanced', max_results: 20 }),
-      accept: 'application/json'
-    });
-    const payload = await response.json();
-    for (const row of payload.results || []) if (row.url) found.push(row.url);
+  for (const query of queries) {
+    if (process.env.SERPER_API_KEY) {
+      const response = await fetchResponse('https://google.serper.dev/search', {
+        method: 'POST', headers: { 'X-API-KEY': process.env.SERPER_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: query, num: 10 }), accept: 'application/json'
+      });
+      const payload = await response.json();
+      for (const row of payload.organic || []) if (row.link) found.push(row.link);
+    } else if (process.env.TAVILY_API_KEY) {
+      const response = await fetchResponse('https://api.tavily.com/search', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: process.env.TAVILY_API_KEY, query, search_depth: 'advanced', max_results: 10 }),
+        accept: 'application/json'
+      });
+      const payload = await response.json();
+      for (const row of payload.results || []) if (row.url) found.push(row.url);
+    } else {
+      break;
+    }
+    await sleep(250);
   }
   return [...new Set(found)].filter(value => {
     try {
-      const host = new URL(value).hostname.toLowerCase();
-      return host === 'github.com' || host.endsWith('.github.io') || host === 'create.roblox.com';
+      const url = new URL(value);
+      return url.protocol === 'https:' && WEB_SOURCE_HOSTS.has(url.hostname.toLowerCase());
     } catch { return false; }
-  });
+  }).slice(0, 100);
 }
 function isDuplicate(entry, existing, batch) {
   const id = entry.id;
@@ -807,11 +833,21 @@ async function main() {
   const existing = buildIndex(catalog);
   const collected = [];
   const reports = [];
+  let discoveredUrls = [];
+  if (process.env.SERPER_API_KEY || process.env.TAVILY_API_KEY) {
+    try {
+      discoveredUrls = await searchWebUrls();
+      console.log('Búsqueda web: ' + discoveredUrls.length + ' páginas Roblox permitidas encontradas; se comprobarán para importar solo código reconocible.');
+      reports.push({ source: 'Google search (Serper/Tavily)', discovered: discoveredUrls.length, status: 'filtered-import' });
+    } catch (error) {
+      reports.push({ source: 'Google search (Serper/Tavily)', status: 'error', error: error.message });
+    }
+  }
   const sources = [
     ['ScriptBlox', importScriptBlox],
     ['RobloxScripts.com', importRobloxScripts],
     ['Rscripts.net', importRScripts],
-    ['Web allowlist', importAllowlistedPages]
+    ['Web allowlist', existing => importAllowlistedPages(existing, discoveredUrls)]
   ];
   for (const [name, importer] of sources) {
     try {
@@ -825,15 +861,6 @@ async function main() {
       console.warn(name + ': ' + error.message);
     }
     if (collected.length >= TARGET_LIMIT) break;
-  }
-  if ((process.env.SERPER_API_KEY || process.env.TAVILY_API_KEY) && collected.length < TARGET_LIMIT) {
-    try {
-      const urls = await searchWebUrls();
-      console.log('Búsqueda web: ' + urls.length + ' URLs de repositorios/proyectos permitidos encontradas; no se importan binarios ni código sin licencia.');
-      reports.push({ source: 'Google search (Serper/Tavily)', discovered: urls.length, status: 'discovery-only' });
-    } catch (error) {
-      reports.push({ source: 'Google search (Serper/Tavily)', status: 'error', error: error.message });
-    }
   }
   const unique = collected.filter((entry, index, all) => all.findIndex(other => other.id === entry.id) === index);
   const next = catalog.concat(unique);
