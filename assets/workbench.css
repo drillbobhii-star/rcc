@@ -277,3 +277,18 @@ body.rcc-social.social-people #wbProfiles>.social-person-card{
     background: linear-gradient(110deg,rgba(255,255,255,.035),rgba(255,255,255,.075),rgba(255,255,255,.035));
   }
 }
+
+
+/* Desktop compact layout: reduce oversized hero and give the catalog more room. */
+@media (min-width: 901px) {
+  body .main { max-width: 1440px; margin-inline: auto; }
+  body .hero { padding-top: 18px; }
+  body .hero-intro { padding: 26px; }
+  body #heroTitle { font-size: clamp(30px, 3.1vw, 50px); max-width: 620px; letter-spacing: -.055em; }
+  body .studio-actions { gap: 10px; }
+  body .studio-actions :is(a, button) { min-height: 40px; padding: 10px 14px; }
+  body .stats { gap: 22px; margin-top: 20px; }
+  body .stat b { font-size: 24px; }
+  body .grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; padding: 22px 24px; }
+  body .card { padding: 18px; }
+}
