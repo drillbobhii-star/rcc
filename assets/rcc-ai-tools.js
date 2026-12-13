@@ -102,6 +102,27 @@
     {
       type: 'function',
       function: {
+        name: 'rcc_toggle_filters',
+        description: 'Abre o cierra el panel de filtros de RCC.',
+        parameters: {
+          type: 'object',
+          properties: { open: { type: 'boolean' } },
+          required: ['open'],
+          additionalProperties: false
+        }
+      }
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'rcc_close_script',
+        description: 'Cierra la ficha del script que está abierta actualmente.',
+        parameters: { type: 'object', properties: {}, additionalProperties: false }
+      }
+    },
+    {
+      type: 'function',
+      function: {
         name: 'rcc_get_state',
         description: 'Consulta la sección y los filtros visibles actualmente en RCC.',
         parameters: { type: 'object', properties: {}, additionalProperties: false }
@@ -254,6 +275,20 @@
     };
   }
 
+  async function toggleFilters(rawArgs) {
+    const args = record(rawArgs);
+    if (typeof args.open !== 'boolean') throw new Error('Indica si quieres abrir o cerrar los filtros.');
+    const api = navigation();
+    if (typeof api.setFiltersOpen !== 'function') throw new Error('El panel de filtros no está disponible.');
+    return { open: api.setFiltersOpen(args.open) };
+  }
+
+  async function closeScript() {
+    const api = navigation();
+    if (typeof api.closeScript !== 'function') throw new Error('El cierre de fichas no está disponible.');
+    return { closed: api.closeScript() };
+  }
+
   function getState() {
     const api = navigation();
     return {
@@ -268,6 +303,8 @@
     rcc_apply_filters: applyFilters,
     rcc_open_script: openScript,
     rcc_open_obfuscator: openObfuscator,
+    rcc_toggle_filters: toggleFilters,
+    rcc_close_script: async () => closeScript(),
     rcc_get_state: async () => getState()
   });
 
