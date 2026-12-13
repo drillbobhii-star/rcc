@@ -145,6 +145,34 @@ function reply(body: unknown, status = 200) {
   return json(body, status, { "Cache-Control": "private, no-store", "Vary": "Authorization" });
 }
 
+async function readLimitedBody(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 function cleanString(value: unknown, max: number): string | null {
   return typeof value === "string" && value.length <= max ? value : null;
 }
@@ -222,7 +250,7 @@ function gatewayEndpoint(raw: string): URL | null {
     const url = new URL(raw);
     const host = url.hostname.toLowerCase();
     if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return null;
-    if (host === "localhost" || host.endsWith(".local") || host === "::1") return null;
+    if (host === "localhost" || host.endsWith(".local") || host === "::1" || host.startsWith("[")) return null;
     const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
     if (ipv4) {
       const octets = ipv4.slice(1).map(Number);
@@ -280,13 +308,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     return reply({ error: "El motor de RCC AI todavía no está configurado." }, 503);
   }
 
-  let raw: string;
-  try {
-    raw = await request.text();
-  } catch {
-    return reply({ error: "No se pudo leer la solicitud." }, 400);
-  }
-  if (raw.length > MAX_BODY_LENGTH) return reply({ error: "La conversación supera el tamaño permitido." }, 413);
+  const raw = await readLimitedBody(request, MAX_BODY_LENGTH);
+  if (raw === null) return reply({ error: "La conversación supera el tamaño permitido." }, 413);
 
   let body: Record<string, unknown>;
   try {
@@ -353,7 +376,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         : "El motor de IA no respondió correctamente. Prueba otra vez." }, response.status === 429 ? 503 : 502);
     }
 
-    const payload = await response.json() as {
+    const responseLength = Number(response.headers.get("content-length") || 0);
+    if (responseLength > 24_000) return reply({ error: "La respuesta del motor excede el límite." }, 502);
+    const responseText = await response.text();
+    if (responseText.length > 24_000) return reply({ error: "La respuesta del motor excede el límite." }, 502);
+    const payload = JSON.parse(responseText) as {
       choices?: Array<{ message?: { role?: string; content?: unknown; tool_calls?: unknown } }>;
       usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
     };
