@@ -157,7 +157,8 @@ async function main() {
         tags,
         version: 'Sin versión publicada',
         created_at: createdAt,
-        code: 'loadstring(game:HttpGet(' + JSON.stringify(raw) + '))()',
+        code: '-- RCC: loader externo no verificado. Revisa la evaluación de riesgo y el código original antes de usarlo.\n'
+          + 'loadstring(game:HttpGet(' + JSON.stringify(raw) + '))()',
         game: gameName,
         game_id: gameId,
         catalog_section: 'games',
