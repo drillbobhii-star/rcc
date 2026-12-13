@@ -21,7 +21,7 @@
     '#rccAiRoot{position:fixed;width:54px;height:54px;z-index:9550;pointer-events:none;touch-action:none}',
     '#rccAiLauncher{position:absolute;inset:0;display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--border-glass,#ffffff40);border-radius:50%;background:var(--accent,#9ec9f5);color:#07121d;font:800 23px system-ui;box-shadow:0 8px 24px #0007;cursor:grab;pointer-events:auto;touch-action:none}',
     '#rccAiLauncher:focus-visible,#rccAiPanel button:focus-visible,#rccAiInput:focus-visible{outline:2px solid var(--accent,#9ec9f5);outline-offset:3px}',
-    '#rccAiPanel{position:fixed;left:0;bottom:68px;width:min(390px,calc(100vw - 20px));height:min(570px,calc(100dvh - 100px));min-height:320px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-glass,#ffffff30);border-radius:18px;background:var(--surface,rgba(13,19,30,.98));color:var(--text,#f4f7fb);box-shadow:0 14px 44px #0009;font:14px/1.45 system-ui,sans-serif;pointer-events:auto}',
+    '#rccAiPanel{position:fixed;left:0;bottom:68px;width:min(390px,calc(100vw - 20px));height:min(570px,calc(100dvh - 100px));min-height:220px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-glass,#ffffff30);border-radius:18px;background:var(--surface,rgba(13,19,30,.98));color:var(--text,#f4f7fb);box-shadow:0 14px 44px #0009;font:14px/1.45 system-ui,sans-serif;pointer-events:auto}',
     '#rccAiPanel[hidden]{display:none!important}',
     '.rcc-ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border-glass,#ffffff20);background:var(--panel,rgba(255,255,255,.05));cursor:grab;user-select:none;touch-action:none}',
     '.rcc-ai-head strong{display:block;font-size:14px}.rcc-ai-head small{display:block;color:var(--muted,#aab6c5);font-size:11px}',
@@ -84,7 +84,12 @@
       panel.style.width = panelWidth + 'px';
       panel.style.left = left + 'px';
       panel.style.right = 'auto';
-      if (position.y < window.innerHeight * 0.45) {
+      const openBelow = position.y < window.innerHeight * 0.45;
+      const availableHeight = openBelow
+        ? window.innerHeight - position.y - 78
+        : position.y - 18;
+      panel.style.height = Math.max(220, Math.min(570, availableHeight)) + 'px';
+      if (openBelow) {
         panel.style.top = (position.y + 68) + 'px';
         panel.style.bottom = 'auto';
       } else {
