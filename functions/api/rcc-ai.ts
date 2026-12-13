@@ -311,7 +311,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   const gateway = resolveRccAiGateway(env);
   if (!gateway) {
-    return reply({ error: "Free-Claude-Code todavía no está configurado correctamente." }, 503);
+    return reply({ error: "El motor de IA de RCC todavía no está configurado correctamente." }, 503);
   }
   const gatewayTimeout = rccAiGatewayTimeout(env);
 
