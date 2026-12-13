@@ -460,6 +460,7 @@ window.rccSupabaseReady = new Promise((resolve, reject) => {
 <link rel="stylesheet" href="assets/release17.css">
 <script src="assets/catalog-filters.js?v=20261201-progressive-index-1"></script>
 <script src="assets/catalog-search.js"></script>
+<script src="assets/code-cleaner.js?v=1"></script>
 <script src="assets/catalog-loader.js?v=20261201-progressive-index-thumbnails-1"></script>
 <link rel="stylesheet" href="assets/studio.css?v=20261201-theme-tokens-1">
 <link rel="stylesheet" href="assets/search-experience.css">
@@ -1547,6 +1548,7 @@ async function openScript(s){
     if (openSequence !== scriptOpenSequence || currentCopiedId !== s.id) return;
   }
 
+  if(typeof s.code==='string')s.code=window.RCCCodeCleaner?.clean(s.code)??s.code;
   const plat = PLATFORMS.find(p=>p.id===s.platform);
   const isLoadstring = s.type === 'loadstring';
   const canOpenSource = sourceOnly && Boolean(currentUser);
@@ -1682,7 +1684,9 @@ function downloadCurrent(confirmed=false){
   const s = scripts.find(s=>s.id===currentCopiedId);
   if(!s) return;
   if(!confirmed&&window.RCCScriptReview?.confirm(s,()=>{if(currentCopiedId===s.id)downloadCurrent(true);}))return;
-  rccDownloadFile(s.code,s.name.replace(/[^a-z0-9_-]/gi,'_')+'.'+(s.file_extension || 'lua'));
+  const cleanCode=window.RCCCodeCleaner?.clean(s.code)??s.code;
+  s.code=cleanCode;
+  rccDownloadFile(cleanCode,s.name.replace(/[^a-z0-9_-]/gi,'_')+'.'+(s.file_extension || 'lua'));
   recordCatalogAction(s.id,'download');
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
