@@ -14,6 +14,8 @@ type ToolName =
   | "rcc_apply_filters"
   | "rcc_open_script"
   | "rcc_open_obfuscator"
+  | "rcc_toggle_filters"
+  | "rcc_close_script"
   | "rcc_get_state";
 
 type ChatMessage = {
@@ -37,6 +39,8 @@ const ALLOWED_TOOLS = new Set<ToolName>([
   "rcc_apply_filters",
   "rcc_open_script",
   "rcc_open_obfuscator",
+  "rcc_toggle_filters",
+  "rcc_close_script",
   "rcc_get_state",
 ]);
 
@@ -129,6 +133,27 @@ const TOOLS = [
         properties: { code: { type: "string", maxLength: 30000 } },
         additionalProperties: false
       }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "rcc_toggle_filters",
+      description: "Abre o cierra el panel de filtros de RCC.",
+      parameters: {
+        type: "object",
+        properties: { open: { type: "boolean" } },
+        required: ["open"],
+        additionalProperties: false
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "rcc_close_script",
+      description: "Cierra la ficha de script que está abierta.",
+      parameters: { type: "object", properties: {}, additionalProperties: false }
     }
   },
   {
