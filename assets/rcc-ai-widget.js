@@ -13,6 +13,7 @@
   let busy = false;
   let dragState = null;
   let moved = false;
+  let statusBubble = null;
 
   const element = (tag, attrs = {}, text = '') => {
     const node = document.createElement(tag);
@@ -29,10 +30,11 @@
   style.textContent = [
     '#rccAIHost{position:fixed;inset:0;z-index:2147482990;pointer-events:none;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef3fb}',
     '#rccAIHost *{box-sizing:border-box}',
+    '.rcc-ai-heading .rcc-ai-mark{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0;border-radius:50%;background:#8fb5cf;color:#102338;font-size:13px}',
     '#rccAIButton{position:fixed;right:24px;bottom:104px;pointer-events:auto;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid #9bbbd84d;border-radius:999px;background:#17283b;color:#f1f7ff;box-shadow:0 8px 28px #0005;font:700 13px system-ui;cursor:grab;touch-action:none}',
     '#rccAIButton:active{cursor:grabbing}',
     '#rccAIButton .rcc-ai-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#8fb5cf;color:#102338;font-size:13px}',
-    '#rccAIPanel{position:fixed;pointer-events:auto;display:flex;flex-direction:column;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100vh - 110px));min-height:320px;border:1px solid #7088a54a;border-radius:18px;background:#101a28;color:#eef3fb;box-shadow:0 18px 55px #0009;overflow:hidden;font:13px/1.45 system-ui,sans-serif}',
+    '#rccAIPanel{position:fixed;right:24px;bottom:104px;pointer-events:auto;display:flex;flex-direction:column;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100vh - 110px));min-height:320px;border:1px solid #7088a54a;border-radius:18px;background:#101a28;color:#eef3fb;box-shadow:0 18px 55px #0009;overflow:hidden;font:13px/1.45 system-ui,sans-serif}',
     '#rccAIPanel[hidden],#rccAIButton[hidden]{display:none!important}',
     '.rcc-ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#19283a;border-bottom:1px solid #ffffff16;cursor:move;touch-action:none;user-select:none}',
     '.rcc-ai-heading{min-width:0;display:flex;align-items:center;gap:9px}',
@@ -111,17 +113,26 @@
     send.disabled = value;
     send.textContent = value ? '…' : 'Enviar';
     input.disabled = value;
-    if (label) appendMessage(label, 'system');
+    if (label) {
+      if (!statusBubble) {
+        statusBubble = element('div', { className: 'rcc-ai-message system', role: 'status' });
+        messages.append(statusBubble);
+      }
+      statusBubble.textContent = label;
+      messages.scrollTop = messages.scrollHeight;
+    } else if (statusBubble) {
+      statusBubble.remove();
+      statusBubble = null;
+    }
   }
 
   function savePosition() {
     try {
       const buttonRect = launcher.getBoundingClientRect();
-      const panelRect = panel.getBoundingClientRect();
-      localStorage.setItem('rcc.ai.position.v1', JSON.stringify({
-        button: { left: Math.round(buttonRect.left), top: Math.round(buttonRect.top) },
-        panel: { left: Math.round(panelRect.left), top: Math.round(panelRect.top) }
-      }));
+      const panelRect = panel.hidden ? null : panel.getBoundingClientRect();
+      const position = { button: { left: Math.round(buttonRect.left), top: Math.round(buttonRect.top) } };
+      if (panelRect) position.panel = { left: Math.round(panelRect.left), top: Math.round(panelRect.top) };
+      localStorage.setItem('rcc.ai.position.v1', JSON.stringify(position));
     } catch { /* Position persistence is optional. */ }
   }
 
@@ -144,16 +155,21 @@
       }
       if (saved?.panel && Number.isFinite(saved.panel.left) && Number.isFinite(saved.panel.top)) {
         clampPosition(panel, saved.panel.left, saved.panel.top);
+        panel.dataset.positioned = 'true';
       }
     } catch { /* Use the default position. */ }
     requestAnimationFrame(() => {
       if (!launcher.style.left) clampPosition(launcher, window.innerWidth - launcher.offsetWidth - 24, window.innerHeight - launcher.offsetHeight - 104);
-      if (!panel.style.left) clampPosition(panel, window.innerWidth - panel.offsetWidth - 24, window.innerHeight - panel.offsetHeight - 104);
     });
   }
 
   function openPanel() {
     panel.hidden = false;
+    if (panel.dataset.positioned !== 'true') {
+      const rect = panel.getBoundingClientRect();
+      clampPosition(panel, rect.left, rect.top);
+      panel.dataset.positioned = 'true';
+    }
     launcher.setAttribute('aria-expanded', 'true');
     if (!messages.childElementCount) {
       appendMessage('¡Hola! Puedo buscar scripts, abrir secciones, aplicar filtros y ayudarte con las herramientas de RCC.');
