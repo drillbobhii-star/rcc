@@ -369,6 +369,33 @@ body .section-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:f
 body .section-tabs button,body .section-tabs a{flex:0 0 auto;min-height:42px;padding:10px 14px}
 body .section-tabs #navFiltersButton{font-weight:800;border-color:var(--border-hover)}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+
+  /* RCC desktop density: correct oversized UI without touching mobile layout. */
+  @media (min-width: 901px) {
+    html { font-size: 14px; }
+    body { font-size: 14px; }
+    :root { --sidebar-w: 232px; }
+    .topbar { max-width: 1440px; padding: 12px 22px; gap: 12px; }
+    .main { min-width: 0; }
+    .hero { max-width: 1440px; padding: 26px 22px 8px; }
+    .hero-intro { padding: 22px 24px; }
+    .hero h2 { font-size: clamp(28px, 2.7vw, 42px); line-height: 1.12; }
+    .hero p { font-size: .95rem; }
+    .stats { gap: 22px; margin-top: 20px; }
+    .stat b { font-size: 1.55rem; }
+    .active-filters { max-width: 1440px; padding: 16px 22px 0; gap: 8px; }
+    .grid {
+      max-width: 1440px;
+      padding: 22px;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .card { padding: 17px; border-radius: 16px; }
+    .card h3 { font-size: 1.05rem; }
+    .card .desc { font-size: .82rem; line-height: 1.5; }
+    .section-tabs { gap: 8px; }
+  }
+
 </style>
 <link rel="stylesheet" href="assets/glass-controls.css?v=clean-1">
 <link rel="stylesheet" href="assets/catalog-ui.css?v=clean-1">
