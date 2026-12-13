@@ -1753,7 +1753,7 @@ window.RCCNavigation = {
   complete: () => catalogIndexComplete,
   expandIndex: () => ensureCompleteCatalogIndex(),
   status: () => catalogStatus,
-  state: () => ({section:catalogSection, studio:studioOnly, view:releaseView, query:searchInput.value, scroll:scrollY, limit:visibleLimit,
+  state: () => ({section:catalogSection, studio:studioOnly, view:releaseView, recent:showRecent, favorites:showFavorites, query:searchInput.value, scroll:scrollY, limit:visibleLimit,
     device:filterDevice, platform:filterPlatform, executor:filterExecutor, type:filterType,
     tag:document.getElementById('tagFilter').value, environment:document.getElementById('environmentFilter').value,
     verification:document.getElementById('verificationFilter').value, review:document.getElementById('reviewFilter').value, sort:document.getElementById('sortOrder').value,
@@ -1768,7 +1768,14 @@ window.RCCNavigation = {
     visibleLimit = state.limit || 50; render(false);
     requestAnimationFrame(() => window.scrollTo({top:state.scroll || 0,behavior:'instant'}));
   },
-  search: (query, section='all') => {selectSection(section); searchInput.value=query.slice(0,200);render();},
+  search: (query, section='all') => {
+    if (section === 'current') {
+      // Keep the active catalog view and filters.
+    } else if (section === 'studio') selectSection('all', {studio:true});
+    else if (section === 'trending') selectSection('all', {view:'trending'});
+    else selectSection(['all','games','web','java','fivem'].includes(section) ? section : 'all');
+    searchInput.value=String(query||'').slice(0,200);render();
+  },
   suggestions: (query, limit=10) => getNavigationSearchIndex().suggest(query,limit),
   executors: () => getNavigationSearchIndex().executors,
   recommend: (query='') => getNavigationSearchIndex().recommend(query),
