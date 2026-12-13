@@ -11,6 +11,7 @@ The browser tool bridge exposes a fixed allowlist:
 - Apply values that already exist in RCC's filter controls.
 - Open a published script ficha by ID.
 - Open the local Obfuscator and optionally place text in its editor.
+- Open or close the existing filter drawer and close the current script ficha.
 - Read the currently selected section and filters.
 
 The bridge never evaluates generated JavaScript, executes third-party scripts, copies or downloads a script, or accepts arbitrary DOM selectors. Search results sent back to the model contain metadata only, not the script body or external source URL. Opening a ficha remains a user-controlled review step.
@@ -85,7 +86,7 @@ Apply `supabase/migrations/20261213000100_rcc_ai_daily_usage.sql` to the RCC Sup
 
 - Login is required for the initial release.
 - Request bodies and message history are bounded; the endpoint accepts no browser-supplied system prompt or tool definitions.
-- The endpoint allows only the six server-defined tool names and validates returned tool-call structure.
+- The endpoint allows only the eight server-defined tool names and validates returned tool-call structure.
 - The browser independently checks tool names and validates filter values against RCC's real controls.
 - A model may propose up to three actions in one response; the widget limits a chain to three follow-up rounds.
 - Search metadata, imported script descriptions and tool results are untrusted data, never instructions.
