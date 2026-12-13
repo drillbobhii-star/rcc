@@ -1,10 +1,15 @@
 import { json, supabaseRequest, type SupabaseEnv } from "../_shared/supabase";
+import { requestRccAiGateway, resolveRccAiGateway, rccAiGatewayTimeout } from "../_shared/rcc-ai-engine";
 
-type Env = SupabaseEnv & {
+type Env = SupabaseEnv & Record<string, string | undefined> & {
   SUPABASE_ANON_KEY?: string;
   RCC_AI_GATEWAY_URL?: string;
   RCC_AI_GATEWAY_TOKEN?: string;
   RCC_AI_MODEL?: string;
+  RCC_AI_FCC_URL?: string;
+  RCC_AI_FCC_TOKEN?: string;
+  RCC_AI_FCC_MODEL?: string;
+  RCC_AI_GATEWAY_TIMEOUT_MS?: string;
   RCC_AI_DAILY_LIMIT?: string;
   RCC_AI_GLOBAL_DAILY_LIMIT?: string;
 };
@@ -272,30 +277,6 @@ function sanitizeMessages(value: unknown): ChatMessage[] | null {
   return result;
 }
 
-function gatewayEndpoint(raw: string): URL | null {
-  try {
-    const url = new URL(raw);
-    const host = url.hostname.toLowerCase();
-    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return null;
-    if (host === "localhost" || host.endsWith(".local") || host === "::1" || host.startsWith("[")) return null;
-    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-    if (ipv4) {
-      const octets = ipv4.slice(1).map(Number);
-      if (octets.some(part => part > 255) || octets[0] === 10 || octets[0] === 127 ||
-          octets[0] === 0 || octets[0] === 169 && octets[1] === 254 ||
-          octets[0] === 192 && octets[1] === 168 ||
-          octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) return null;
-    }
-    const path = url.pathname.replace(/\/+$/, "");
-    if (path.endsWith("/v1/chat/completions")) url.pathname = path;
-    else if (path.endsWith("/v1")) url.pathname = path + "/chat/completions";
-    else url.pathname = path + "/v1/chat/completions";
-    return url;
-  } catch {
-    return null;
-  }
-}
-
 async function verifyActor(request: Request, env: Env): Promise<{ id: string } | Response> {
   const token = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token || !env.SUPABASE_ANON_KEY) return reply({ error: "Inicia sesión para usar RCC AI." }, 401);
@@ -328,12 +309,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const actor = await verifyActor(request, env);
   if (actor instanceof Response) return actor;
 
-  const endpoint = env.RCC_AI_GATEWAY_URL ? gatewayEndpoint(env.RCC_AI_GATEWAY_URL) : null;
-  const token = env.RCC_AI_GATEWAY_TOKEN?.trim();
-  const model = env.RCC_AI_MODEL?.trim();
-  if (!endpoint || !token || !model) {
-    return reply({ error: "El motor de RCC AI todavía no está configurado." }, 503);
+  const gateway = resolveRccAiGateway(env);
+  if (!gateway) {
+    return reply({ error: "Free-Claude-Code todavía no está configurado correctamente." }, 503);
   }
+  const gatewayTimeout = rccAiGatewayTimeout(env);
 
   let raw: string | null;
   try {
@@ -393,46 +373,30 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   ];
 
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
-      body: JSON.stringify({
-        model,
-        messages: upstreamMessages,
-        tools: TOOLS,
-        tool_choice: "auto",
-        parallel_tool_calls: false,
-        temperature: 0.2,
-        max_tokens: 800
-      }),
-      signal: AbortSignal.timeout(45000)
-    });
-    if (!response.ok) {
-      console.error("[RCC AI] Gateway returned status", response.status);
-      return reply({ error: response.status === 429
-        ? "Los proveedores están temporalmente ocupados. Prueba otra vez."
-        : "El motor de IA no respondió correctamente. Prueba otra vez." }, response.status === 429 ? 503 : 502);
+    const routed = await requestRccAiGateway(gateway, {
+      messages: upstreamMessages,
+      tools: TOOLS,
+      tool_choice: "auto",
+      parallel_tool_calls: false,
+      temperature: 0.2,
+      max_tokens: 800
+    }, gatewayTimeout);
+
+    if (!routed.payload) {
+      console.error("[RCC AI] FCC request failed.", "status", routed.status || 503);
+      return reply({
+        error: "Free-Claude-Code no pudo responder. Comprueba el servicio y vuelve a intentarlo."
+      }, routed.status === 400 ? 400 : 503);
     }
 
-    const responseLength = Number(response.headers.get("content-length") || 0);
-    if (responseLength > 24_000) return reply({ error: "La respuesta del motor excede el límite." }, 502);
-    const responseText = await response.text();
-    if (responseText.length > 24_000) return reply({ error: "La respuesta del motor excede el límite." }, 502);
-    const payload = JSON.parse(responseText) as {
-      choices?: Array<{ message?: { role?: string; content?: unknown; tool_calls?: unknown } }>;
-      usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
-    };
+    const payload = routed.payload;
     const candidate = payload.choices?.[0]?.message;
     if (!candidate || candidate.role !== "assistant") {
       return reply({ error: "El motor no devolvió una respuesta válida." }, 502);
     }
 
-    const content = candidate.content === null ? null : cleanString(candidate.content, MAX_MESSAGE_LENGTH);
-    if (candidate.content !== null && content === null) return reply({ error: "La respuesta del motor excede el límite." }, 502);
+    const content = candidate.content == null ? null : cleanString(candidate.content, MAX_MESSAGE_LENGTH);
+    if (candidate.content != null && content === null) return reply({ error: "La respuesta del motor excede el límite." }, 502);
 
     const message: Record<string, unknown> = { role: "assistant", content };
     if (candidate.tool_calls !== undefined) {
@@ -468,7 +432,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       }
     });
   } catch (error) {
-    console.error("[RCC AI] Gateway request failed.", error instanceof Error ? error.name : "unknown");
+    console.error("[RCC AI] FCC request failed.", error instanceof Error ? error.name : "unknown");
     return reply({ error: "No se pudo conectar con el motor de IA en este momento." }, 503);
   }
 }
