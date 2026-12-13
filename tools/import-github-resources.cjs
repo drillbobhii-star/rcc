@@ -360,7 +360,7 @@ async function main() {
   for (const item of catalog) if (item.source_url) existingSources.add(item.source_url);
   const checkedAt = new Date().toISOString();
   const results = {};
-  for (const category of CATEGORIES) results[category.key] = await importCategory(category, existingIds, existingSources, checkedAt);
+  for (const category of CATEGORIES.filter(item => item.key === 'roblox')) results[category.key] = await importCategory(category, existingIds, existingSources, checkedAt);
   const added = Object.values(results).reduce((sum, item) => sum + item.added, 0);
   if (added) writeCatalog(catalog);
   console.log(JSON.stringify({ checkedAt, added, total: catalog.length, codeFetches, codeFetchLimit: MAX_CODE_FETCHES, results }, null, 2));
