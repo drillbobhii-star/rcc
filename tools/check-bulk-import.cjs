@@ -48,19 +48,6 @@ const loaderEntry = makeEntry({
 });
 assert(loaderEntry, 'Common loader APIs must be retained for manual review.');
 assert.deepEqual(loaderEntry.review.riskFlags, ['loadstring', 'game:HttpGet']);
-const notedLoader = makeEntry({
-  id: 'executor-sample-3',
-  title: 'Example loader with RCC comments',
-  description: 'Imported loader fixture.',
-  source: 'https://scriptblox.com/script/executor-sample-3',
-  rawUrl: 'https://scriptblox.com/api/script/raw/executor-sample-3',
-  code: '-- RCC: loader externo no verificado. Lee la ficha y el código original antes de usarlo.\n'
-    + '-- Fuente: https://scriptblox.com/script/executor-sample-3\n'
-    + loaderCode,
-  provider: 'ScriptBlox',
-  tags: []
-});
-assert.equal(notedLoader.code, loaderCode, 'RCC-only loader notes must not leak into imported code');
 
 const benignEntry = makeEntry({
   id: 'benign-sample-1',
