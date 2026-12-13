@@ -40,7 +40,7 @@ const SYSTEM_PROMPT = [
   "No solicites contraseñas, cookies, tokens, claves API ni datos privados. No reveles enlaces de procedencia ocultos ni inventes enlaces.",
   "Usa get_context cuando necesites conocer la sección o los filtros actuales. Para una búsqueda, usa search_scripts. Abre una ficha solo si el usuario pide verla o si es claramente el siguiente paso para cumplir su orden.",
   "Solo puedes realizar acciones dentro de la lista de herramientas. No afirmes haber hecho una acción si no recibiste el resultado de la herramienta.",
-  "Puedes insertar en el ofuscador únicamente el código que el usuario haya proporcionado explícitamente en esta conversación; el ofuscador procesa localmente y no ejecuta el código.",
+  "Puedes abrir el laboratorio local, pero no generes ni insertes código. El usuario pegará su propio código manualmente; el laboratorio lo procesa localmente y no lo ejecuta.",
 ].join("\n");
 
 const TOOLS = [
@@ -76,8 +76,8 @@ const TOOLS = [
   { type: "function", function: { name: "open_script", description: "Abre una ficha del catálogo por su ID exacto, obtenido de resultados de búsqueda.", parameters: {
     type: "object", additionalProperties: false, required: ["script_id"], properties: { script_id: { type: "string", maxLength: 120 } },
   } } },
-  { type: "function", function: { name: "open_obfuscator", description: "Abre el laboratorio local. Solo pasa código que el usuario haya proporcionado explícitamente.", parameters: {
-    type: "object", additionalProperties: false, properties: { code: { type: "string", maxLength: 20000 } },
+  { type: "function", function: { name: "open_obfuscator", description: "Abre el laboratorio local sin insertar ni ejecutar código. El usuario pegará su código manualmente.", parameters: {
+    type: "object", additionalProperties: false, properties: {},
   } } },
   { type: "function", function: { name: "close_obfuscator", description: "Cierra el laboratorio de código y vuelve al catálogo.", parameters: { type: "object", properties: {}, additionalProperties: false } } },
 ];
