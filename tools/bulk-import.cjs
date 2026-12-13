@@ -5,7 +5,6 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { readCatalog, writeCatalog, MAX_PART_BYTES } = require('./catalog-store.cjs');
-const { stripRccInjectedLoaderNotes } = require('./rcc-code-cleanup.cjs');
 
 const USER_AGENT = 'RCC-Catalog-BulkImporter/1.0 (+https://github.com/drillbobhii-star/rcc)';
 const PAGE_SIZE = 20;
@@ -496,7 +495,7 @@ function makeEntry({ id, title, description, source, rawUrl, code, provider, gam
 
   const raw = rawUrl ? safeUrl(rawUrl, [new URL(source).hostname]) : null;
   const checkedAt = new Date().toISOString();
-  const body = stripRccInjectedLoaderNotes(extractCode(code)).code;
+  const body = extractCode(code);
   // A listing/source URL is not a usable script. Reject it before creating any catalog row.
   if (!INCLUDE_CODE) { recordRejection(provider, 'code_import_disabled'); return null; }
   if (!looksLikeCode(body)) { recordRejection(provider, 'code_not_recognizable'); return null; }
