@@ -140,6 +140,37 @@ function shouldTryNextProvider(status: number): boolean {
   return Number.isInteger(status) && status >= 400;
 }
 
+async function readLimitedResponse(response: Response): Promise<string | null> {
+  const reader = response.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > MAX_RESPONSE_LENGTH) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 export async function requestRccAiWithFallback(
   providers: RccAiProvider[],
   requestBody: Record<string, unknown>,
@@ -171,8 +202,11 @@ export async function requestRccAiWithFallback(
         break;
       }
 
-      const responseText = await response.text();
-      if (responseText.length > MAX_RESPONSE_LENGTH) {
+      const declaredLength = Number(response.headers.get("content-length") || 0);
+      const responseText = declaredLength > MAX_RESPONSE_LENGTH
+        ? null
+        : await readLimitedResponse(response);
+      if (responseText === null) {
         attempts.push({ provider: provider.id, outcome: "invalid" });
         lastStatus = 502;
         if (index + 1 < providers.length) continue;
