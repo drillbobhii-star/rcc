@@ -77,4 +77,18 @@ assert(catalogLoader.includes('readCachedCode(script)'));
 assert(html.includes('assets/code-cleaner.js'));
 assert(html.includes('RCCCodeCleaner?.clean'));
 
+
+const licensedSource = [
+  '// RCC source attribution',
+  '// Original file: https://github.com/example/repo/blob/main/file.lua',
+  '// SPDX-License-Identifier: MIT',
+  '// Copyright (c) 2026 Example Author',
+  'local endpoint = "https://example.com/runtime-data"',
+].join('\\n');
+assert.equal(clean(licensedSource), [
+  '// SPDX-License-Identifier: MIT',
+  '// Copyright (c) 2026 Example Author',
+  'local endpoint = "https://example.com/runtime-data"',
+].join('\\n'));
+
 console.log('Source-link cleanup passed: generated attribution is hidden, executable raw URLs and normal code comments are preserved.');
