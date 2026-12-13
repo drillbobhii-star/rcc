@@ -82,7 +82,7 @@ jobs:
             exit 0
           fi
 
-          BRANCH="automation/catalog-lazy-migration"
+          BRANCH="automation/catalog-lazy-migration-rebuild"
           git checkout -B "$BRANCH"
           git commit -m "perf(catalog): split metadata and lazy script content"
           git push --force origin "HEAD:refs/heads/$BRANCH"
