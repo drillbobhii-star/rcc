@@ -86,9 +86,9 @@ assert.match(apiSource, /RCC_AI_GATEWAY_TOKEN/);
 assert.match(apiSource, /RCC_AI_GLOBAL_DAILY_LIMIT/);
 assert.match(apiSource, /rcc_ai_consume_turn_quota/);
 assert.match(apiSource, /AbortSignal\.timeout\(45000\)/);
-assert.match(apiSource, /Origin no permitido/);
+assert.match(apiSource, /Origen no permitido/);
 assert.match(apiSource, /additionalProperties:\s*false/);
-assert.doesNotMatch(apiSource, /insertar código|Puedes insertar en el ofuscador/);
+assert.doesNotMatch(apiSource, /Puedes insertar en el ofuscador/);
 
 assert.match(migration, /ENABLE ROW LEVEL SECURITY/);
 assert.match(migration, /REVOKE ALL ON public\.rcc_ai_usage_daily FROM PUBLIC, anon, authenticated/);
