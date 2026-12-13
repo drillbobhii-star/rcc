@@ -66,15 +66,15 @@ const robloxScriptsImporter = fs.readFileSync('tools/import-robloxscripts.cjs', 
 const catalogLoader = fs.readFileSync('assets/catalog-loader.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
-assert.doesNotMatch(communityImporter, /-- Fuente:\\s*' \\+ source/);
-assert.doesNotMatch(rscriptsImporter, /-- Fuente:\\s*' \\+ source/);
-assert.doesNotMatch(robloxScriptsImporter, /-- Revisa la publicación original antes de usarla:/);
-assert.match(communityImporter, /code: 'loadstring\\(game:HttpGet/);
-assert.match(rscriptsImporter, /code: 'loadstring\\(game:HttpGet/);
-assert.match(robloxScriptsImporter, /code: 'loadstring\\(game:HttpGet/);
-assert.match(catalogLoader, /cleanCodeForDisplay/);
-assert.match(catalogLoader, /readCachedCode\\(script\\)/);
-assert.match(html, /assets\\/code-cleaner\\.js/);
-assert.match(html, /RCCCodeCleaner\\?\\.clean/);
+assert(!communityImporter.includes("-- Fuente: ' + source"));
+assert(!rscriptsImporter.includes("-- Fuente: ' + source"));
+assert(!robloxScriptsImporter.includes('-- Revisa la publicación original antes de usarla:'));
+assert(communityImporter.includes("code: 'loadstring(game:HttpGet("));
+assert(rscriptsImporter.includes("code: 'loadstring(game:HttpGet("));
+assert(robloxScriptsImporter.includes("code: 'loadstring(game:HttpGet("));
+assert(catalogLoader.includes('cleanCodeForDisplay'));
+assert(catalogLoader.includes('readCachedCode(script)'));
+assert(html.includes('assets/code-cleaner.js'));
+assert(html.includes('RCCCodeCleaner?.clean'));
 
 console.log('Source-link cleanup passed: generated attribution is hidden, executable raw URLs and normal code comments are preserved.');
