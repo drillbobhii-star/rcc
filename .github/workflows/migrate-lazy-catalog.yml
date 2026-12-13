@@ -48,6 +48,15 @@ jobs:
           assert.equal(manifest.format, 'rcc-catalog-v2');
           assert.equal(manifest.total, before.length);
           assert.deepEqual(store.readCatalog(), before);
+          const indexManifest = JSON.parse(require('node:fs').readFileSync('catalog-index.json', 'utf8'));
+          const facetsManifest = JSON.parse(require('node:fs').readFileSync('catalog-facets.json', 'utf8'));
+          const indexedTotal = indexManifest.initial.count + indexManifest.parts.reduce((sum, part) => sum + part.count, 0);
+          assert.equal(indexManifest.format, 'rcc-catalog-index-v1');
+          assert.equal(indexManifest.total, before.length);
+          assert.equal(indexedTotal, before.length, 'The browser index must include every catalog record');
+          assert.equal(indexManifest.initial_count, Math.min(50, before.length));
+          assert.equal(facetsManifest.stats.total, before.length, 'Filter facets must match the complete catalog');
+          console.log('Browser index verified:', indexedTotal, 'of', before.length, 'records.');
           console.log(
             'RCC lazy catalog ready:',
             manifest.total, 'records;',
