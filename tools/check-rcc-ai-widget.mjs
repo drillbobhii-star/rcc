@@ -33,9 +33,9 @@ assert.doesNotMatch(bridge, /\beval\s*\(|new Function\s*\(/);
 
 assert.match(api, /auth\/v1\/user/);
 assert.match(api, /RCC_AI_GATEWAY_TOKEN/);
-assert.match(api, /resolveRccAiProviders/);
-assert.match(api, /requestRccAiWithFallback/);
-assert.match(api, /rccAiProviderTimeout/);
+assert.match(api, /resolveRccAiGateway/);
+assert.match(api, /requestRccAiGateway/);
+assert.match(api, /rccAiGatewayTimeout/);
 assert.match(api, /https:/);
 assert.match(api, /rpc\/rcc_consume_ai_quota/);
 assert.match(api, /MAX_BODY_LENGTH/);
