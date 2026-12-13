@@ -1836,7 +1836,8 @@ window.RCCNavigation = {
       const control = document.getElementById(id);
       return control && [...control.options].some(option => option.value === value) ? value : fallback;
     };
-    const sectionValue = typeof patch.section === 'string' ? patch.section : (studioOnly ? 'studio' : catalogSection);
+    const requestedSection = typeof patch.section === 'string' ? patch.section : (studioOnly ? 'studio' : catalogSection);
+    const sectionValue = requestedSection === 'current' ? (studioOnly ? 'studio' : catalogSection) : requestedSection;
     const allowedSections = ['all', 'games', 'studio', 'web', 'java', 'fivem'];
     const section = allowedSections.includes(sectionValue) ? sectionValue : 'all';
     const device = ['all', 'pc', 'mobile', 'unknown'].includes(patch.device) ? patch.device : filterDevice;
