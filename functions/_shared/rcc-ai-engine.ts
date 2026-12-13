@@ -137,7 +137,7 @@ export function rccAiProviderTimeout(env: Record<string, string | undefined>): n
 
 function shouldTryNextProvider(status: number): boolean {
   // These indicate a malformed request that will be identical at every provider.
-  return status !== 400 && status !== 413 && status !== 422;
+  return Number.isInteger(status) && status >= 400;
 }
 
 export async function requestRccAiWithFallback(
