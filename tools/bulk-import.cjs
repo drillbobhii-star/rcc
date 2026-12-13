@@ -829,7 +829,19 @@ function buildIndex(rows) {
   return { ids, hashes, sources };
 }
 async function main() {
-  const catalog = readCatalog();
+  const storedCatalog = readCatalog();
+  // This expansion is focused on Roblox games and Roblox Studio. Keep older
+  // multi-platform catalog entries, but remove non-Roblox GitHub-source rows
+  // created by this expansion run so unrelated platforms do not leak into it.
+  const catalog = storedCatalog.filter(row => !(
+    row.review?.provider === 'RCC Source Index'
+    && row.platform !== 'roblox'
+    && String(row.review?.importedAt || '').startsWith('2026-12-13')
+  ));
+  if (catalog.length !== storedCatalog.length) {
+    writeCatalog(catalog);
+    console.log('Retiradas ' + (storedCatalog.length - catalog.length) + ' fichas nuevas fuera del alcance Roblox.');
+  }
   const existing = buildIndex(catalog);
   const collected = [];
   const reports = [];
