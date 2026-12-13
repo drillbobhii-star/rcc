@@ -54,8 +54,8 @@ const notedLoader = makeEntry({
   description: 'Imported loader fixture.',
   source: 'https://scriptblox.com/script/executor-sample-3',
   rawUrl: 'https://scriptblox.com/api/script/raw/executor-sample-3',
-  code: '-- RCC: loader externo no verificado. Lee la ficha y el código original antes de usarlo.\\n'
-    + '-- Fuente: https://scriptblox.com/script/executor-sample-3\\n'
+  code: '-- RCC: loader externo no verificado. Lee la ficha y el código original antes de usarlo.\n'
+    + '-- Fuente: https://scriptblox.com/script/executor-sample-3\n'
     + loaderCode,
   provider: 'ScriptBlox',
   tags: []
