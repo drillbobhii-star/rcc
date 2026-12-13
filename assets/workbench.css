@@ -277,3 +277,14 @@ body.rcc-social.social-people #wbProfiles>.social-person-card{
     background: linear-gradient(110deg,rgba(255,255,255,.035),rgba(255,255,255,.075),rgba(255,255,255,.035));
   }
 }
+
+
+/* The legacy global title rule outranked the desktop density adjustment. */
+@media(min-width:901px){
+  body .hero-intro{padding:22px 24px}
+  body #heroTitle{
+    font-size:clamp(30px,3.1vw,50px);
+    line-height:1.1;
+    max-width:620px;
+  }
+}
