@@ -1,45 +1,57 @@
-# RCC AI provider engine
+# RCC AI → Free-Claude-Code integration
 
-RCC AI accepts an ordered list of OpenAI Chat Completions-compatible providers. Provider credentials stay in Cloudflare Pages Functions and are never sent to the browser.
+RCC keeps its own chat widget, conversation/tool loop, authentication, quota checks, and safe catalog actions. Free-Claude-Code (FCC) is the separate model gateway: it owns provider credentials, model selection, provider retries, and fallback models.
+
+FCC is **not vendored into RCC** and is not the same thing as a small router written inside the Cloudflare Function. RCC calls FCC's OpenAI-compatible Chat Completions API over HTTPS.
 
 ## Cloudflare Pages environment
 
-Set these variables in the production environment:
+Configure these variables for the Pages Function:
 
-- `RCC_AI_PROVIDER_ORDER`: comma-separated provider IDs, in priority order. Up to three configured providers are attempted.
-- `RCC_AI_PROVIDER_<ID>_URL`: provider base URL or Chat Completions URL.
-- `RCC_AI_PROVIDER_<ID>_TOKEN`: provider API token. Store this as a Cloudflare secret.
-- `RCC_AI_PROVIDER_<ID>_MODEL`: model name expected by that provider.
-- `RCC_AI_PROVIDER_TIMEOUT_MS`: optional timeout per provider, clamped to 5–30 seconds; default 15 seconds.
+- `RCC_AI_FCC_URL`: public HTTPS base URL of the FCC service. It may end in `/v1` or `/v1/chat/completions`.
+- `RCC_AI_FCC_TOKEN`: Cloudflare secret matching the FCC proxy bearer token.
+- `RCC_AI_FCC_MODEL`: exact model reference listed by FCC, normally `provider-id/model-id`.
+- `RCC_AI_GATEWAY_TIMEOUT_MS`: optional request timeout, from 5 to 90 seconds; default 45 seconds.
 
-Provider IDs may contain letters, digits, underscores, and hyphens. They are converted to uppercase environment suffixes, with hyphens converted to underscores.
-
-Example using two providers:
+Example (replace placeholders with the actual hosted FCC service, token, and model):
 
 ```text
-RCC_AI_PROVIDER_ORDER=gemini,groq
-RCC_AI_PROVIDER_GEMINI_URL=https://generativelanguage.googleapis.com/v1beta/openai
-RCC_AI_PROVIDER_GEMINI_TOKEN=<secret>
-RCC_AI_PROVIDER_GEMINI_MODEL=<model-supported-by-your-project>
-RCC_AI_PROVIDER_GROQ_URL=https://api.groq.com/openai/v1
-RCC_AI_PROVIDER_GROQ_TOKEN=<secret>
-RCC_AI_PROVIDER_GROQ_MODEL=<model-supported-by-your-account>
-RCC_AI_PROVIDER_TIMEOUT_MS=15000
+RCC_AI_FCC_URL=https://<your-fcc-host>/v1
+RCC_AI_FCC_TOKEN=<same-secret-as-fcc-proxy-auth>
+RCC_AI_FCC_MODEL=<provider-id>/<model-id>
+RCC_AI_GATEWAY_TIMEOUT_MS=45000
 ```
 
-Use the exact model IDs and credentials issued by each provider. The example values are configuration placeholders, not active RCC credentials.
+The function converts a base `/v1` URL to `/v1/chat/completions`. Provider keys remain inside FCC and are never copied into RCC or exposed to the browser.
 
-## Routing behavior
+## FCC service requirements
 
-1. Providers are attempted in the order specified.
-2. Missing, incomplete, or unsafe provider configurations are skipped.
-3. Network errors, timeouts, provider errors, oversized responses, malformed JSON, and invalid assistant responses trigger fallback to the next provider.
-4. Any non-success HTTP response triggers fallback; retries are bounded by the three-provider maximum.
-5. The router sends the same conversation, tool definitions, and generation settings to each provider, changing only the model and endpoint credentials.
-6. A request still passes through RCC's existing authentication and shared user/global daily quota checks before any provider is called.
+The local default shown in FCC's documentation (127.0.0.1:8082) is only reachable from the same machine. A production RCC deployment therefore needs FCC on a separate, persistent host with a public HTTPS endpoint reachable from Cloudflare Pages.
+
+For that service:
+
+- Bind the server to the host's assigned interface and port (`HOST=0.0.0.0`, `PORT=<platform-port>`).
+- Set `FCC_OPEN_BROWSER=false` in a headless container.
+- Enable `PROXY_AUTH_ENABLED=true`.
+- Set `ANTHROPIC_AUTH_TOKEN` to a newly generated, high-entropy secret. Do not keep FCC's development default.
+- Configure provider API keys and the primary model inside FCC, then add the ordered fallback models in FCC's Model Config.
+- Do not expose FCC's Admin interface publicly. FCC documents that its Admin surfaces are loopback-only; manage it through a secure local/administrative path.
+
+RCC sends the bearer token as the API key to FCC. Keep the matching value only in Cloudflare's encrypted secret store and FCC's private environment.
+
+## Request behavior
+
+1. RCC verifies the signed-in user and consumes its existing daily user/global quota.
+2. RCC sends the conversation and the existing RCC function-tool definitions to FCC's `POST /v1/chat/completions`.
+3. FCC routes the model request using its configured provider and fallback model list.
+4. RCC validates the assistant response and continues its existing tool loop. RCC catalog tools still execute inside RCC; FCC does not receive database credentials or direct catalog access.
+
+The client asks for a non-streaming Chat Completions response so the existing RCC tool loop can validate and consume the complete tool-call object. The response is capped while it is read.
 
 ## Backward compatibility
 
-When `RCC_AI_PROVIDER_ORDER` is unset, the existing `RCC_AI_GATEWAY_URL`, `RCC_AI_GATEWAY_TOKEN`, and `RCC_AI_MODEL` configuration is used as a single-provider route. Existing deployments do not need to migrate immediately.
+When all three `RCC_AI_FCC_*` variables are absent, the existing single-gateway variables `RCC_AI_GATEWAY_URL`, `RCC_AI_GATEWAY_TOKEN`, and `RCC_AI_MODEL` remain supported. A partially configured FCC connection fails closed rather than silently falling back to another service.
 
-Do not place provider tokens in frontend files, public variables, the catalog, or chat history.
+## License and availability
+
+FCC's upstream repository declares AGPL-3.0-only. Keep FCC as a separately deployed upstream service; review its license before modifying, embedding, or redistributing it. Provider free tiers, quotas, and availability are controlled by the providers and can change.
