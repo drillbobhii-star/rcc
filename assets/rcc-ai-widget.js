@@ -90,7 +90,7 @@
   });
   const send = element('button', { id: 'rccAISend', type: 'submit' }, 'Enviar');
   form.append(input, send);
-  const foot = element('div', { className: 'rcc-ai-foot' }, 'La IA puede equivocarse. Revisa siempre las fichas y el código antes de usarlo.');
+  const foot = element('div', { className: 'rcc-ai-foot' }, 'Tus mensajes se procesan con los proveedores de IA configurados. No compartas contraseñas ni claves. Verifica siempre las respuestas y las fichas.');
   panel.append(header, messages, suggestions, form, foot);
   host.append(launcher, panel);
   document.body.append(host);
