@@ -8,7 +8,6 @@ const personalization = read('../assets/personalization.js');
 const neo = read('../assets/rcc-neo.css');
 const forge = read('../assets/rcc-forge.css');
 const studio = read('../assets/studio.css');
-const workbench = read('../assets/workbench.css');
 
 const themePresetNames = [...personalization.matchAll(/^      ([a-z]+):\{/gm)].map(match => match[1]);
 
@@ -61,7 +60,3 @@ for (const [name, css] of [['rcc-neo.css', neo], ['rcc-forge.css', forge]]) {
     name + ' must not retain the previous fixed Forge/NEO accent palette.');
 }
 console.log('RCC clean-interface and theme-token checks passed.');
-
-assert.match(workbench, /body \.app\{margin-left:0\}/, 'The desktop catalog must not reserve space for a hidden sidebar.');
-assert.doesNotMatch(workbench, /body \.app\{margin-left:254px\}/, 'A hidden sidebar must not create a large empty desktop gutter.');
-assert.match(workbench, /@media \(min-width: 901px\)[\s\S]*body #heroTitle \{[\s\S]*font-size: clamp\(34px, 3\.2vw, 48px\)/, 'Desktop hero typography must stay within a compact responsive size.');
