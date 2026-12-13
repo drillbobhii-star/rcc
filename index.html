@@ -1789,6 +1789,8 @@ window.RCCNavigation = {
       ? (studioOnly ? 'studio' : releaseView === 'trending' ? 'trending' : catalogSection)
       : requested;
     let list = [...scripts];
+    if (requested === 'current' && showFavorites) list = list.filter(script => favoriteIds.has(script.id));
+    if (requested === 'current' && showRecent) list = list.filter(script => recentIds.includes(script.id));
     if (section === 'studio') list = list.filter(script => script.platform === 'roblox' && script.catalog_section !== 'games');
     else if (section === 'games') list = list.filter(script => script.catalog_section === 'games');
     else if (section === 'web') list = list.filter(script => script.catalog_section === 'web');
@@ -1848,12 +1850,14 @@ window.RCCNavigation = {
     const executor = patch.executor === undefined ? filterExecutor
       : patch.executor === 'all' || executorValues.has(patch.executor) ? patch.executor : filterExecutor;
     const type = ['all', 'source', 'loadstring'].includes(patch.type) ? patch.type : filterType;
-    const view = patch.view === 'trending' ? 'trending' : patch.view === '' ? '' : releaseView;
+    const explicitSectionChange = typeof patch.section === 'string' && patch.section !== 'current';
+    const view = patch.view === 'trending' ? 'trending' : patch.view === '' || explicitSectionChange ? '' : releaseView;
+    const keepAuxiliaryView = !explicitSectionChange;
     selectSection(section === 'studio' ? 'all' : section, {
       studio: section === 'studio',
       view,
-      recent: showRecent,
-      favorites: showFavorites,
+      recent: keepAuxiliaryView && showRecent,
+      favorites: keepAuxiliaryView && showFavorites,
       device,
       platform,
       executor,
