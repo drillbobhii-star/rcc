@@ -53,7 +53,7 @@ function normalizeScript(row, checkedAt = new Date().toISOString()) {
     created_at: row.created_at && Number.isFinite(Date.parse(row.created_at))
       ? new Date(row.created_at).toISOString().slice(0, 10)
       : checkedAt.slice(0, 10),
-    code: '// RCC: ficha externa. Abre la publicación original para consultar código, licencia y permisos.',
+    code: '',
     game: 'JavaScript / navegador',
     game_id: 'greasyfork',
     catalog_section: 'web',
