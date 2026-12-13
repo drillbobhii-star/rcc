@@ -78,12 +78,10 @@
       return navigation().openScript(id);
     },
 
-    open_obfuscator(args = {}) {
-      const code = typeof args.code === 'string' ? args.code : '';
-      if (code.length > 20000) throw new Error('El código supera el límite de 20.000 caracteres.');
+    open_obfuscator() {
       if (typeof window.openRccLab !== 'function') throw new Error('El Laboratorio todavía no está disponible.');
-      window.openRccLab(code);
-      return { opened: true, code_loaded: Boolean(code) };
+      window.openRccLab();
+      return { opened: true, code_loaded: false };
     },
 
     close_obfuscator() {
