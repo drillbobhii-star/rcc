@@ -1,5 +1,5 @@
-export type RccAiProvider = {
-  id: string;
+export type RccAiGateway = {
+  id: "free-claude-code" | "legacy";
   endpoint: string;
   token: string;
   model: string;
@@ -20,27 +20,13 @@ type GatewayPayload = {
   };
 };
 
-export type RccAiProviderAttempt = {
-  provider: string;
-  outcome: "http" | "network" | "invalid";
-  status?: number;
-};
-
-export type RccAiRouteResult = {
+export type RccAiGatewayResult = {
   payload: GatewayPayload | null;
-  providerId: string | null;
-  attempts: RccAiProviderAttempt[];
   status?: number;
 };
 
-const MAX_PROVIDERS = 3;
 const MAX_RESPONSE_LENGTH = 24_000;
-const DEFAULT_TIMEOUT_MS = 15_000;
-
-function cleanProviderId(value: string): string | null {
-  const id = value.trim().toLowerCase();
-  return /^[a-z0-9_-]{1,32}$/.test(id) ? id : null;
-}
+const DEFAULT_TIMEOUT_MS = 45_000;
 
 function normalizeEndpoint(raw: string): string | null {
   try {
@@ -86,63 +72,42 @@ function normalizeEndpoint(raw: string): string | null {
 }
 
 /**
- * Resolves an ordered list of OpenAI-compatible providers from Cloudflare
- * environment variables. Legacy RCC_AI_GATEWAY_* variables remain supported.
- *
- * Example:
- * RCC_AI_PROVIDER_ORDER=gemini,groq
- * RCC_AI_PROVIDER_GEMINI_URL=https://generativelanguage.googleapis.com/v1beta/openai
- * RCC_AI_PROVIDER_GEMINI_TOKEN=<secret>
- * RCC_AI_PROVIDER_GEMINI_MODEL=<model>
+ * Resolve the Free-Claude-Code API first. Existing single-gateway settings
+ * remain available only when no FCC setting has been supplied.
  */
-export function resolveRccAiProviders(env: Record<string, string | undefined>): RccAiProvider[] {
-  const configuredOrder = env.RCC_AI_PROVIDER_ORDER?.trim();
+export function resolveRccAiGateway(
+  env: Record<string, string | undefined>
+): RccAiGateway | null {
+  const fccUrl = env.RCC_AI_FCC_URL?.trim();
+  const fccToken = env.RCC_AI_FCC_TOKEN?.trim();
+  const fccModel = env.RCC_AI_FCC_MODEL?.trim();
+  const fccConfigured = Boolean(fccUrl || fccToken || fccModel);
 
-  if (!configuredOrder) {
-    const endpoint = env.RCC_AI_GATEWAY_URL ? normalizeEndpoint(env.RCC_AI_GATEWAY_URL) : null;
-    const token = env.RCC_AI_GATEWAY_TOKEN?.trim();
-    const model = env.RCC_AI_MODEL?.trim();
-    return endpoint && token && model
-      ? [{ id: "legacy", endpoint, token, model }]
-      : [];
+  if (fccConfigured) {
+    const endpoint = fccUrl ? normalizeEndpoint(fccUrl) : null;
+    if (!endpoint || !fccToken || !fccModel) return null;
+    return { id: "free-claude-code", endpoint, token: fccToken, model: fccModel };
   }
 
-  const providers: RccAiProvider[] = [];
-  const seen = new Set<string>();
+  const legacyUrl = env.RCC_AI_GATEWAY_URL?.trim();
+  const legacyToken = env.RCC_AI_GATEWAY_TOKEN?.trim();
+  const legacyModel = env.RCC_AI_MODEL?.trim();
+  const legacyEndpoint = legacyUrl ? normalizeEndpoint(legacyUrl) : null;
 
-  for (const rawId of configuredOrder.split(",")) {
-    const id = cleanProviderId(rawId);
-    if (!id || seen.has(id)) continue;
-    seen.add(id);
-
-    const suffix = id.toUpperCase().replace(/-/g, "_");
-    const endpointRaw = env["RCC_AI_PROVIDER_" + suffix + "_URL"]?.trim();
-    const token = env["RCC_AI_PROVIDER_" + suffix + "_TOKEN"]?.trim();
-    const model = env["RCC_AI_PROVIDER_" + suffix + "_MODEL"]?.trim();
-    const endpoint = endpointRaw ? normalizeEndpoint(endpointRaw) : null;
-
-    if (!endpoint || !token || !model) continue;
-    providers.push({ id, endpoint, token, model });
-    if (providers.length >= MAX_PROVIDERS) break;
-  }
-
-  return providers;
+  if (!legacyEndpoint || !legacyToken || !legacyModel) return null;
+  return { id: "legacy", endpoint: legacyEndpoint, token: legacyToken, model: legacyModel };
 }
 
-export function rccAiProviderTimeout(env: Record<string, string | undefined>): number {
-  const configured = Number.parseInt(env.RCC_AI_PROVIDER_TIMEOUT_MS || "", 10);
+export function rccAiGatewayTimeout(env: Record<string, string | undefined>): number {
+  const configured = Number.parseInt(env.RCC_AI_GATEWAY_TIMEOUT_MS || "", 10);
   if (!Number.isFinite(configured)) return DEFAULT_TIMEOUT_MS;
-  return Math.max(5_000, Math.min(30_000, configured));
-}
-
-function shouldTryNextProvider(status: number): boolean {
-  // Try the next configured provider after any upstream HTTP error.
-  return Number.isInteger(status) && status >= 400;
+  return Math.max(5_000, Math.min(90_000, configured));
 }
 
 async function readLimitedResponse(response: Response): Promise<string | null> {
   const reader = response.body?.getReader();
   if (!reader) return "";
+
   const chunks: Uint8Array[] = [];
   let total = 0;
 
@@ -171,75 +136,46 @@ async function readLimitedResponse(response: Response): Promise<string | null> {
   return new TextDecoder().decode(bytes);
 }
 
-export async function requestRccAiWithFallback(
-  providers: RccAiProvider[],
+export async function requestRccAiGateway(
+  gateway: RccAiGateway,
   requestBody: Record<string, unknown>,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   fetcher: typeof fetch = fetch
-): Promise<RccAiRouteResult> {
-  const attempts: RccAiProviderAttempt[] = [];
-  let lastStatus: number | undefined;
+): Promise<RccAiGatewayResult> {
+  try {
+    const response = await fetcher(gateway.endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + gateway.token,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ ...requestBody, model: gateway.model, stream: false }),
+      signal: AbortSignal.timeout(timeoutMs)
+    });
 
-  for (let index = 0; index < providers.length; index++) {
-    const provider = providers[index];
+    if (!response.ok) return { payload: null, status: response.status };
 
+    const declaredLength = Number(response.headers.get("content-length") || 0);
+    const responseText = declaredLength > MAX_RESPONSE_LENGTH
+      ? null
+      : await readLimitedResponse(response);
+    if (responseText === null) return { payload: null, status: 502 };
+
+    let payload: GatewayPayload;
     try {
-      const response = await fetcher(provider.endpoint, {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + provider.token,
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify({ ...requestBody, model: provider.model }),
-        signal: AbortSignal.timeout(timeoutMs)
-      });
-
-      if (!response.ok) {
-        lastStatus = response.status;
-        attempts.push({ provider: provider.id, outcome: "http", status: response.status });
-        if (index + 1 < providers.length && shouldTryNextProvider(response.status)) continue;
-        break;
-      }
-
-      const declaredLength = Number(response.headers.get("content-length") || 0);
-      const responseText = declaredLength > MAX_RESPONSE_LENGTH
-        ? null
-        : await readLimitedResponse(response);
-      if (responseText === null) {
-        attempts.push({ provider: provider.id, outcome: "invalid" });
-        lastStatus = 502;
-        if (index + 1 < providers.length) continue;
-        break;
-      }
-
-      let payload: GatewayPayload;
-      try {
-        payload = JSON.parse(responseText) as GatewayPayload;
-      } catch {
-        attempts.push({ provider: provider.id, outcome: "invalid" });
-        lastStatus = 502;
-        if (index + 1 < providers.length) continue;
-        break;
-      }
-
-      const candidate = payload?.choices?.[0]?.message;
-      if (!candidate || candidate.role !== "assistant") {
-        attempts.push({ provider: provider.id, outcome: "invalid" });
-        lastStatus = 502;
-        if (index + 1 < providers.length) continue;
-        break;
-      }
-
-      attempts.push({ provider: provider.id, outcome: "http", status: response.status });
-      return { payload, providerId: provider.id, attempts };
+      payload = JSON.parse(responseText) as GatewayPayload;
     } catch {
-      attempts.push({ provider: provider.id, outcome: "network" });
-      lastStatus = 503;
-      if (index + 1 < providers.length) continue;
-      break;
+      return { payload: null, status: 502 };
     }
-  }
 
-  return { payload: null, providerId: null, attempts, status: lastStatus || 503 };
+    const candidate = payload?.choices?.[0]?.message;
+    if (!candidate || candidate.role !== "assistant") {
+      return { payload: null, status: 502 };
+    }
+
+    return { payload, status: response.status };
+  } catch {
+    return { payload: null, status: 503 };
+  }
 }
