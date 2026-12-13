@@ -110,6 +110,18 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
   await loader.loadRange(50,50);
   assert.equal(requests.length,cachedPageRequestCount,'Previously loaded compact pages must stay in memory');
 
+  // A duplicate ID across independently fetched index pages must fail during paging too.
+  if(indexManifest.parts.length){
+    const duplicateFile=indexManifest.parts[0].file;
+    const crossDuplicateLoader=newLoader(async file=>{
+      const values=readJson(file);
+      if(file===duplicateFile&&values.length)values[0].id=initial[0].id;
+      return {ok:true,json:async()=>values};
+    });
+    await crossDuplicateLoader.loadInitial();
+    await assert.rejects(()=>crossDuplicateLoader.loadRange(50,50),/ID duplicado entre partes/);
+  }
+
   // Searching can expand all compact pages, but must not download all full metadata.
   const all=await loader.loadAllIndex();
   assert.equal(all.length,catalog.length);
