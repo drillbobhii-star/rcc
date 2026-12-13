@@ -36,6 +36,7 @@
   const contentParts=new Map();
   const indexRequests=new Map();
   const indexData=new Map();
+  const indexIdOwners=new Map();
   const metadataRequests=new Map();
   const contentRequests=new Map();
   const contentData=new Map();
@@ -131,6 +132,7 @@
       indexManifest=value;
       const indexDescriptors=[value.initial,...value.parts];
       indexParts.clear();
+      indexIdOwners.clear();
       for(const entry of indexDescriptors){
         const pattern=legacyMode?metadataPath:indexPath;
         if(!entry||!pattern.test(entry.file)||!Number.isInteger(entry.count)||entry.count<1||!Number.isInteger(entry.bytes)||entry.bytes<2||indexParts.has(entry.file))throw Error('Fragmento del índice inválido');
@@ -183,6 +185,11 @@
           ids.add(item.id);
           return item;
         });
+        for(const item of normalized){
+          const owner=indexIdOwners.get(item.id);
+          if(owner&&owner!==file)throw Error('ID duplicado entre partes del índice: '+item.id);
+        }
+        for(const item of normalized)indexIdOwners.set(item.id,file);
         if(!legacyMode&&!fromCache)cacheIndexPart(file,descriptor,normalized);
         indexData.set(file,normalized);
         return normalized;

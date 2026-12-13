@@ -1,6 +1,11 @@
 name: RCC Bulk Catalog Import
 
 on:
+  push:
+    branches: [automation/rcc-catalog-expansion]
+    paths:
+      - '.github/workflows/bulk-import.yml'
+      - 'tools/bulk-import.cjs'
   workflow_dispatch:
     inputs:
       max_pages:
@@ -48,7 +53,7 @@ jobs:
         env:
           RCC_BULK_MAX_PAGES: ${{ inputs.max_pages || '200' }}
           RCC_BULK_TARGET: ${{ inputs.target || '0' }}
-          RCC_BULK_IMPORT_INCLUDE_CODE: ${{ (github.event_name == 'schedule' || inputs.include_code == true) && '1' || '0' }}
+          RCC_BULK_IMPORT_INCLUDE_CODE: ${{ (github.event_name == 'schedule' || inputs.include_code == true || (github.event_name == 'push' && github.ref_name == 'automation/rcc-catalog-expansion')) && '1' || '0' }}
           RCC_BULK_DELAY_MS: "1000"
           RSCRIPTS_API_KEY: ${{ secrets.RSCRIPTS_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
@@ -87,18 +92,26 @@ jobs:
             exit 0
           fi
 
-          BRANCH="automation/bulk-catalog-import"
-          git checkout -B "$BRANCH"
+          TARGET_BRANCH="${GITHUB_REF_NAME}"
           git commit -m "chore(catalog): bulk import public Roblox scripts"
-          git push --force origin "HEAD:refs/heads/$BRANCH"
 
-          EXISTING_PR="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
-          if [ -n "$EXISTING_PR" ]; then
-            echo "Updated existing catalog import PR #$EXISTING_PR"
+          if [ "$TARGET_BRANCH" != "main" ]; then
+            # Keep imports dispatched from the expansion PR inside that same review branch.
+            git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+            echo "Catalog import added directly to $TARGET_BRANCH."
           else
-            gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "chore(catalog): import newly discovered Roblox scripts" \
-              --body "## Importación automática del catálogo RCC\n\n- Añade scripts públicos descubiertos por el recolector.\n- Incluye metadatos, contenido y miniaturas generadas cuando están disponibles.\n- Ejecuta la validación del catálogo antes de proponer los cambios.\n- Publica mediante Pull Request para respetar la protección de `main`.\n\nRevisar los checks antes de fusionar."
+            BRANCH="automation/bulk-catalog-import"
+            git checkout -B "$BRANCH"
+            git push --force origin "HEAD:refs/heads/$BRANCH"
+
+            EXISTING_PR="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+            if [ -n "$EXISTING_PR" ]; then
+              echo "Updated existing catalog import PR #$EXISTING_PR"
+            else
+              gh pr create \
+                --base main \
+                --head "$BRANCH" \
+                --title "chore(catalog): import newly discovered Roblox scripts" \
+                --body "## Importación automática del catálogo RCC\n\n- Añade scripts públicos descubiertos por el recolector.\n- Incluye metadatos, contenido y miniaturas generadas cuando están disponibles.\n- Ejecuta la validación del catálogo antes de proponer los cambios.\n- Publica mediante Pull Request para respetar la protección de `main`.\n\nRevisar los checks antes de fusionar."
+            fi
           fi
