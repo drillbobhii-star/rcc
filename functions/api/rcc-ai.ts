@@ -1,13 +1,15 @@
 import { json, supabaseRequest, type SupabaseEnv } from "../_shared/supabase";
-import { requestRccAiWithFallback, resolveRccAiProviders, rccAiProviderTimeout } from "../_shared/rcc-ai-engine";
+import { requestRccAiGateway, resolveRccAiGateway, rccAiGatewayTimeout } from "../_shared/rcc-ai-engine";
 
 type Env = SupabaseEnv & Record<string, string | undefined> & {
   SUPABASE_ANON_KEY?: string;
   RCC_AI_GATEWAY_URL?: string;
   RCC_AI_GATEWAY_TOKEN?: string;
   RCC_AI_MODEL?: string;
-  RCC_AI_PROVIDER_ORDER?: string;
-  RCC_AI_PROVIDER_TIMEOUT_MS?: string;
+  RCC_AI_FCC_URL?: string;
+  RCC_AI_FCC_TOKEN?: string;
+  RCC_AI_FCC_MODEL?: string;
+  RCC_AI_GATEWAY_TIMEOUT_MS?: string;
   RCC_AI_DAILY_LIMIT?: string;
   RCC_AI_GLOBAL_DAILY_LIMIT?: string;
 };
@@ -307,11 +309,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const actor = await verifyActor(request, env);
   if (actor instanceof Response) return actor;
 
-  const providers = resolveRccAiProviders(env);
-  if (!providers.length) {
-    return reply({ error: "El motor de RCC AI todavía no tiene proveedores configurados." }, 503);
+  const gateway = resolveRccAiGateway(env);
+  if (!gateway) {
+    return reply({ error: "Free-Claude-Code todavía no está configurado correctamente." }, 503);
   }
-  const providerTimeout = rccAiProviderTimeout(env);
+  const gatewayTimeout = rccAiGatewayTimeout(env);
 
   let raw: string | null;
   try {
@@ -371,19 +373,19 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   ];
 
   try {
-    const routed = await requestRccAiWithFallback(providers, {
+    const routed = await requestRccAiGateway(gateway, {
       messages: upstreamMessages,
       tools: TOOLS,
       tool_choice: "auto",
       parallel_tool_calls: false,
       temperature: 0.2,
       max_tokens: 800
-    }, providerTimeout);
+    }, gatewayTimeout);
 
     if (!routed.payload) {
-      console.error("[RCC AI] Provider chain failed.", JSON.stringify(routed.attempts));
+      console.error("[RCC AI] FCC request failed.", "status", routed.status || 503);
       return reply({
-        error: "Los proveedores de IA no pudieron responder. Prueba otra vez en un momento."
+        error: "Free-Claude-Code no pudo responder. Comprueba el servicio y vuelve a intentarlo."
       }, routed.status === 400 ? 400 : 503);
     }
 
@@ -430,7 +432,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       }
     });
   } catch (error) {
-    console.error("[RCC AI] Provider route failed.", error instanceof Error ? error.name : "unknown");
+    console.error("[RCC AI] FCC request failed.", error instanceof Error ? error.name : "unknown");
     return reply({ error: "No se pudo conectar con el motor de IA en este momento." }, 503);
   }
 }
