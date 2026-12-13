@@ -21,7 +21,7 @@ The assistant should do real, bounded UI work when asked: search published catal
 - `navigate`: open a known section such as catalog, Roblox games, Roblox Studio, trends, Web, Java, FiveM, favorites, recent, executors, profiles or the laboratory.
 - `set_filters`: apply only values accepted by the existing RCC controls.
 - `open_script`: open a catalog card by its existing script ID.
-- `open_obfuscator` / `close_obfuscator`: open or close the local laboratory. A supplied code string is inserted into the editor but never executed.
+- `open_obfuscator` / `close_obfuscator`: open or close the local laboratory. The user pastes code manually; the assistant does not insert generated or catalog code.
 
 The model must not receive tools for arbitrary DOM selectors, arbitrary URLs, arbitrary JavaScript, account administration, posting messages, deleting content, or executing a script. The model can recommend a script; a person decides whether to copy or use it.
 
