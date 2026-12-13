@@ -14,6 +14,7 @@ const packageJson = JSON.parse(read('package.json'));
 assert.match(index, /assets\/rcc-ai-actions\.js\?v=1" defer/);
 assert.match(index, /assets\/rcc-ai-widget\.js\?v=1" defer/);
 assert.match(index, /body\.lab-open\s*>\s*:not\(#rccLab\):not\(#rccAiRoot\)/);
+assert.match(index, /whenReady:\s*async\s*\(\)/);
 assert.match(index, /find:\s*async\s*\(query\s*=\s*''/);
 assert.match(index, /applyFilters:\s*\(patch\s*=\s*\{\}\)/);
 assert.match(index, /navigate:\s*section\s*=>/);
@@ -37,6 +38,7 @@ const navState = {
 };
 const fakeNav = {
   ready: () => true,
+  whenReady: async () => true,
   complete: () => false,
   status: () => 'ready',
   state: () => ({ ...navState }),
@@ -73,7 +75,7 @@ assert.equal(calls[1][0], 'find');
 
 assert.throws(() => api.navigate({ section: 'https://evil.example' }), /sección/i);
 await assert.rejects(() => api.search_scripts({ query: '   ' }), /Escribe/i);
-assert.throws(() => api.set_filters({ section: 'https://evil.example' }), /no está disponible/i);
+await assert.rejects(() => api.set_filters({ section: 'https://evil.example' }), /no está disponible/i);
 
 const opened = await api.open_script({ script_id: 'roblox-1' });
 assert.equal(opened.id, 'roblox-1');
