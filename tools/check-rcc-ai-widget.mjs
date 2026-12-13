@@ -47,7 +47,7 @@ assert.match(migration, /enable row level security/i);
 assert.match(migration, /revoke all on public\.rcc_ai_daily_usage from public, anon, authenticated/i);
 assert.match(migration, /auth\.role\(\).*service_role/i);
 assert.match(migration, /for update/i);
-assert.match(migration, /grant execute on function public\.rcc_consume_ai_quota\(uuid, integer\) to service_role/i);
+assert.match(migration, /grant execute on function public\.rcc_consume_ai_quota\(uuid, integer, integer\) to service_role/i);
 
 assert.match(index, /assets\/rcc-ai-tools\.js/);
 assert.match(index, /assets\/rcc-ai-widget\.js/);
