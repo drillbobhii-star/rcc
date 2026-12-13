@@ -1309,13 +1309,16 @@ function render(reset = true){
     return;
   }
   if(catalogNeedsCompleteIndex()&&!catalogIndexComplete&&!catalogIndexExpanding){
+    // Keep the first-page cards visible while the compact index expands.
     document.getElementById('loadMore').hidden=true;
-    grid.innerHTML='<div class="empty" role="status">Ampliando el índice ligero para buscar en todo el catálogo…</div>';
     ensureCompleteCatalogIndex().then(()=>render()).catch(()=>{
-      grid.innerHTML='<div class="empty" role="alert">No se pudo ampliar el índice. <button class="btn btn-ghost" id="retryFullIndex" type="button">Reintentar búsqueda</button></div>';
-      document.getElementById('retryFullIndex')?.addEventListener('click',()=>render());
+      const count=document.getElementById('resultCount');
+      count.textContent='Búsqueda incompleta: se muestran los resultados disponibles.';
+      const retry=document.createElement('button');
+      retry.type='button';retry.className='btn btn-ghost';retry.textContent='Reintentar búsqueda';
+      retry.addEventListener('click',()=>render());
+      count.append(' ',retry);
     });
-    return;
   }
   document.querySelectorAll('[data-platform-shortcut]').forEach(button => button.setAttribute('aria-pressed', String(filterPlatform === button.dataset.platformShortcut)));
   if(reset !== false && reset !== 'append') visibleLimit = 50;
