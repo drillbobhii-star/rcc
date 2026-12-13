@@ -42,10 +42,7 @@ function topicToEntry(topic, checkedAt = new Date().toISOString()) {
     level: pricing === 'paid' ? 'paid' : pricing === 'free' ? 'free' : 'external',
     device: 'pc', platform: 'fivem', type: 'source', executors: ['FiveM / FXServer'],
     tags: [...labels], version: 'Publicación comunitaria', created_at: createdAt,
-    code: '-- RCC · Ficha externa de FiveM; este registro no contiene el código del recurso.\n'
-      + '-- Autor/última actividad mostrada por el foro: ' + author + '\n'
-      + '-- Abre la publicación original y revisa licencia, dependencias y compatibilidad:\n'
-      + '-- ' + source + '\n',
+    code: '',
     game: 'FiveM / GTA V', game_id: 'fivem', catalog_section: 'fivem', source_only: true,
     review: { provider: 'Cfx.re Forum', source, checkedAt: checkedDate, status: 'unverified', riskAssessment: 'No evaluado por RCC' },
     compatibility: {
