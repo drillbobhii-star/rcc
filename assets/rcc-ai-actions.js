@@ -14,6 +14,13 @@
   function text(value, limit = MAX_QUERY) {
     return typeof value === 'string' ? value.trim().slice(0, limit) : '';
   }
+  async function ensureCatalogReady(nav) {
+    if (typeof nav.whenReady === 'function') {
+      if (!(await nav.whenReady())) throw new Error('El catálogo todavía no está disponible.');
+    } else if (typeof nav.ready === 'function' && !nav.ready()) {
+      throw new Error('El catálogo todavía se está cargando.');
+    }
+  }
   function cleanPatch(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Los filtros deben ser un objeto.');
     const allowed = ['section', 'device', 'platform', 'executor', 'type', 'query', 'tag', 'environment', 'verification', 'review', 'sort', 'game', 'origin', 'view'];
@@ -47,6 +54,7 @@
 
     async search_scripts(args = {}) {
       const nav = navigation();
+      await ensureCatalogReady(nav);
       const query = text(args.query);
       if (!query) throw new Error('Escribe qué tipo de script estás buscando.');
       const section = VALID_SECTIONS.has(args.section) ? args.section : 'current';
@@ -61,9 +69,11 @@
       return { query, section, count: results.length, results };
     },
 
-    set_filters(args = {}) {
+    async set_filters(args = {}) {
+      const nav = navigation();
+      await ensureCatalogReady(nav);
       const patch = cleanPatch(args);
-      return navigation().applyFilters(patch);
+      return nav.applyFilters(patch);
     },
 
     navigate(args = {}) {
