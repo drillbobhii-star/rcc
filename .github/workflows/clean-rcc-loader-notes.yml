@@ -1,0 +1,57 @@
+name: RCC Loader Annotation Cleanup
+
+on:
+  push:
+    branches:
+      - automation/rcc-catalog-expansion
+    paths:
+      - "tools/rcc-code-cleanup.cjs"
+      - "tools/clean-rcc-loader-notes.cjs"
+      - ".github/workflows/clean-rcc-loader-notes.yml"
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to clean
+        required: false
+        default: automation/rcc-catalog-expansion
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rcc-catalog-writer
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.branch || github.ref_name }}
+          token: ${{ github.token }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Remove RCC-injected loader annotations from catalog code
+        run: node tools/clean-rcc-loader-notes.cjs
+
+      - name: Commit catalog content rewrite
+        env:
+          TARGET_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
+        run: |
+          git add scripts.json catalog/ catalog-content/ catalog-index/ catalog-facets.json functions/api/lib/catalog-ids.json
+          if git diff --cached --quiet; then
+            echo "No injected RCC loader annotations found."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(catalog): remove injected RCC loader notes"
+          git push origin "HEAD:${TARGET_BRANCH}"
