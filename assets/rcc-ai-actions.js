@@ -33,6 +33,14 @@
     if (patch.section && !VALID_SECTIONS.has(patch.section)) throw new Error('Esa sección no está disponible.');
     return patch;
   }
+  function leaveLaboratory() {
+    if (!document.body.classList.contains('lab-open')) return false;
+    history.replaceState(null, '', location.pathname + location.search);
+    document.body.classList.remove('lab-open');
+    const lab = document.getElementById('rccLab');
+    if (lab) lab.hidden = true;
+    return true;
+  }
 
   const api = {
     get_context() {
@@ -79,6 +87,7 @@
     navigate(args = {}) {
       const section = text(args.section, 40);
       if (!VALID_ROUTES.has(section)) throw new Error('No conozco esa sección de RCC.');
+      if (section !== 'lab') leaveLaboratory();
       return navigation().navigate(section);
     },
 
@@ -95,12 +104,8 @@
     },
 
     close_obfuscator() {
-      if (!document.body.classList.contains('lab-open')) return { closed: true, already_closed: true };
-      history.replaceState(null, '', location.pathname + location.search);
-      document.body.classList.remove('lab-open');
-      const lab = document.getElementById('rccLab');
-      if (lab) lab.hidden = true;
-      return { closed: true };
+      const closed = leaveLaboratory();
+      return { closed: true, already_closed: !closed };
     }
   };
 
