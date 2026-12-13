@@ -136,7 +136,7 @@ export function rccAiProviderTimeout(env: Record<string, string | undefined>): n
 }
 
 function shouldTryNextProvider(status: number): boolean {
-  // These indicate a malformed request that will be identical at every provider.
+  // Try the next configured provider after any upstream HTTP error.
   return Number.isInteger(status) && status >= 400;
 }
 
