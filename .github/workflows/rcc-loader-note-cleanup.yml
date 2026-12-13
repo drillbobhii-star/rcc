@@ -1,0 +1,61 @@
+name: RCC Loader Note Cleanup
+
+on:
+  push:
+    branches: [automation/rcc-catalog-expansion]
+    paths:
+      - '.github/workflows/rcc-loader-note-cleanup.yml'
+      - 'tools/rcc-loader-notes.cjs'
+      - 'tools/strip-rcc-generated-loader-notes.cjs'
+      - 'tools/check-rcc-loader-notes.cjs'
+      - 'tools/import-community.cjs'
+      - 'tools/import-public-games.cjs'
+      - 'tools/import-robloxscripts.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Wait for the bulk importer so this migration never races a catalog writer.
+concurrency:
+  group: rcc-catalog-writer
+  cancel-in-progress: false
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the expansion branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Remove RCC-injected notes from existing scripts
+        run: node tools/strip-rcc-generated-loader-notes.cjs
+
+      - name: Test loader cleanup and source importers
+        run: |
+          node tools/check-rcc-loader-notes.cjs
+          node --check tools/import-community.cjs
+          node --check tools/import-public-games.cjs
+          node --check tools/import-robloxscripts.cjs
+          node tools/check-static-catalog.cjs
+
+      - name: Save cleaned catalog to the same PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts.json catalog/ catalog-content/ catalog-index/ catalog-facets.json functions/api/lib/catalog-ids.json
+          if git diff --cached --quiet; then
+            echo "No catalog changes were needed."
+            exit 0
+          fi
+          git commit -m "fix(catalog): remove RCC-injected loader notes"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
