@@ -154,6 +154,7 @@ async function readLimitedBody(request: Request, maxBytes: number): Promise<stri
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
+      if (!value) continue;
       total += value.byteLength;
       if (total > maxBytes) {
         await reader.cancel();
@@ -308,7 +309,12 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     return reply({ error: "El motor de RCC AI todavía no está configurado." }, 503);
   }
 
-  const raw = await readLimitedBody(request, MAX_BODY_LENGTH);
+  let raw: string | null;
+  try {
+    raw = await readLimitedBody(request, MAX_BODY_LENGTH);
+  } catch {
+    return reply({ error: "No se pudo leer la solicitud." }, 400);
+  }
   if (raw === null) return reply({ error: "La conversación supera el tamaño permitido." }, 413);
 
   let body: Record<string, unknown>;
