@@ -216,7 +216,17 @@
     history.splice(0, start);
   }
 
-  async function callModel(toolRound = 0) {
+  function createRequestId() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+
+  async function callModel(toolRound = 0, requestId) {
     compactHistory();
     const token = await accessToken();
     const response = await fetch('/api/rcc-ai', {
@@ -225,7 +235,7 @@
         'Content-Type': 'application/json',
         Authorization: 'Bearer ' + token
       },
-      body: JSON.stringify({ messages: history })
+      body: JSON.stringify({ messages: history, requestId })
     });
     let payload;
     try { payload = await response.json(); }
@@ -259,7 +269,7 @@
           content: JSON.stringify(result).slice(0, 10000)
         });
       }
-      await callModel(toolRound + 1);
+      await callModel(toolRound + 1, requestId);
       return;
     }
 
@@ -275,7 +285,7 @@
     input.value = '';
     setBusy(true, 'RCC AI está pensando…');
     try {
-      await callModel();
+      await callModel(0, createRequestId());
     } catch (error) {
       const message = error instanceof Error ? error.message : 'No se pudo conectar con RCC AI.';
       const authRequired = error && typeof error === 'object' && error.code === 'AUTH_REQUIRED';
