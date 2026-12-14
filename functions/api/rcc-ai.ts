@@ -334,6 +334,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   const messages = sanitizeMessages(body.messages);
   if (!messages) return reply({ error: "El historial contiene mensajes no válidos o demasiado largos." }, 400);
+  const requestId = typeof body.requestId === "string" ? body.requestId : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
+    return reply({ error: "La solicitud no tiene un identificador válido. Vuelve a enviarla." }, 400);
+  }
 
   const limitValue = Number.parseInt(env.RCC_AI_DAILY_LIMIT || "20", 10);
   const dailyLimit = Number.isFinite(limitValue) ? Math.max(1, Math.min(1000, limitValue)) : 20;
@@ -342,20 +346,23 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   try {
     const quota = await supabaseRequest<{ allowed: boolean; scope: string; used: number; limit: number; userUsed?: number; userLimit?: number; globalUsed?: number; globalLimit?: number; windowEndsAt: string }>(
       env,
-      "rpc/rcc_consume_ai_quota",
+      "rpc/rcc_consume_ai_quota_once",
       {
         method: "POST",
-        body: JSON.stringify({ p_user_id: actor.id, p_user_daily_limit: dailyLimit, p_global_daily_limit: globalDailyLimit })
+        body: JSON.stringify({ p_user_id: actor.id, p_request_id: requestId, p_user_daily_limit: dailyLimit, p_global_daily_limit: globalDailyLimit, p_max_request_calls: 4 })
       }
     );
     if (quota?.allowed !== true) {
       const globalLimitReached = quota?.scope === "global";
+      const requestLimitReached = quota?.scope === "request";
       return reply({
-        error: globalLimitReached
-          ? "RCC AI alcanzó el límite global diario. Vuelve a intentarlo mañana."
-          : "Alcanzaste tu límite diario de consultas de RCC AI.",
+        error: requestLimitReached
+          ? "Esta conversación alcanzó el máximo de pasos internos. Envía un mensaje nuevo para continuar."
+          : globalLimitReached
+            ? "RCC AI alcanzó el límite global diario. Vuelve a intentarlo mañana."
+            : "Alcanzaste tu límite diario de consultas de RCC AI.",
         quota: {
-          scope: globalLimitReached ? "global" : "user",
+          scope: requestLimitReached ? "request" : globalLimitReached ? "global" : "user",
           used: quota?.used || (globalLimitReached ? globalDailyLimit : dailyLimit),
           limit: quota?.limit || (globalLimitReached ? globalDailyLimit : dailyLimit),
           resetsAt: quota?.windowEndsAt || null
