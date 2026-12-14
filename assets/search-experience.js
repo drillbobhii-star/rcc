@@ -27,21 +27,18 @@
       if(document.activeElement!==input)return close();
       host.dataset.query=input.value;
       const ready=window.RCCNavigation.ready();
-      if(ready&&input.value.trim()&&!window.RCCNavigation.complete()){
-        rows=[];active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();
-        status.textContent='Preparando el índice de búsqueda completo…';
-        status.hidden=false;host.hidden=false;input.setAttribute('aria-expanded','true');
-        if(!indexExpansion){
-          indexExpansion=window.RCCNavigation.expandIndex().finally(()=>{indexExpansion=null;});
-        }
+      const expanding=ready&&input.value.trim()&&!window.RCCNavigation.complete();
+      if(expanding&&!indexExpansion){
+        // Show suggestions from the already-loaded first page immediately.
+        // Expand the compact index in the background, then refresh this query.
+        indexExpansion=window.RCCNavigation.expandIndex().finally(()=>{indexExpansion=null;});
         indexExpansion.then(()=>{
           if(revision===updateRevision&&document.activeElement===input)update();
         }).catch(()=>{
           if(revision!==updateRevision||document.activeElement!==input)return;
-          status.textContent='No se pudo preparar el índice. Vuelve a escribir para reintentar.';
+          status.textContent='No se pudo ampliar el índice. Las sugerencias parciales siguen disponibles.';
           status.hidden=false;host.hidden=false;
         });
-        return;
       }
       rows=ready?window.RCCNavigation.suggestions(input.value,10):[];
       active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();
@@ -54,7 +51,7 @@
         copy.append(label,detail);option.append(icon,copy);
         option.onpointerdown=event=>event.preventDefault();option.onpointermove=()=>activate(index);option.onclick=()=>choose(index);list.append(option);
       });
-      status.textContent=!ready?(window.RCCNavigation.status()==='error'?'No se pudo cargar el catálogo. Usa Reintentar para recuperar las sugerencias.':'El catálogo se está cargando. Las sugerencias aparecen al terminar.'):rows.length? '':input.value.trim()?'Sin coincidencias. RCC es una biblioteca, no una IA ni un generador. Prueba otra palabra o limpia los filtros.':'No hay sugerencias disponibles.';
+      status.textContent=!ready?(window.RCCNavigation.status()==='error'?'No se pudo cargar el catálogo. Usa Reintentar para recuperar las sugerencias.':'Cargando los primeros scripts para activar las sugerencias…'):rows.length? '':expanding?'Buscando también en el resto del catálogo…':input.value.trim()?'Sin coincidencias. RCC es una biblioteca, no una IA ni un generador. Prueba otra palabra o limpia los filtros.':'No hay sugerencias disponibles.';
       status.hidden=!status.textContent;host.hidden=false;input.setAttribute('aria-expanded','true');
     }
     const schedule=()=>{clearTimeout(timer);timer=setTimeout(update,110);};
