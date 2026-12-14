@@ -83,7 +83,6 @@ function rowToEntry(row, checkedAt = new Date().toISOString()) {
     created_at: dateOnly(row.createdAt),
     code: '-- RCC · Publicación externa de RobloxScripts.com; código no alojado ni auditado por RCC.\n'
       + '-- Autor indicado por la fuente: ' + author + '\n'
-      + '-- Revisa la publicación original antes de usarla: ' + source + '\n'
       + 'loadstring(game:HttpGet(' + JSON.stringify(raw) + '))()',
     game: gameName,
     game_id: /^\d+$/.test(placeId) ? placeId : '0',

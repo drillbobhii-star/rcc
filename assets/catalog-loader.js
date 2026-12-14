@@ -16,6 +16,7 @@
     catch{return /[^a-z0-9\u00c0-\u024f]+/g;}
   })();
   const normalizeSearch=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(searchWordPattern,' ').trim().slice(0,240);
+  const cleanCodeForDisplay=code=>window.RCCCodeCleaner?.clean(String(code??''))??String(code??'');
 
   const localThumbnail=/^\/assets\/script-thumbnails\/[a-f0-9]{64}\.(?:webp|png|jpe?g)$/i;
   function safeThumbnailUrl(value){
@@ -512,17 +513,18 @@
     loadFacets(){return loadFacets()},
     async loadCode(script){
       if(!script||typeof script.id!=='string')throw Error('Script inválido');
-      if(typeof script.code==='string')return script.code;
+      if(typeof script.code==='string'){const cleaned=cleanCodeForDisplay(script.code);if(cleaned!==script.code)script.code=cleaned;return cleaned;}
       if(!script.content_file)return '';
       const descriptor=contentParts.get(script.content_file);
       if(!descriptor)throw Error('El contenido de este script no está disponible en el índice.');
       const cached=await readCachedCode(script);
-      if(cached!==null)return cached;
+      if(cached!==null){const cleaned=cleanCodeForDisplay(cached);if(cleaned!==cached)await cacheCode(script,cleaned);return cleaned;}
       const rows=await fetchContentPart(script.content_file,descriptor);
       const entry=rows.find(row=>row.id===script.id);
       if(!entry||entry.hash!==script.content_hash)throw Error('No se pudo verificar el contenido de este script.');
-      await cacheCode(script,entry.code);
-      return entry.code;
+      const cleaned=cleanCodeForDisplay(entry.code);
+      await cacheCode(script,cleaned);
+      return cleaned;
     },
     async clearLocalCache(){
       try{

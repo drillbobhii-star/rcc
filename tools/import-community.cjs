@@ -132,7 +132,6 @@ async function main() {
         version: clean(item.version || 'Sin versión publicada', 60),
         created_at: createdAt,
         code: '-- RCC: loader externo no verificado. Lee la ficha y el código original antes de usarlo.\n'
-          + '-- Fuente: ' + source + '\n'
           + 'loadstring(game:HttpGet(' + JSON.stringify(raw) + '))()',
         game: gameName,
         game_id: String(item.game?.gameId || item.game?.placeId || '0'),

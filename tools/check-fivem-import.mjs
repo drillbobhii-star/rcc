@@ -20,6 +20,7 @@ const repeatedTags = topicToEntry({ ...sample, id: 782345, tags: ['fivem-scripts
 assert.equal(new Set(repeatedTags.tags).size, repeatedTags.tags.length, 'Imported FiveM tags must be unique.');
 assert.equal(entry.source_only, true);
 assert.match(entry.code, /no contiene el código del recurso/);
+assert.doesNotMatch(entry.code, /forum\.cfx\.re\/t\//);
 assert.match(entry.compatibility.sources[0], /^https:\/\/forum\.cfx\.re\/t\//);
 assert.match(entry.compatibility.requirements, /licencia/);
 assert.doesNotMatch(entry.code, /loadstring|HttpGet/);

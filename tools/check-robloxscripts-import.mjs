@@ -22,7 +22,10 @@ assert.equal(entry.level, 'free');
 assert.equal(entry.source_only, true);
 assert.equal(entry.game_id, '2753915549');
 assert(entry.description.includes('robloxscripts.com'));
-assert(entry.code.includes('https://robloxscripts.com/raw/example-free-script'));
+assert.equal(entry.code, '-- RCC · Publicación externa de RobloxScripts.com; código no alojado ni auditado por RCC.\n'
+  + '-- Autor indicado por la fuente: ExampleDev\n'
+  + 'loadstring(game:HttpGet("https://robloxscripts.com/raw/example-free-script"))()');
+assert(!entry.code.includes('Revisa la publicación original antes de usarla:'));
 assert.equal(new Set(entry.tags).size, entry.tags.length);
 assert.equal(entry.review.provider, 'RobloxScripts.com');
 assert.equal(entry.review.status, 'unverified');
