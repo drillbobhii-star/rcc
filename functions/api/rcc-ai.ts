@@ -311,7 +311,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   const gateway = resolveRccAiGateway(env);
   if (!gateway) {
-    return reply({ error: "El motor de IA de RCC todavía no está configurado correctamente." }, 503);
+    return reply({ error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente." }, 503);
   }
   const gatewayTimeout = rccAiGatewayTimeout(env);
 
@@ -392,7 +392,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (!routed.payload) {
       console.error("[RCC AI] FCC request failed.", "status", routed.status || 503);
       return reply({
-        error: "Free-Claude-Code no pudo responder. Comprueba el servicio y vuelve a intentarlo."
+        error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente."
       }, routed.status === 400 ? 400 : 503);
     }
 
@@ -440,6 +440,6 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     });
   } catch (error) {
     console.error("[RCC AI] FCC request failed.", error instanceof Error ? error.name : "unknown");
-    return reply({ error: "No se pudo conectar con el motor de IA en este momento." }, 503);
+    return reply({ error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente." }, 503);
   }
 }
