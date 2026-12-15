@@ -18,6 +18,6 @@ assert.match(api, /RCC_AI_PROVIDER_IDS/);
 assert.match(api, /resolveRccAiProviderRegistry/);
 assert.match(api, /requestRccAiProviders/);
 assert.match(api, /providerIdsConfigured \? providers\.length === 0 : !gateway/);
-assert.ok(api.indexOf("rcc_consume_ai_quota_once") < api.indexOf("requestRccAiProviders"));
+assert.ok(api.indexOf("rcc_consume_ai_quota_once") < api.indexOf("await requestRccAiProviders"));
 
 console.log("RCC AI free-provider router checks passed.");
