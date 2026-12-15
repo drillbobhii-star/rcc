@@ -31,7 +31,7 @@ export function normalizeRccAiProviderEndpoint(raw: string): string | null {
 
     // Only DNS hostnames are accepted. Literal IPv4/IPv6 endpoints are rejected
     // entirely, covering loopback, private, link-local, mapped and reserved ranges.
-    const isIpv4Literal = /^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(host);
+    const isIpv4Literal = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host);
     if (
       url.protocol !== "https:" ||
       url.username ||
@@ -51,7 +51,7 @@ export function normalizeRccAiProviderEndpoint(raw: string): string | null {
       host.endsWith(".invalid")
     ) return null;
 
-    const path = url.pathname.replace(/\\/+$/, "");
+    const path = url.pathname.replace(/\/+$/, "");
     url.pathname = path.endsWith("/v1/chat/completions")
       ? path
       : path.endsWith("/v1")
