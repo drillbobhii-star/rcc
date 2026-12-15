@@ -20,10 +20,6 @@ export type RccAiProvider = {
   enabled: boolean;
 };
 
-export type RccAiProviderCandidate = Omit<RccAiProvider, "endpoint"> & {
-  endpoint: string | null;
-};
-
 const PROVIDER_ID = /^[a-z0-9][a-z0-9_-]{0,47}$/;
 const MAX_PROVIDERS = 12;
 
@@ -32,33 +28,30 @@ export function normalizeRccAiProviderEndpoint(raw: string): string | null {
   try {
     const url = new URL(raw.trim());
     const host = url.hostname.toLowerCase();
+
+    // Only DNS hostnames are accepted. Literal IPv4/IPv6 endpoints are rejected
+    // entirely, covering loopback, private, link-local, mapped and reserved ranges.
+    const isIpv4Literal = /^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(host);
     if (
       url.protocol !== "https:" ||
       url.username ||
       url.password ||
       url.search ||
       url.hash ||
+      !host.includes(".") ||
+      isIpv4Literal ||
+      host.includes(":") ||
+      host.startsWith("[") ||
       host === "localhost" ||
       host.endsWith(".localhost") ||
       host.endsWith(".local") ||
       host.endsWith(".internal") ||
-      host === "::1" ||
-      host.startsWith("[")
+      host.endsWith(".test") ||
+      host.endsWith(".example") ||
+      host.endsWith(".invalid")
     ) return null;
 
-    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-    if (ipv4) {
-      const octets = ipv4.slice(1).map(Number);
-      if (
-        octets.some(part => part > 255) ||
-        octets[0] === 0 || octets[0] === 10 || octets[0] === 127 ||
-        (octets[0] === 169 && octets[1] === 254) ||
-        (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
-        (octets[0] === 192 && octets[1] === 168)
-      ) return null;
-    }
-
-    const path = url.pathname.replace(/\/+$/, "");
+    const path = url.pathname.replace(/\\/+$/, "");
     url.pathname = path.endsWith("/v1/chat/completions")
       ? path
       : path.endsWith("/v1")
