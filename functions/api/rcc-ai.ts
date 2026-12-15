@@ -1,5 +1,7 @@
 import { json, supabaseRequest, type SupabaseEnv } from "../_shared/supabase";
 import { requestRccAiGateway, resolveRccAiGateway, rccAiGatewayTimeout } from "../_shared/rcc-ai-engine";
+import { resolveRccAiProviderRegistry } from "../_shared/rcc-ai-providers";
+import { requestRccAiProviders } from "../_shared/rcc-ai-router";
 
 type Env = SupabaseEnv & Record<string, string | undefined> & {
   SUPABASE_ANON_KEY?: string;
@@ -309,8 +311,12 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const actor = await verifyActor(request, env);
   if (actor instanceof Response) return actor;
 
-  const gateway = resolveRccAiGateway(env);
-  if (!gateway) {
+  // A configured provider registry is fail-closed: invalid/disabled providers
+  // must not silently fall back to an unclassified legacy gateway.
+  const providerIdsConfigured = Boolean(env.RCC_AI_PROVIDER_IDS?.trim());
+  const providers = resolveRccAiProviderRegistry(env);
+  const gateway = providerIdsConfigured ? null : resolveRccAiGateway(env);
+  if (providerIdsConfigured ? providers.length === 0 : !gateway) {
     return reply({ error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente." }, 503);
   }
   const gatewayTimeout = rccAiGatewayTimeout(env);
@@ -380,17 +386,22 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   ];
 
   try {
-    const routed = await requestRccAiGateway(gateway, {
+    const requestBody = {
       messages: upstreamMessages,
       tools: TOOLS,
       tool_choice: "auto",
       parallel_tool_calls: false,
       temperature: 0.2,
       max_tokens: 800
-    }, gatewayTimeout);
+    };
+    // Quota is consumed once above. Provider fallback attempts do not charge
+    // extra RCC quota and no tool executes until one provider returns a result.
+    const routed = providers.length
+      ? await requestRccAiProviders(providers, requestBody, gatewayTimeout)
+      : await requestRccAiGateway(gateway!, requestBody, gatewayTimeout);
 
     if (!routed.payload) {
-      console.error("[RCC AI] FCC request failed.", "status", routed.status || 503);
+      console.error("[RCC AI] Provider request failed.", "status", routed.status || 503);
       return reply({
         error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente."
       }, routed.status === 400 ? 400 : 503);
@@ -439,7 +450,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       }
     });
   } catch (error) {
-    console.error("[RCC AI] FCC request failed.", error instanceof Error ? error.name : "unknown");
+    console.error("[RCC AI] Provider request failed.", error instanceof Error ? error.name : "unknown");
     return reply({ error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente." }, 503);
   }
 }
