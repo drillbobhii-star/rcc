@@ -153,6 +153,8 @@
   .stats{display:flex;gap:32px;margin-top:28px;flex-wrap:wrap}
   .stat b{ display:block;font-size:1.8rem;font-weight:800;color: #fff;}
   .stat small{color:var(--muted);font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase; font-weight: 600;}
+  .stats-note{flex:0 0 100%;margin:-12px 0 0;color:var(--muted);font-size:.78rem;line-height:1.45;}
+  .stats-note strong{color:var(--text);font-variant-numeric:tabular-nums;}
 
   .active-filters{max-width:1300px;margin:auto;padding:20px 24px 0;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
   .chip{
@@ -791,10 +793,12 @@ header {
       <div id="webTools" class="compat-note" hidden><strong>Crea tu primera página.</strong> JavaScript es el lenguaje de interacción de la web, distinto de Java. Cada ejemplo incluye HTML, CSS y JavaScript: descárgalo como index.html y ábrelo en tu navegador. Incluye componentes de interfaz y 2,048 recetas de procesamiento de datos: filtros, transformaciones y resúmenes combinables. Las variantes están etiquetadas. <a href="soporte.html">Consultar Rocío ↗</a></div>
       <div id="javaTools" class="compat-note" hidden><strong>Programación Java · JDK 17+.</strong> Esta sección es independiente de JavaScript · Web. Cada ficha contiene un ejemplo Java original de RCC para guardar como <code>Main.java</code>, compilar con <code>javac Main.java</code> y ejecutar con <code>java Main</code>. Incluye fundamentos, POO, colecciones, algoritmos, archivos, datos y concurrencia. No requiere dependencias externas. <a href="https://docs.oracle.com/en/java/javase/17/" target="_blank" rel="noopener noreferrer">Documentación de Java 17 ↗</a></div>
       <div id="fivemTools" class="compat-note" hidden><strong>FiveM · FXServer.</strong> Catálogo de recursos y scripts comunitarios para servidores GTA V. Las fichas de Cfx.re son enlaces externos: comprueba el framework (ESX, QBCore, Qbox o standalone), dependencias, licencia, precio y versión en la publicación original. RCC no descarga ni ejecuta el recurso. <a href="https://docs.fivem.net/docs/scripting-reference/" target="_blank" rel="noopener noreferrer">Documentación oficial Cfx.re ↗</a></div>
-      <div class="stats">
-        <div class="stat"><b id="statTotal">0</b><small>Scripts</small></div>
-        <div class="stat"><b id="statPC">0</b><small>Para PC</small></div>
-        <div class="stat"><b id="statMobile">0</b><small>Para móvil</small></div>
+      <div class="stats" aria-label="Resumen del catálogo y dispositivos indicados">
+        <div class="stat"><b id="statTotal">0</b><small>Registros</small></div>
+        <div class="stat"><b id="statPC">0</b><small>PC indicado</small></div>
+        <div class="stat"><b id="statMobile">0</b><small>Móvil indicado</small></div>
+        <div class="stat"><b id="statUnknown">0</b><small>Sin dato de dispositivo</small></div>
+        <p class="stats-note">Los conteos de PC y móvil se solapan: <strong id="statBoth">0</strong> registros indican ambos dispositivos.</p>
       </div>
     </section>
     <!-- El anuncio 300x250 se carga una sola vez al abrir el verificador del executor. -->
@@ -1413,6 +1417,8 @@ function render(reset = true){
   document.getElementById('statTotal').textContent = catalogIndexComplete ? (studioOnly?scripts.filter(s=>s.platform==='roblox'&&s.catalog_section!=='games').length:catalogSection==='all'?scripts.length:catalogSection==='fivem'?scripts.filter(s=>s.platform==='fivem').length:scripts.filter(s=>s.catalog_section===catalogSection).length) : (statsTotal||catalogTotal);
   document.getElementById('statPC').textContent = catalogIndexComplete ? scripts.filter(s=>s.device==='pc'||s.device==='both').length : (stats.pc||0);
   document.getElementById('statMobile').textContent = catalogIndexComplete ? scripts.filter(s=>s.device==='mobile'||s.device==='both').length : (stats.mobile||0);
+  document.getElementById('statUnknown').textContent = catalogIndexComplete ? scripts.filter(s=>!['pc','mobile','both'].includes(s.device)).length : catalogFacetCount('devices','unknown');
+  document.getElementById('statBoth').textContent = catalogIndexComplete ? scripts.filter(s=>s.device==='both').length : catalogFacetCount('devices','both');
   
   renderActiveFilters();
   if(typeof renderTrendsStatus==='function')renderTrendsStatus();
