@@ -137,9 +137,7 @@ body[data-rcc-layout="forge"] header {
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
-    box-shadow 180ms ease,
-    -webkit-backdrop-filter 180ms ease,
-    backdrop-filter 180ms ease;
+    box-shadow 180ms ease;
 }
 
 html.rcc-page-scrolled body[data-rcc-layout="forge"] header {
@@ -158,9 +156,7 @@ body[data-rcc-layout="forge"] .section-tabs {
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
-    box-shadow 180ms ease,
-    -webkit-backdrop-filter 180ms ease,
-    backdrop-filter 180ms ease;
+    box-shadow 180ms ease;
 }
 
 html.rcc-page-scrolled body[data-rcc-layout="forge"] .section-tabs {
@@ -247,6 +243,19 @@ body[data-rcc-layout="forge"] :is(
     .load-more
   ):active {
     transform: none !important;
+  }
+}
+
+
+
+@media (max-width:900px) {
+  html.rcc-page-scrolled body[data-rcc-layout="forge"] header {
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+  html.rcc-page-scrolled body[data-rcc-layout="forge"] .section-tabs {
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
   }
 }
 
