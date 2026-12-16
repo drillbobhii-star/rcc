@@ -33,7 +33,7 @@ export async function requestRccAiProviders(
     )
     .slice(0, MAX_PROVIDER_ATTEMPTS);
 
-  if (!candidates.length) return { payload: null, status: 503, failure: "provider_config_invalid", providerId: null, attempts: 0 };
+  if (!candidates.length) return { payload: null, status: 503, providerId: null, attempts: 0 };
 
   let last: RccAiProviderResult = { payload: null, status: 503 };
   let lastProviderId: string | null = null;
