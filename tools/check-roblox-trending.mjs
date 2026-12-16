@@ -26,6 +26,8 @@ assert.ok(html.includes("assets/roblox-trends.js"), "Trends script is not loaded
 assert.ok(!html.includes('id="updatesTab"'), "The old Novedades tab must be removed from the page");
 assert.ok(html.includes('id="studioTab"'), "Roblox Studio category is missing");
 assert.ok(html.includes("studioOnly=options.studio===true"), "Roblox Studio filter is not wired");
+assert.ok(html.includes("catalogFacetCount('tabs','studio')"), "Roblox Studio count must use the same category predicate as its filter");
+assert.ok(html.includes(">Java <span id=\"javaCount\">"), "Java category must not imply every source is JDK 17 verified");
 const loader = await readFile(new URL("../assets/catalog-loader.js", import.meta.url), "utf8");
 assert.ok(loader.includes("row.catalog_section='studio'") && loader.includes("verification==='source-imported'"), "Legacy imported Roblox Studio files must be separated from game scripts");
 assert.ok(html.includes("s.catalog_section==='games'?0:s.platform==='roblox'?1"), "Main feed ordering is not wired");

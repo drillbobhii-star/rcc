@@ -753,7 +753,7 @@ header {
         <button id="gamesTab" type="button" aria-pressed="false">Juegos de Roblox <span id="gamesCount"></span></button>
         <button id="studioTab" type="button" aria-pressed="false">Roblox Studio <span id="studioCount"></span></button>
         <button id="webTab" type="button" aria-pressed="false">JavaScript · Web <span id="webCount"></span></button>
-        <button id="javaTab" type="button" aria-pressed="false">Java · JDK 17+ <span id="javaCount"></span></button>
+        <button id="javaTab" type="button" aria-pressed="false">Java <span id="javaCount"></span></button>
         <button id="fivemTab" type="button" aria-pressed="false">FiveM <span id="fivemCount"></span></button>
         
         <a class="help-link" href="#obfuscator">Generador de ofuscador ↗</a>
@@ -1089,7 +1089,7 @@ function populateCatalogFacets(){
   document.getElementById('javaCount').textContent='· '+catalogFacetCount('sections','java');
   document.getElementById('fivemCount').textContent='· '+catalogFacetCount('platforms','fivem');
   document.getElementById('gamesCount').textContent='· '+catalogFacetCount('sections','games');
-  document.getElementById('studioCount').textContent='· '+Math.max(0,catalogFacetCount('platforms','roblox')-catalogFacetCount('sections','games'));
+  document.getElementById('studioCount').textContent='· '+catalogFacetCount('tabs','studio');
   document.querySelectorAll('[data-platform-shortcut]').forEach(button=>button.disabled=false);
 }
 
@@ -1381,8 +1381,8 @@ function render(reset = true){
   }
   if(catalogSection==='java'){
     list=list.filter(s=>s.catalog_section==='java');
-    document.getElementById('heroTitle').textContent='Java · JDK 17+';
-    document.getElementById('heroSubtitle').textContent='Ejemplos Java originales de RCC: fundamentos, POO, colecciones, algoritmos, archivos, datos y concurrencia. Java no es JavaScript.';
+    document.getElementById('heroTitle').textContent='Biblioteca Java';
+    document.getElementById('heroSubtitle').textContent='Fuentes Java externas y ejemplos originales de RCC. Solo las fichas marcadas como compiladas han pasado una prueba con JDK 17; revisa las dependencias y requisitos de cada fuente.';
   }
   if(catalogSection==='fivem'){
     list=list.filter(s=>s.platform==='fivem');

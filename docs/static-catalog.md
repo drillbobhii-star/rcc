@@ -12,11 +12,7 @@ Los nombres de las partes incluyen una huella SHA-256 truncada de su contenido. 
 
 ## Biblioteca Java
 
-El catálogo incluye una sección independiente de Java 17, separada de los scripts Lua/Luau de Roblox y de la biblioteca JavaScript para navegador. Cada ejemplo es autocontenido, usa bibliotecas estándar y se identifica con la etiqueta `Java`. Para probarlo, guarda el código como `Main.java`, compila con `javac Main.java` y ejecuta `java Main`. Los ejemplos avanzados llevan la etiqueta `RCC Supporter`; el resto sigue disponible en el catálogo general. La verificación `java-compiled` corresponde a compilación y ejecución automatizadas con JDK 17, no a Roblox Studio.
-
-## Biblioteca Java
-
-El catálogo incluye una sección independiente de Java 17, separada de los scripts Lua/Luau de Roblox y de la biblioteca JavaScript para navegador. Cada ejemplo es autocontenido, usa bibliotecas estándar y se identifica con la etiqueta `Java`. Para probarlo, guarda el código como `Main.java`, compila con `javac Main.java` y ejecuta `java Main`. Los ejemplos avanzados llevan la etiqueta `RCC Supporter`; los otros ejemplos Java permanecen gratuitos. La verificación `java-compiled` corresponde a compilación y ejecución automatizadas con JDK 17, no a Roblox Studio.
+La sección Java reúne fuentes externas en archivos `.java` y ejemplos originales de RCC. Las fichas externas pueden depender de librerías, frameworks o versiones concretas; revisa los requisitos y la procedencia de cada una. La etiqueta `java-compiled` identifica los ejemplos que RCC compiló y ejecutó automáticamente con JDK 17. Las fichas marcadas `source-linked`, `source-imported` o `unverified` no deben interpretarse como compiladas ni verificadas por RCC.
 
 ## Publicación
 
