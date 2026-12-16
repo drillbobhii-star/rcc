@@ -244,3 +244,272 @@ body.motion-paused .code-preview-foot span:last-child {
     transition: none !important;
   }
 }
+
+
+/* RCC Glass motion refinement — layered only inside existing surfaces. */
+
+/* El wordmark de fondo respira y rota muy suavemente, sin filtros animados. */
+body.rcc-neo-ui .glass-background .bg-text {
+  animation: rcc-motion-glass-logo 34s cubic-bezier(.45,0,.35,1) infinite;
+  transform-origin: center;
+}
+@keyframes rcc-motion-glass-logo {
+  0%,100% { transform: translate(-50%,-50%) rotate(-8deg) scale(.94); opacity: .72; }
+  50% { transform: translate(-48%,-53%) rotate(-3deg) scale(1.035); opacity: .96; }
+}
+
+/* Transición de zoom entre secciones con View Transitions API.
+   Captura el viewport, no reconstruye la aplicación ni vuelve a cargar el catálogo. */
+@keyframes rcc-view-zoom-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.018); }
+}
+@keyframes rcc-view-zoom-in {
+  from { opacity: 0; transform: scale(.972); }
+  to { opacity: 1; transform: scale(1); }
+}
+::view-transition-old(root) {
+  animation: rcc-view-zoom-out .2s cubic-bezier(.4,0,1,1) both;
+}
+::view-transition-new(root) {
+  animation: rcc-view-zoom-in .38s cubic-bezier(.2,.75,.2,1) both;
+}
+body.rcc-view-transition-running .glass-background *,
+body.rcc-view-transition-running .hero-copy *,
+body.rcc-view-transition-running .code-preview *,
+body.rcc-view-transition-running .motion-feature,
+body.rcc-view-transition-running .discord-panel {
+  animation-play-state: paused !important;
+}
+
+/* Fallback para navegadores sin View Transitions. */
+@keyframes rcc-section-fallback-zoom {
+  from { opacity: 0; transform: translateY(12px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+body.rcc-neo-ui #scripts.rcc-section-refresh {
+  animation: rcc-section-fallback-zoom .36s cubic-bezier(.2,.75,.2,1) both;
+}
+
+/* Glass controls: una sola superficie, con reflejo interior y respuesta táctil. */
+body.rcc-neo-ui :is(
+  .studio-profile-search,
+  .studio-actions > button:not(.studio-primary),
+  .quick-help,
+  .btn-ghost,
+  .motion-feature button,
+  .rcc-neo-secondary,
+  .rcc-neo-close,
+  .games-nav,
+  .section-tabs button:not([aria-pressed="true"])
+) {
+  border: 1px solid color-mix(in srgb,var(--text) 16%,transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb,var(--text) 8%,transparent),
+    color-mix(in srgb,var(--surface) 78%,transparent)
+  );
+  box-shadow: inset 0 1px color-mix(in srgb,var(--text) 10%,transparent);
+  -webkit-backdrop-filter: blur(9px) saturate(135%);
+  backdrop-filter: blur(9px) saturate(135%);
+}
+
+body.rcc-neo-ui :is(button,.btn) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform .2s cubic-bezier(.2,.7,.2,1),
+    border-color .2s ease,
+    background-color .2s ease,
+    box-shadow .2s ease,
+    color .2s ease;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  body.rcc-neo-ui button:not(:disabled):hover {
+    border-color: color-mix(in srgb,var(--accent) 44%,transparent);
+  }
+  body.rcc-neo-ui button:not(:disabled):active {
+    transform: scale(.975);
+  }
+}
+body.rcc-neo-ui button:not(:disabled):active {
+  transform: scale(.975);
+}
+body.rcc-neo-ui :is(button,.btn):focus-visible {
+  outline: 2px solid color-mix(in srgb,var(--accent) 78%,white);
+  outline-offset: 3px;
+}
+
+/* La presentación RCC pasa de un cuadro plano a una ventana editorial glass. */
+.rcc-neo-welcome {
+  padding: clamp(12px,3vw,28px);
+  background:
+    radial-gradient(ellipse at 14% 12%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 38%),
+    radial-gradient(ellipse at 88% 84%,color-mix(in srgb,var(--accent-secondary) 17%,transparent),transparent 36%),
+    color-mix(in srgb,var(--bg) 91%,transparent);
+  -webkit-backdrop-filter: blur(15px) saturate(125%);
+  backdrop-filter: blur(15px) saturate(125%);
+}
+.rcc-neo-welcome-card {
+  width: min(790px,100%);
+  padding: clamp(28px,4vw,42px);
+  overflow: hidden;
+  border-radius: 32px;
+  border-color: color-mix(in srgb,var(--text) 20%,transparent);
+  background:
+    linear-gradient(145deg,
+      color-mix(in srgb,var(--surface) 91%,transparent),
+      color-mix(in srgb,var(--bg) 92%,transparent)
+    );
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    0 34px 100px #000b,
+    inset 0 1px color-mix(in srgb,var(--text) 13%,transparent),
+    0 0 70px color-mix(in srgb,var(--accent) 8%,transparent);
+  animation: rcc-presentation-enter .52s cubic-bezier(.2,.8,.2,1) both;
+}
+.rcc-neo-welcome-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 72%,white),transparent);
+  opacity: .65;
+}
+@keyframes rcc-presentation-enter {
+  from { opacity: 0; transform: translateY(18px) scale(.955); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.rcc-neo-welcome-card section:not([hidden]) {
+  animation: rcc-presentation-step .42s cubic-bezier(.2,.75,.2,1) both;
+}
+@keyframes rcc-presentation-step {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* First screen: brand on one side, clear explanation and action on the other. */
+#rccNeoWelcomeOne {
+  display: grid;
+  grid-template-columns: minmax(150px,.78fr) minmax(0,1.22fr);
+  grid-template-rows: auto auto auto auto auto;
+  align-items: center;
+  column-gap: clamp(22px,4vw,42px);
+  row-gap: 10px;
+  text-align: left;
+}
+#rccNeoWelcomeOne > .rcc-neo-kicker { grid-column: 1 / -1; text-align: left; }
+#rccNeoWelcomeOne > .rcc-neo-welcome-logo {
+  grid-column: 1; grid-row: 2 / 4;
+  width: clamp(132px,18vw,178px); height: clamp(132px,18vw,178px);
+  margin: 12px auto;
+  border: 1px solid color-mix(in srgb,var(--text) 18%,transparent);
+  border-radius: 38px;
+  background: linear-gradient(145deg,color-mix(in srgb,var(--text) 10%,transparent),color-mix(in srgb,var(--accent) 5%,transparent));
+  box-shadow: inset 0 1px color-mix(in srgb,var(--text) 14%,transparent),0 18px 48px #0005;
+  animation: rcc-presentation-logo-float 6s ease-in-out infinite;
+}
+@keyframes rcc-presentation-logo-float {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+#rccNeoWelcomeOne > .rcc-neo-welcome-mascot {
+  grid-column: 1; grid-row: 4;
+  width: 58px; height: 58px; margin: 0 auto;
+}
+#rccNeoWelcomeOne > h1 { grid-column: 2; grid-row: 2; margin: 0; font-size: clamp(30px,4vw,44px); }
+#rccNeoWelcomeOne > p { grid-column: 2; grid-row: 3; margin: 0; max-width: 440px; }
+#rccNeoWelcomeOne > .rcc-neo-primary { grid-column: 2; grid-row: 4; justify-self: start; }
+#rccNeoWelcomeOne > .rcc-neo-hint { grid-column: 2; grid-row: 5; text-align: left; }
+
+/* Second screen keeps its four points readable, with a cleaner visual hierarchy. */
+#rccNeoWelcomeTwo {
+  display: grid;
+  grid-template-columns: 100px minmax(0,1fr);
+  grid-template-rows: auto auto auto auto auto;
+  align-items: center;
+  column-gap: 22px;
+  row-gap: 10px;
+  text-align: left;
+}
+#rccNeoWelcomeTwo > .rcc-neo-kicker { grid-column: 1 / -1; text-align: left; }
+#rccNeoWelcomeTwo > .rcc-neo-info-mark { grid-column: 1; grid-row: 2 / 4; width: 90px; height: 90px; margin: 0; font-size: 20px; }
+#rccNeoWelcomeTwo > h2 { grid-column: 2; grid-row: 2; margin: 0; }
+#rccNeoWelcomeTwo > p { grid-column: 2; grid-row: 3; margin: 0; max-width: none; }
+#rccNeoWelcomeTwo > .rcc-neo-points { grid-column: 1 / -1; grid-row: 4; width: 100%; }
+#rccNeoWelcomeTwo > .rcc-neo-primary { grid-column: 1; grid-row: 5; justify-self: stretch; padding-inline: 14px; }
+#rccNeoWelcomeTwo > .rcc-neo-secondary { grid-column: 2; grid-row: 5; justify-self: start; }
+#rccNeoWelcomeTwo > .rcc-neo-hint { grid-column: 1 / -1; grid-row: 6; text-align: center; }
+.rcc-neo-points > div {
+  border-color: color-mix(in srgb,var(--text) 13%,transparent);
+  border-radius: 16px;
+  background: linear-gradient(145deg,color-mix(in srgb,var(--text) 6%,transparent),color-mix(in srgb,var(--surface) 58%,transparent));
+  box-shadow: inset 0 1px color-mix(in srgb,var(--text) 7%,transparent);
+  transition: transform .2s ease,border-color .2s ease,background-color .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .rcc-neo-points > div:hover { transform: translateY(-2px); border-color: color-mix(in srgb,var(--accent) 38%,transparent); }
+}
+.rcc-neo-primary {
+  min-height: 48px;
+  padding: 13px 22px;
+  border: 1px solid color-mix(in srgb,var(--text) 32%,transparent);
+  border-radius: 16px;
+  background: linear-gradient(125deg,var(--accent),color-mix(in srgb,var(--accent-secondary) 82%,var(--accent)));
+  color: var(--bg);
+  box-shadow: 0 12px 30px color-mix(in srgb,var(--accent) 21%,transparent),inset 0 1px #ffffff70;
+  transition: transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.rcc-neo-primary:hover { transform: translateY(-2px); box-shadow: 0 17px 34px color-mix(in srgb,var(--accent) 25%,transparent),inset 0 1px #ffffff80; }
+.rcc-neo-primary:active { transform: scale(.97); }
+
+/* Small screens keep the same story in one readable column. */
+@media (max-width: 620px) {
+  .rcc-neo-welcome-card { width: min(540px,100%); padding: 32px 20px 24px; border-radius: 26px; }
+  #rccNeoWelcomeOne,
+  #rccNeoWelcomeTwo {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto;
+    text-align: center;
+    row-gap: 10px;
+  }
+  #rccNeoWelcomeOne > *,
+  #rccNeoWelcomeTwo > * {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    justify-self: center;
+  }
+  #rccNeoWelcomeOne > .rcc-neo-kicker,
+  #rccNeoWelcomeTwo > .rcc-neo-kicker { text-align: center; }
+  #rccNeoWelcomeOne > .rcc-neo-welcome-logo { width: 112px; height: 112px; margin: 10px auto 0; }
+  #rccNeoWelcomeOne > .rcc-neo-welcome-mascot { width: 54px; height: 54px; }
+  #rccNeoWelcomeOne > p,
+  #rccNeoWelcomeTwo > p { text-align: center; }
+  #rccNeoWelcomeOne > .rcc-neo-hint,
+  #rccNeoWelcomeTwo > .rcc-neo-hint { text-align: center; }
+  #rccNeoWelcomeTwo > .rcc-neo-info-mark { width: 66px; height: 66px; margin: 8px auto; }
+  #rccNeoWelcomeTwo > .rcc-neo-points { grid-template-columns: 1fr; }
+  #rccNeoWelcomeTwo > .rcc-neo-primary,
+  #rccNeoWelcomeTwo > .rcc-neo-secondary { justify-self: stretch; width: 100%; }
+  .rcc-neo-welcome { place-items: start center; }
+  .rcc-neo-welcome-card { margin: auto 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+  body.rcc-neo-ui .glass-background .bg-text,
+  body.rcc-neo-ui #scripts.rcc-section-refresh,
+  .rcc-neo-welcome-card,
+  .rcc-neo-welcome-card section:not([hidden]),
+  #rccNeoWelcomeOne > .rcc-neo-welcome-logo {
+    animation: none !important;
+  }
+  body.rcc-neo-ui :is(button,.btn),
+  .rcc-neo-points > div {
+    transition: none !important;
+  }
+}
