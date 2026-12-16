@@ -3,7 +3,7 @@
   "tags": [
     {
       "value": "[object object]",
-      "count": 27
+      "count": 30
     },
     {
       "value": "0-21-6-deadline-cheats",
@@ -1075,7 +1075,7 @@
     },
     {
       "value": "Acceso gratuito",
-      "count": 3108
+      "count": 3109
     },
     {
       "value": "access-control",
@@ -3475,7 +3475,7 @@
     },
     {
       "value": "anti-afk",
-      "count": 44
+      "count": 45
     },
     {
       "value": "anti-aim",
@@ -3767,7 +3767,7 @@
     },
     {
       "value": "Apache-2.0",
-      "count": 385
+      "count": 457
     },
     {
       "value": "apache-camel",
@@ -5691,7 +5691,7 @@
     },
     {
       "value": "auto-buy",
-      "count": 58
+      "count": 59
     },
     {
       "value": "auto-buy-dna",
@@ -12711,7 +12711,7 @@
     },
     {
       "value": "CC0-1.0",
-      "count": 47
+      "count": 65
     },
     {
       "value": "ccf",
@@ -12823,7 +12823,7 @@
     },
     {
       "value": "Cfx.re",
-      "count": 27
+      "count": 30
     },
     {
       "value": "cfxlua",
@@ -14051,11 +14051,11 @@
     },
     {
       "value": "Código abierto",
-      "count": 20506
+      "count": 21119
     },
     {
       "value": "Código fuente externo",
-      "count": 44665
+      "count": 45179
     },
     {
       "value": "coding",
@@ -14427,11 +14427,11 @@
     },
     {
       "value": "Comunidad",
-      "count": 23596
+      "count": 24291
     },
     {
       "value": "Con clave",
-      "count": 7743
+      "count": 8059
     },
     {
       "value": "concept-ui",
@@ -20023,7 +20023,7 @@
     },
     {
       "value": "esp",
-      "count": 406
+      "count": 407
     },
     {
       "value": "Esp",
@@ -22127,7 +22127,7 @@
     },
     {
       "value": "FiveM",
-      "count": 6004
+      "count": 6007
     },
     {
       "value": "fivem-anticheat",
@@ -22571,7 +22571,7 @@
     },
     {
       "value": "fly",
-      "count": 121
+      "count": 122
     },
     {
       "value": "Fly",
@@ -24103,7 +24103,7 @@
     },
     {
       "value": "Fuente declara verificado",
-      "count": 351
+      "count": 379
     },
     {
       "value": "full",
@@ -28219,7 +28219,7 @@
     },
     {
       "value": "infinite-jump",
-      "count": 33
+      "count": 34
     },
     {
       "value": "infinite-kills-farm",
@@ -28740,6 +28740,10 @@
     {
       "value": "is-roblox-wave-executor-safe",
       "count": 1
+    },
+    {
+      "value": "ISC",
+      "count": 50
     },
     {
       "value": "island",
@@ -29283,7 +29287,7 @@
     },
     {
       "value": "JavaScript / Web",
-      "count": 8520
+      "count": 8924
     },
     {
       "value": "jay-framework-cheats",
@@ -29463,7 +29467,7 @@
     },
     {
       "value": "Juegos",
-      "count": 23596
+      "count": 24291
     },
     {
       "value": "Jugador",
@@ -29911,7 +29915,7 @@
     },
     {
       "value": "keyless",
-      "count": 377
+      "count": 378
     },
     {
       "value": "Keyless",
@@ -31219,6 +31223,10 @@
     },
     {
       "value": "Licencia declarada: AGPL v3",
+      "count": 3
+    },
+    {
+      "value": "Licencia declarada: AGPL-v3.0-or-later",
       "count": 1
     },
     {
@@ -31231,11 +31239,11 @@
     },
     {
       "value": "Licencia declarada: All rights reserved",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Licencia declarada: All Rights Reserved",
-      "count": 45
+      "count": 46
     },
     {
       "value": "Licencia declarada: All Rights Reserved - No modification or derivative works permitted without prio",
@@ -31279,7 +31287,7 @@
     },
     {
       "value": "Licencia declarada: Apache License 2.0",
-      "count": 16
+      "count": 20
     },
     {
       "value": "Licencia declarada: Apache License, Version 2.0",
@@ -31303,11 +31311,15 @@
     },
     {
       "value": "Licencia declarada: BSD 3-Clause \"New\" or \"Revised\" License",
-      "count": 3
+      "count": 8
     },
     {
       "value": "Licencia declarada: BSD Zero Clause License",
       "count": 6
+    },
+    {
+      "value": "Licencia declarada: CC BY 4.0",
+      "count": 1
     },
     {
       "value": "Licencia declarada: CC BY-NC 4.0",
@@ -31319,7 +31331,7 @@
     },
     {
       "value": "Licencia declarada: CC BY-NC-ND 4.0",
-      "count": 5
+      "count": 6
     },
     {
       "value": "Licencia declarada: CC BY-NC-SA",
@@ -31327,6 +31339,10 @@
     },
     {
       "value": "Licencia declarada: CC BY-NC-SA 4.0",
+      "count": 1
+    },
+    {
+      "value": "Licencia declarada: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "count": 1
     },
     {
@@ -31343,11 +31359,11 @@
     },
     {
       "value": "Licencia declarada: CC0",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Licencia declarada: CC0 1.0",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Licencia declarada: Contact Author",
@@ -31454,12 +31470,16 @@
       "count": 1
     },
     {
+      "value": "Licencia declarada: Creative Commons Attribution Non Commercial 4.0 International",
+      "count": 1
+    },
+    {
       "value": "Licencia declarada: Creative Commons Attribution Non Commercial No Derivatives 4.0 International",
-      "count": 2
+      "count": 3
     },
     {
       "value": "Licencia declarada: Creative Commons Attribution Non Commercial Share Alike 4.0 International",
-      "count": 15
+      "count": 16
     },
     {
       "value": "Licencia declarada: Creative Commons Attribution Share Alike 4.0 International",
@@ -31467,7 +31487,7 @@
     },
     {
       "value": "Licencia declarada: Creative Commons Zero v1.0 Universal",
-      "count": 4
+      "count": 5
     },
     {
       "value": "Licencia declarada: Custom",
@@ -31487,7 +31507,7 @@
     },
     {
       "value": "Licencia declarada: Do What The F*ck You Want To Public License",
-      "count": 4
+      "count": 5
     },
     {
       "value": "Licencia declarada: don't copy lol",
@@ -31535,15 +31555,15 @@
     },
     {
       "value": "Licencia declarada: GNU Affero General Public License v3.0 only",
-      "count": 4
+      "count": 5
     },
     {
       "value": "Licencia declarada: GNU Affero General Public License v3.0 or later",
-      "count": 15
+      "count": 17
     },
     {
       "value": "Licencia declarada: GNU AGPLv3",
-      "count": 4
+      "count": 5
     },
     {
       "value": "Licencia declarada: GNU AGPLv3; https://github.com/MAL-Dubs/MAL-Dubs/raw/main/LICENSE",
@@ -31563,11 +31583,11 @@
     },
     {
       "value": "Licencia declarada: GNU General Public License v3.0 only",
-      "count": 82
+      "count": 89
     },
     {
       "value": "Licencia declarada: GNU General Public License v3.0 or later",
-      "count": 150
+      "count": 158
     },
     {
       "value": "Licencia declarada: GNU General Public License version 3 or later",
@@ -31591,7 +31611,7 @@
     },
     {
       "value": "Licencia declarada: GNU GPLv3",
-      "count": 19
+      "count": 20
     },
     {
       "value": "Licencia declarada: GNU Lesser General Public License v2.1 or later",
@@ -31603,7 +31623,11 @@
     },
     {
       "value": "Licencia declarada: GNU Lesser General Public License v3.0 or later",
-      "count": 1
+      "count": 3
+    },
+    {
+      "value": "Licencia declarada: go wild",
+      "count": 2
     },
     {
       "value": "Licencia declarada: Good Luck With That Public License",
@@ -31611,7 +31635,7 @@
     },
     {
       "value": "Licencia declarada: GPL",
-      "count": 6
+      "count": 10
     },
     {
       "value": "Licencia declarada: GPL License",
@@ -31619,6 +31643,10 @@
     },
     {
       "value": "Licencia declarada: GPL v3",
+      "count": 1
+    },
+    {
+      "value": "Licencia declarada: GPL v3 or later",
       "count": 1
     },
     {
@@ -31651,7 +31679,7 @@
     },
     {
       "value": "Licencia declarada: GPL-3.0-or-later; https://www.gnu.org/licenses/gpl-3.0.txt",
-      "count": 2
+      "count": 4
     },
     {
       "value": "Licencia declarada: GPL-3.0+; http://www.gnu.org/licenses/gpl-3.0.txt",
@@ -31663,7 +31691,7 @@
     },
     {
       "value": "Licencia declarada: GPLv3",
-      "count": 17
+      "count": 19
     },
     {
       "value": "Licencia declarada: Hippocratic License; https://forgejo.sny.sh/sun/userscripts/src/branch/main/LICE",
@@ -31684,6 +31712,10 @@
     {
       "value": "Licencia declarada: ISC License",
       "count": 6
+    },
+    {
+      "value": "Licencia declarada: jh",
+      "count": 1
     },
     {
       "value": "Licencia declarada: JSM-Custom-1.1",
@@ -31731,7 +31763,7 @@
     },
     {
       "value": "Licencia declarada: MIT License",
-      "count": 2374
+      "count": 2637
     },
     {
       "value": "Licencia declarada: MIT License; https://opensource.org/licenses/MIT",
@@ -31779,7 +31811,7 @@
     },
     {
       "value": "Licencia declarada: MIT/BSD/X11",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Licencia declarada: MIT2",
@@ -31791,7 +31823,7 @@
     },
     {
       "value": "Licencia declarada: Mozilla Public License 2.0",
-      "count": 10
+      "count": 13
     },
     {
       "value": "Licencia declarada: Mozilla Public License 2.0; MPL-2.0",
@@ -31815,7 +31847,7 @@
     },
     {
       "value": "Licencia declarada: none",
-      "count": 2
+      "count": 3
     },
     {
       "value": "Licencia declarada: Permission to install and use this script. All other rights reserved.",
@@ -31823,6 +31855,10 @@
     },
     {
       "value": "Licencia declarada: Personal use permitted; all other rights reserved.",
+      "count": 1
+    },
+    {
+      "value": "Licencia declarada: Pikle Studios",
       "count": 1
     },
     {
@@ -31859,7 +31895,7 @@
     },
     {
       "value": "Licencia declarada: Roomkeeper Attribution License - Copyright (c) 2026 Roachkiller. Personal, non-c",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Licencia declarada: The Pirate Bay Cleaner is licensed under a Creative Commons Attribution-ShareAli",
@@ -31867,7 +31903,7 @@
     },
     {
       "value": "Licencia declarada: The Unlicense",
-      "count": 19
+      "count": 22
     },
     {
       "value": "Licencia declarada: TornSync",
@@ -31875,7 +31911,7 @@
     },
     {
       "value": "Licencia declarada: UNLICENSED",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Licencia declarada: wolfitdm",
@@ -32675,7 +32711,7 @@
     },
     {
       "value": "Luau",
-      "count": 5827
+      "count": 6954
     },
     {
       "value": "luau-code-inspection",
@@ -34235,7 +34271,7 @@
     },
     {
       "value": "MIT",
-      "count": 19841
+      "count": 20314
     },
     {
       "value": "mm",
@@ -34783,7 +34819,7 @@
     },
     {
       "value": "Móvil indicado por la fuente",
-      "count": 4358
+      "count": 4609
     },
     {
       "value": "Movimiento",
@@ -35423,7 +35459,7 @@
     },
     {
       "value": "Navegador",
-      "count": 3628
+      "count": 4032
     },
     {
       "value": "navigation",
@@ -36039,7 +36075,7 @@
     },
     {
       "value": "noclip",
-      "count": 103
+      "count": 104
     },
     {
       "value": "Noclip",
@@ -39007,7 +39043,7 @@
     },
     {
       "value": "Precio no indicado",
-      "count": 27
+      "count": 30
     },
     {
       "value": "preciseware",
@@ -40559,7 +40595,7 @@
     },
     {
       "value": "RCC",
-      "count": 99824
+      "count": 102053
     },
     {
       "value": "RCC 30K",
@@ -40955,7 +40991,7 @@
     },
     {
       "value": "Recurso externo",
-      "count": 27
+      "count": 30
     },
     {
       "value": "red-dead",
@@ -41495,11 +41531,11 @@
     },
     {
       "value": "Riesgo bajo",
-      "count": 6600
+      "count": 6877
     },
     {
       "value": "Riesgo evaluado",
-      "count": 819
+      "count": 929
     },
     {
       "value": "rift",
@@ -42043,7 +42079,7 @@
     },
     {
       "value": "Roblox",
-      "count": 5898
+      "count": 7025
     },
     {
       "value": "Roblox / Luau",
@@ -42095,7 +42131,7 @@
     },
     {
       "value": "Roblox Studio",
-      "count": 4257
+      "count": 5384
     },
     {
       "value": "roblox the forge hack",
@@ -72311,7 +72347,7 @@
     },
     {
       "value": "RobloxScripts.com",
-      "count": 4361
+      "count": 4362
     },
     {
       "value": "robloxutil",
@@ -73875,7 +73911,7 @@
     },
     {
       "value": "Sin clave",
-      "count": 8766
+      "count": 8952
     },
     {
       "value": "Sin negativos",
@@ -76335,7 +76371,7 @@
     },
     {
       "value": "teleport",
-      "count": 250
+      "count": 251
     },
     {
       "value": "Teleport",
@@ -78007,7 +78043,7 @@
     },
     {
       "value": "Universal",
-      "count": 16319
+      "count": 16392
     },
     {
       "value": "UNIVERSAL",
@@ -78439,7 +78475,7 @@
     },
     {
       "value": "Userscript",
-      "count": 3628
+      "count": 4032
     },
     {
       "value": "userscript-collection",
@@ -80073,15 +80109,15 @@
     },
     {
       "value": "Codex",
-      "count": 2187
+      "count": 2279
     },
     {
       "value": "Delta",
-      "count": 3496
+      "count": 3658
     },
     {
       "value": "Ejecutor externo (sin verificar)",
-      "count": 19343
+      "count": 19814
     },
     {
       "value": "FiveM (cliente)",
@@ -80093,7 +80129,7 @@
     },
     {
       "value": "FiveM / FXServer",
-      "count": 5976
+      "count": 5979
     },
     {
       "value": "FiveM client",
@@ -80157,15 +80193,15 @@
     },
     {
       "value": "Luau · Roblox Studio",
-      "count": 3953
+      "count": 5080
     },
     {
       "value": "Lucid",
-      "count": 72
+      "count": 78
     },
     {
       "value": "Matcha",
-      "count": 119
+      "count": 122
     },
     {
       "value": "Minecraft · Java / Kotlin / datapacks",
@@ -80201,7 +80237,7 @@
     },
     {
       "value": "OpiumWare",
-      "count": 2193
+      "count": 2288
     },
     {
       "value": "PostgreSQL 14+",
@@ -80209,7 +80245,7 @@
     },
     {
       "value": "Potassium",
-      "count": 2913
+      "count": 3061
     },
     {
       "value": "Python 3.11+",
@@ -80217,7 +80253,7 @@
     },
     {
       "value": "Real",
-      "count": 1393
+      "count": 1467
     },
     {
       "value": "Roblox Studio",
@@ -80237,7 +80273,7 @@
     },
     {
       "value": "Seliware",
-      "count": 1958
+      "count": 2047
     },
     {
       "value": "Solara",
@@ -80245,11 +80281,11 @@
     },
     {
       "value": "Synapse Z",
-      "count": 2084
+      "count": 2176
     },
     {
       "value": "Tampermonkey / Greasemonkey / Violentmonkey (compatibilidad variable)",
-      "count": 3628
+      "count": 4032
     },
     {
       "value": "Unity 2022+ / .NET",
@@ -80261,11 +80297,11 @@
     },
     {
       "value": "Volt",
-      "count": 2532
+      "count": 2650
     },
     {
       "value": "Wave",
-      "count": 2718
+      "count": 2824
     },
     {
       "value": "Xeno",
@@ -80330,6 +80366,10 @@
       "count": 1
     },
     {
+      "value": "'94 REMASTERED",
+      "count": 1
+    },
+    {
       "value": "(🍬Uhnne Fair🎃) Loomian Legacy",
       "count": 4
     },
@@ -80359,7 +80399,7 @@
     },
     {
       "value": "(💈SALON JOB, 🚗CARS + MORE) Mojave Valley",
-      "count": 1
+      "count": 2
     },
     {
       "value": "(💼 INTERACTIVE JOB) Young Street, Ontario Beta",
@@ -80438,6 +80478,10 @@
       "count": 1
     },
     {
+      "value": "(UPD 3) Perfect Driveway",
+      "count": 1
+    },
+    {
       "value": "(UPD) Throw Spear For Dragons",
       "count": 1
     },
@@ -80459,7 +80503,7 @@
     },
     {
       "value": "(学乱) Gakuran",
-      "count": 56
+      "count": 57
     },
     {
       "value": "[ ⌛ AFK CHAMBER ] Anime Mysterious",
@@ -80528,6 +80572,10 @@
     {
       "value": "[⌛1H] ⛏️ My Anime Mine",
       "count": 1
+    },
+    {
+      "value": "[⌛6 DAYS!] Fearless Contract",
+      "count": 2
     },
     {
       "value": "[⌛8 HOURS] Toilet Masters Tower Defense",
@@ -80638,6 +80686,10 @@
       "count": 1
     },
     {
+      "value": "[⚔️] PIT PVP",
+      "count": 1
+    },
+    {
       "value": "[⚔️] THE FORTRESS",
       "count": 1
     },
@@ -80655,7 +80707,7 @@
     },
     {
       "value": "[⚔️BACK] Unstable SMP FFA",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[⚔️CHAOS KINGDOM❄️] Anime Fighters",
@@ -80878,6 +80930,10 @@
       "count": 1
     },
     {
+      "value": "[❄️] Arsenal",
+      "count": 2
+    },
+    {
       "value": "[❄️] Baltimore Streets 2",
       "count": 1
     },
@@ -80886,8 +80942,12 @@
       "count": 2
     },
     {
+      "value": "[❄️] Dragon Arena",
+      "count": 1
+    },
+    {
       "value": "[❄️] fight in a school",
-      "count": 24
+      "count": 25
     },
     {
       "value": "[❄️] Garden Defence",
@@ -80903,7 +80963,7 @@
     },
     {
       "value": "[❄️] Jazz Band Simulator",
-      "count": 2
+      "count": 3
     },
     {
       "value": "[❄️] Kukirin Life [Testing]",
@@ -80911,7 +80971,7 @@
     },
     {
       "value": "[❄️] Midnight Shopping",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[❄️] Mini War",
@@ -80923,11 +80983,11 @@
     },
     {
       "value": "[❄️] Roll a Username",
-      "count": 3
+      "count": 5
     },
     {
       "value": "[❄️] Roll Army to Fight!",
-      "count": 7
+      "count": 8
     },
     {
       "value": "[❄️] Run a Restaurant!",
@@ -80947,7 +81007,11 @@
     },
     {
       "value": "[❄️] The Lost Front",
-      "count": 3
+      "count": 4
+    },
+    {
+      "value": "[❄️] Throw Spears For Animals",
+      "count": 1
     },
     {
       "value": "[❄️] Welcome to Bloxburg",
@@ -80955,7 +81019,7 @@
     },
     {
       "value": "[❄️💫CHRISTMAS] Anime Adventures",
-      "count": 100
+      "count": 102
     },
     {
       "value": "[❄️EVENT!] Seer RPG",
@@ -80967,7 +81031,7 @@
     },
     {
       "value": "[❄️EVENT] Kontra",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[❄️LABS] Criminal Simulator 💰",
@@ -80980,6 +81044,10 @@
     {
       "value": "[❄️NEW] Horrific Housing",
       "count": 2
+    },
+    {
+      "value": "[❄️UPD] Forsaken",
+      "count": 1
     },
     {
       "value": "[❄️UPD] Redwood Prison Reworked",
@@ -81050,6 +81118,10 @@
       "count": 1
     },
     {
+      "value": "[⭐UPDATE 4] Anime Cards X",
+      "count": 1
+    },
+    {
       "value": "[⭐UPDATE⭐] Killstreak Button Test REMASTERED",
       "count": 1
     },
@@ -81094,6 +81166,10 @@
       "count": 13
     },
     {
+      "value": "[🌋] Mine for Diamonds",
+      "count": 1
+    },
+    {
       "value": "[🌋S13] BATHE DA BABY",
       "count": 1
     },
@@ -81131,7 +81207,7 @@
     },
     {
       "value": "[🌍]Guess My Country!",
-      "count": 3
+      "count": 4
     },
     {
       "value": "[🌍UPD] +1 Anime Eyes",
@@ -81287,7 +81363,7 @@
     },
     {
       "value": "[🌴SUMMER] RoBeats! 🎧 Music + Rhythm + RPG",
-      "count": 3
+      "count": 4
     },
     {
       "value": "[🌸] Anime Girl Card Collection",
@@ -81391,7 +81467,7 @@
     },
     {
       "value": "[🍖] Throw Food For Animals",
-      "count": 141
+      "count": 142
     },
     {
       "value": "[🍗] Boxing Beta! 🥊",
@@ -81427,6 +81503,10 @@
     },
     {
       "value": "[🎁] Throw a Pickaxe!",
+      "count": 1
+    },
+    {
+      "value": "[🎁HUGE UPDATE!] Operation Z-Day",
       "count": 1
     },
     {
@@ -81799,7 +81879,7 @@
     },
     {
       "value": "[🎃] MemeDash [BETA]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[🎃] Murder Duels",
@@ -82094,6 +82174,10 @@
       "count": 13
     },
     {
+      "value": "[🎃HALLOWEEN] Minesweeper Duels",
+      "count": 1
+    },
+    {
       "value": "[🎃HALLOWEEN🎃] Slop Tower Defense! 💔",
       "count": 1
     },
@@ -82214,12 +82298,16 @@
       "count": 1
     },
     {
+      "value": "[🎄] Climb The Leaderboard",
+      "count": 1
+    },
+    {
       "value": "[🎄] Fake a Player",
       "count": 1
     },
     {
       "value": "[🎄] Fish Evolve",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[🎄] Kizuna",
@@ -82239,10 +82327,14 @@
     },
     {
       "value": "[🎄] RIVALS",
-      "count": 7
+      "count": 11
     },
     {
       "value": "[🎄] Run a Sari-Sari Store!",
+      "count": 1
+    },
+    {
+      "value": "[🎄] Saber Simulator",
       "count": 1
     },
     {
@@ -82262,8 +82354,12 @@
       "count": 2
     },
     {
+      "value": "[🎄]Half Punch",
+      "count": 5
+    },
+    {
       "value": "[🎄Christmas❄️] Sailor Piece",
-      "count": 1
+      "count": 3
     },
     {
       "value": "[🎄SOON] Evade",
@@ -82271,7 +82367,11 @@
     },
     {
       "value": "[🎄UPD] Chop a Tree and Grow an Egg",
-      "count": 9
+      "count": 12
+    },
+    {
+      "value": "[🎄UPDATE] Chicken Rice Shop 🐔",
+      "count": 1
     },
     {
       "value": "[🎄Update] Taxi Sim Berlin",
@@ -82283,6 +82383,10 @@
     },
     {
       "value": "[🎅] My Billionaire RaceTrack",
+      "count": 1
+    },
+    {
+      "value": "[🎅] Projeto Remasterizado",
       "count": 1
     },
     {
@@ -82435,7 +82539,7 @@
     },
     {
       "value": "[🎲] Roll Your Heroes",
-      "count": 5
+      "count": 6
     },
     {
       "value": "[🎵] +1 Speed Keyboard Escape | Candy & Chocolate",
@@ -82607,7 +82711,7 @@
     },
     {
       "value": "[🏴‍☠️] Throw a Friend for Monsters",
-      "count": 9
+      "count": 11
     },
     {
       "value": "[🏴‍☠️UPD] Anime Nexus RNG X : GEAR 5",
@@ -82626,12 +82730,16 @@
       "count": 24
     },
     {
+      "value": "[🐉] Arrow a Dragon",
+      "count": 2
+    },
+    {
       "value": "[🐉SPIRIT BEASTS] Cultivation Unbound",
       "count": 2
     },
     {
       "value": "[🐉UPD 11 PART 1🎃] King Legacy",
-      "count": 16
+      "count": 17
     },
     {
       "value": "[🐍] Savannah Life",
@@ -82647,7 +82755,7 @@
     },
     {
       "value": "[🐜] Ant Evolution",
-      "count": 32
+      "count": 33
     },
     {
       "value": "[🐝]Bee Swarm Simulator Ascended",
@@ -82786,6 +82894,10 @@
       "count": 2
     },
     {
+      "value": "[💀] Dont Fall To Acid",
+      "count": 1
+    },
+    {
       "value": "[💀] HOLLOW",
       "count": 1
     },
@@ -82799,11 +82911,11 @@
     },
     {
       "value": "[💀EXTINCTION] Operation Z-Day",
-      "count": 10
+      "count": 11
     },
     {
       "value": "[💈] Barber Empire",
-      "count": 24
+      "count": 25
     },
     {
       "value": "[💉INJECTIONS] Ragdoll Playground",
@@ -82899,7 +83011,7 @@
     },
     {
       "value": "[💪 MUSCLE] Anime Dimensions Simulator",
-      "count": 5
+      "count": 6
     },
     {
       "value": "[💪] +1 Strength Per Click",
@@ -82958,8 +83070,12 @@
       "count": 6
     },
     {
+      "value": "[📜QOL] Bizarre Piece",
+      "count": 1
+    },
+    {
       "value": "[📝] Cheat During The Test",
-      "count": 3
+      "count": 5
     },
     {
       "value": "[📝] Hire a Scripter",
@@ -83038,6 +83154,10 @@
       "count": 1
     },
     {
+      "value": "[🔥] Prime Piece",
+      "count": 1
+    },
+    {
       "value": "[🔥]Ore Incremental",
       "count": 1
     },
@@ -83051,7 +83171,7 @@
     },
     {
       "value": "[🔥AGENTS!] Fearless Contract",
-      "count": 21
+      "count": 23
     },
     {
       "value": "[🔥AURA] Phonk Edit Tower 🎶",
@@ -83183,7 +83303,7 @@
     },
     {
       "value": "[🔧FIXES] Tribe Survival 🏝️",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[🔧TIRES] Southern Mudding 🚜 OffRoading",
@@ -83662,6 +83782,10 @@
       "count": 1
     },
     {
+      "value": "[🧱 PLASTER] Fatal Baboons",
+      "count": 1
+    },
+    {
       "value": "[🧸] Build A Pet Factory",
       "count": 1
     },
@@ -83679,7 +83803,7 @@
     },
     {
       "value": "[🩸UPD 11👹] Anime Crusaders X",
-      "count": 5
+      "count": 7
     },
     {
       "value": "[🩹🐛] Die of Death",
@@ -83719,7 +83843,7 @@
     },
     {
       "value": "[🪞VANITY] Weak Legacy 2",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[🪵UPD 1] 🔩 Resource Incremental",
@@ -83770,6 +83894,10 @@
       "count": 2
     },
     {
+      "value": "[🚂] Hideout",
+      "count": 1
+    },
+    {
       "value": "[🚂] My Lucky Train",
       "count": 1
     },
@@ -83779,7 +83907,7 @@
     },
     {
       "value": "[🚇] Find The Anomaly",
-      "count": 7
+      "count": 9
     },
     {
       "value": "[🚒🚑] FIRE & EMS: Berkshire",
@@ -83846,6 +83974,10 @@
       "count": 1
     },
     {
+      "value": "[🛡️CLANS] Ability Craft",
+      "count": 1
+    },
+    {
       "value": "[🛡️CLANS] Voxel Wars",
       "count": 5
     },
@@ -83891,7 +84023,7 @@
     },
     {
       "value": "[1.5x Boost!] Tale of Cultivation",
-      "count": 2
+      "count": 3
     },
     {
       "value": "[1.5X COINS + OCT 8 CHAR] TBSOBR",
@@ -83994,6 +84126,10 @@
       "count": 1
     },
     {
+      "value": "[2x WEEKEND] Fish for Secret Animals!",
+      "count": 1
+    },
+    {
       "value": "[2X XP] Zero Line [FPV DRONE KAMIKAZE]",
       "count": 4
     },
@@ -84015,7 +84151,7 @@
     },
     {
       "value": "[2X]🍀Basketball Legends🍀",
-      "count": 9
+      "count": 11
     },
     {
       "value": "[2x🍀] Kick a Anime Character",
@@ -84171,7 +84307,7 @@
     },
     {
       "value": "[ALPHA] Practical Basketball",
-      "count": 17
+      "count": 19
     },
     {
       "value": "[Alpha] Restaurant Tycoon 3",
@@ -84267,7 +84403,7 @@
     },
     {
       "value": "[BETA!] Bed Brawl 🛌",
-      "count": 3
+      "count": 7
     },
     {
       "value": "[BETA!] Paupahan!",
@@ -84322,8 +84458,12 @@
       "count": 2
     },
     {
+      "value": "[BETA] Takraw Legends",
+      "count": 1
+    },
+    {
       "value": "[BETA] Urban Reload 💀",
-      "count": 42
+      "count": 44
     },
     {
       "value": "[BIG UPD] 🏍️ Wheelie District",
@@ -84431,7 +84571,7 @@
     },
     {
       "value": "[CH2] Prison Bus [ANOMALY]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[CH3] Punch Walls To Escape",
@@ -84450,12 +84590,20 @@
       "count": 2
     },
     {
+      "value": "[CHAPTER 2] CORRIDOR",
+      "count": 1
+    },
+    {
       "value": "[CHAPTER 2] Jupiter Incident: 2011",
       "count": 1
     },
     {
       "value": "[CHAPTER 2] Make Coins to Escape!",
       "count": 2
+    },
+    {
+      "value": "[CHAPTER 3] BOBBY'S DAYCARE [HORROR]",
+      "count": 1
     },
     {
       "value": "[CHAPTER 5] Search For The Needle",
@@ -84591,7 +84739,7 @@
     },
     {
       "value": "[DEC 1👀] Drill City: Chicago",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[DEMONIC ARTS] ORIGIN",
@@ -84647,7 +84795,7 @@
     },
     {
       "value": "[Earth Bending] SuperNations",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[ECLIPSE 🌑] ARISE CROSSOVER",
@@ -84678,8 +84826,12 @@
       "count": 1
     },
     {
+      "value": "[EVENT] Death Ball",
+      "count": 2
+    },
+    {
       "value": "[EVENT] Jailbird",
-      "count": 3
+      "count": 4
     },
     {
       "value": "[EVENT] MOUNT SOREYA🌄",
@@ -84738,6 +84890,10 @@
       "count": 1
     },
     {
+      "value": "[FPS] Aero",
+      "count": 1
+    },
+    {
       "value": "[FPS] DUELS🛡️",
       "count": 1
     },
@@ -84747,7 +84903,7 @@
     },
     {
       "value": "[FPS] Flick",
-      "count": 68
+      "count": 72
     },
     {
       "value": "[FPS] FLING",
@@ -84755,15 +84911,15 @@
     },
     {
       "value": "[FPS] Gun Grounds FFA",
-      "count": 4
+      "count": 5
     },
     {
       "value": "[FPS] One Tap",
-      "count": 58
+      "count": 60
     },
     {
       "value": "[FPS] Pixel Arena",
-      "count": 12
+      "count": 14
     },
     {
       "value": "[FPS] Quickshot",
@@ -84775,7 +84931,7 @@
     },
     {
       "value": "[FPS] Sniper Arena",
-      "count": 52
+      "count": 54
     },
     {
       "value": "[FPS] Trickshot 🛡️",
@@ -84783,7 +84939,7 @@
     },
     {
       "value": "[FPS]✂️Defusal💣 [TESTING]",
-      "count": 8
+      "count": 9
     },
     {
       "value": "[FPS]🎯Scoped [BETA]",
@@ -85058,6 +85214,10 @@
       "count": 1
     },
     {
+      "value": "[INFIRMARY] ⛓️ Stateview Prison",
+      "count": 1
+    },
+    {
       "value": "[IQ BOSS + MORE] TBSOBR",
       "count": 1
     },
@@ -85079,7 +85239,7 @@
     },
     {
       "value": "[Katyusha] War Tycoon",
-      "count": 11
+      "count": 12
     },
     {
       "value": "[KF-41] War Tycoon",
@@ -85115,7 +85275,7 @@
     },
     {
       "value": "[LAND ROVER] Driving Empire 🏎️ Car Racing",
-      "count": 25
+      "count": 27
     },
     {
       "value": "[LAST CHANCE⭐] Pixel Blade",
@@ -85199,7 +85359,7 @@
     },
     {
       "value": "[MUSCLES] Power Lifters 2",
-      "count": 2
+      "count": 3
     },
     {
       "value": "[MUTATIONS] Collect The Alphabet",
@@ -85303,7 +85463,7 @@
     },
     {
       "value": "[NEW UPDATE] Basically FNF: Remix",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[NEW WORLD] +1 Pickaxe Swing Escape",
@@ -85364,6 +85524,10 @@
     {
       "value": "[NEW] Jujutsu Farm",
       "count": 4
+    },
+    {
+      "value": "[NEW] Jujutsu Ragdoll 🩸",
+      "count": 1
     },
     {
       "value": "[NEW] Noob Tower Defense 2 ☄️",
@@ -85495,7 +85659,7 @@
     },
     {
       "value": "[OPEN TESTING] BloxStrike",
-      "count": 126
+      "count": 128
     },
     {
       "value": "[OPEN] UMA DASH",
@@ -85555,7 +85719,7 @@
     },
     {
       "value": "[PITY] Violent",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[PLATES🔢] Highway Legends",
@@ -85715,11 +85879,11 @@
     },
     {
       "value": "[RELEASE!] TR Legacy",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[RELEASE] Ability Arena 💥",
-      "count": 9
+      "count": 10
     },
     {
       "value": "[RELEASE] Anime Beyond",
@@ -85754,8 +85918,16 @@
       "count": 2
     },
     {
+      "value": "[RELEASE] Grimwilds",
+      "count": 1
+    },
+    {
       "value": "[RELEASE] Ink Game",
       "count": 7
+    },
+    {
+      "value": "[RELEASE] Jump Showdown",
+      "count": 1
     },
     {
       "value": "[RELEASE] Kitten Farm! 🐱",
@@ -85768,6 +85940,10 @@
     {
       "value": "[RELEASE] Prehistoric Farm",
       "count": 8
+    },
+    {
+      "value": "[RELEASE] Reverse Tower Defense",
+      "count": 1
     },
     {
       "value": "[RELEASE] The Boys Universe",
@@ -85855,7 +86031,7 @@
     },
     {
       "value": "[RIN] Azure Latch",
-      "count": 4
+      "count": 5
     },
     {
       "value": "[RINGS💎] Philly Streetz 2",
@@ -85923,7 +86099,7 @@
     },
     {
       "value": "[SAVE SLOTS] Weird Gun Game",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[SCOOTERS!] Outwest Chicago 2",
@@ -85943,7 +86119,7 @@
     },
     {
       "value": "[SEASON 1] Killstreak FFA",
-      "count": 3
+      "count": 4
     },
     {
       "value": "[SEASON 1] The: Bronx Duels🐍",
@@ -86099,7 +86275,7 @@
     },
     {
       "value": "[STRESS TEST 🚧] Practical Basketball",
-      "count": 24
+      "count": 25
     },
     {
       "value": "[STRESS TEST!] Above The Rim",
@@ -86172,6 +86348,10 @@
     {
       "value": "[TIME CHAMBER] Anime Legacy Simulator",
       "count": 9
+    },
+    {
+      "value": "[TIME CHAMBER] Anime Ultimate",
+      "count": 1
     },
     {
       "value": "[TITLE UNAVAILABLE]",
@@ -86310,6 +86490,10 @@
       "count": 1
     },
     {
+      "value": "[UPD 2] Break Apart: Mech Battles",
+      "count": 1
+    },
+    {
       "value": "[UPD 2] Crack THE Geode!",
       "count": 1
     },
@@ -86323,6 +86507,10 @@
     },
     {
       "value": "[UPD 3‼️] A Bizarre Run",
+      "count": 1
+    },
+    {
+      "value": "[UPD 3.9🔌] Spin and Hide",
       "count": 1
     },
     {
@@ -86422,6 +86610,10 @@
       "count": 8
     },
     {
+      "value": "[UPD] Anímon",
+      "count": 1
+    },
+    {
       "value": "[UPD] Arasaka Academy | Cyberpunk",
       "count": 1
     },
@@ -86450,6 +86642,10 @@
       "count": 1
     },
     {
+      "value": "[UPD] Bed Battles 🛏️",
+      "count": 1
+    },
+    {
       "value": "[UPD] Blade Ball",
       "count": 5
     },
@@ -86475,6 +86671,10 @@
     },
     {
       "value": "[UPD] Build an AI",
+      "count": 2
+    },
+    {
+      "value": "[UPD] Build Zombie Battles",
       "count": 2
     },
     {
@@ -86528,6 +86728,10 @@
     {
       "value": "[UPD] Football Nation 🏈",
       "count": 2
+    },
+    {
+      "value": "[UPD] Fundamental",
+      "count": 1
     },
     {
       "value": "[UPD] Hatch Fems",
@@ -86626,6 +86830,10 @@
       "count": 1
     },
     {
+      "value": "[UPD] Pixel Rangers",
+      "count": 1
+    },
+    {
       "value": "[UPD] Poop for Brainrots",
       "count": 1
     },
@@ -86635,6 +86843,10 @@
     },
     {
       "value": "[UPD] Raise an Anomaly (SCP)",
+      "count": 1
+    },
+    {
+      "value": "[UPD] Realistic Athletics",
       "count": 1
     },
     {
@@ -86659,7 +86871,7 @@
     },
     {
       "value": "[UPD] Rojek Simulator 🛵",
-      "count": 1
+      "count": 2
     },
     {
       "value": "[UPD] Roll a Fisher",
@@ -86719,7 +86931,7 @@
     },
     {
       "value": "[UPD] Volleyball Legends",
-      "count": 30
+      "count": 32
     },
     {
       "value": "[UPD] Volleyball: Spike Evolved! 🏐",
@@ -86739,6 +86951,10 @@
     },
     {
       "value": "[UPD]🏀Basketball Legends🏀",
+      "count": 2
+    },
+    {
+      "value": "[UPD]🚨SWAT: Elite Force",
       "count": 1
     },
     {
@@ -86895,7 +87111,7 @@
     },
     {
       "value": "[UPD2.5] Anime Pixel Defense",
-      "count": 2
+      "count": 3
     },
     {
       "value": "[UPD2🎉] Eternal Mining Incremental",
@@ -86919,7 +87135,7 @@
     },
     {
       "value": "[UPD3] Anime Pixel Legends",
-      "count": 63
+      "count": 99
     },
     {
       "value": "[UPD3] Kart Racing 🏎️",
@@ -87078,12 +87294,16 @@
       "count": 1
     },
     {
+      "value": "[UPDATE] Daybreak",
+      "count": 1
+    },
+    {
       "value": "[UPDATE] Die of Death",
       "count": 2
     },
     {
       "value": "[UPDATE] fight in a town",
-      "count": 11
+      "count": 13
     },
     {
       "value": "[UPDATE] Gummy Playground",
@@ -87151,7 +87371,7 @@
     },
     {
       "value": "[UPDATE] REALISTIC HOME DEFENSE",
-      "count": 8
+      "count": 9
     },
     {
       "value": "[UPDATE] Shigaku",
@@ -87270,6 +87490,10 @@
       "count": 1
     },
     {
+      "value": "[v14] Wings of Glory 🦅",
+      "count": 1
+    },
+    {
       "value": "[V2.6: EXPANSION] Project: Iron",
       "count": 1
     },
@@ -87291,7 +87515,7 @@
     },
     {
       "value": "[VAL] Evade",
-      "count": 49
+      "count": 50
     },
     {
       "value": "[Valentines!] Booga Booga [REBORN]",
@@ -87531,7 +87755,7 @@
     },
     {
       "value": "[X5] Strongman Simulator",
-      "count": 3
+      "count": 4
     },
     {
       "value": "[X50] +1 Speed Keyboard Escape | Candy & Chocolate",
@@ -87539,6 +87763,10 @@
     },
     {
       "value": "[X8🍀] Kick a Lucky Block",
+      "count": 1
+    },
+    {
+      "value": "[XMAS] Philly Bike Life 🏍️",
       "count": 1
     },
     {
@@ -87627,7 +87855,7 @@
     },
     {
       "value": "+1 Assassin Leveling",
-      "count": 23
+      "count": 24
     },
     {
       "value": "+1 Avengers Evolution",
@@ -87830,6 +88058,10 @@
       "count": 1
     },
     {
+      "value": "+1 Sandevistan speedster",
+      "count": 1
+    },
+    {
       "value": "+1 Spear Throwing",
       "count": 5
     },
@@ -87962,8 +88194,12 @@
       "count": 1
     },
     {
+      "value": "☢️ [UPDATE] Meltdown Tycoon",
+      "count": 1
+    },
+    {
       "value": "☢️DEGRADE [BETA]",
-      "count": 4
+      "count": 5
     },
     {
       "value": "☢️DEGRADE [CAR UPDATE]",
@@ -88003,7 +88239,7 @@
     },
     {
       "value": "⚒️ LICENSE PLATE GENERATOR",
-      "count": 1
+      "count": 2
     },
     {
       "value": "⚔️ [DUNGEON] Hunting Together RPG",
@@ -88015,7 +88251,7 @@
     },
     {
       "value": "⚔️ Block Tower",
-      "count": 4
+      "count": 5
     },
     {
       "value": "⚔️ Dungeon Lootr ",
@@ -88051,7 +88287,7 @@
     },
     {
       "value": "⚡Ninja Legends",
-      "count": 10
+      "count": 11
     },
     {
       "value": "⚡Race Clicker",
@@ -88175,7 +88411,7 @@
     },
     {
       "value": "❄️ Shovel the Snow",
-      "count": 1
+      "count": 2
     },
     {
       "value": "❄️ Spray Paint!",
@@ -88263,7 +88499,7 @@
     },
     {
       "value": "🌳 Lumber Tycoon 2",
-      "count": 24
+      "count": 25
     },
     {
       "value": "🌴 Chop Your Tree",
@@ -88451,7 +88687,7 @@
     },
     {
       "value": "🎃 RIVALS",
-      "count": 22
+      "count": 26
     },
     {
       "value": "🎃 Sell Fries! [Anomaly] 🍟",
@@ -88559,6 +88795,10 @@
     },
     {
       "value": "🎙️ تجمع العرب / مايك",
+      "count": 1
+    },
+    {
+      "value": "🎙️تجمع العرب / مايك",
       "count": 1
     },
     {
@@ -88670,6 +88910,10 @@
       "count": 1
     },
     {
+      "value": "🏠 House Tycoon",
+      "count": 1
+    },
+    {
       "value": "🏰 Block Tales [DEMO 5]",
       "count": 6
     },
@@ -88743,7 +88987,7 @@
     },
     {
       "value": "💀 Tower Defense Simulator 💀",
-      "count": 21
+      "count": 23
     },
     {
       "value": "💅 Baddie Bounces",
@@ -88763,7 +89007,7 @@
     },
     {
       "value": "💡LUMENIGH Dragon Adventures 🐉 Fantasy Pets ✨",
-      "count": 19
+      "count": 20
     },
     {
       "value": "💢 AIMBOT [FPS]",
@@ -88819,7 +89063,7 @@
     },
     {
       "value": "💥Super Power Training Simulator",
-      "count": 3
+      "count": 4
     },
     {
       "value": "💪 +1 Muscle to Break Walls",
@@ -88843,6 +89087,10 @@
     },
     {
       "value": "💪 Muscle Legends [ADVENT]",
+      "count": 1
+    },
+    {
+      "value": "💪 No Limit Lifting Simulator",
       "count": 1
     },
     {
@@ -88927,7 +89175,7 @@
     },
     {
       "value": "🔥S4! 🔥🌴Tropical Royale🌴",
-      "count": 1
+      "count": 2
     },
     {
       "value": "🔧 Mechanic Legends [BETA]",
@@ -88939,7 +89187,7 @@
     },
     {
       "value": "🔧 Mechanic Legends [PARACHUTE]",
-      "count": 2
+      "count": 3
     },
     {
       "value": "🔨Plane Crazy🔨 [UPDATE]",
@@ -88955,11 +89203,11 @@
     },
     {
       "value": "🔪 Violence District",
-      "count": 8
+      "count": 9
     },
     {
       "value": "🔪Survive the Killer!",
-      "count": 12
+      "count": 14
     },
     {
       "value": "🕳️ Be a Hole",
@@ -88986,6 +89234,10 @@
       "count": 2
     },
     {
+      "value": "🗽 RODOGRAU 2.0",
+      "count": 1
+    },
+    {
       "value": "🦃 [TURKEY] Pet Simulator 99! 🍁",
       "count": 2
     },
@@ -88995,7 +89247,7 @@
     },
     {
       "value": "🦃Flee the Facility🍁",
-      "count": 11
+      "count": 12
     },
     {
       "value": "🦅 Call of Mini™ Zombies 2 [BETA]",
@@ -89003,6 +89255,10 @@
     },
     {
       "value": "🦈 DEVOUR 🐠 Eat Fish & Ocean Animals",
+      "count": 1
+    },
+    {
+      "value": "🦔👟+1 Speed SONIC THE HEDGEHOG Escape!👟🦔",
       "count": 1
     },
     {
@@ -89027,11 +89283,11 @@
     },
     {
       "value": "🧟 Aftermath 💥 *FREE WEEKEND*",
-      "count": 1
+      "count": 2
     },
     {
       "value": "🧩 Word Connect",
-      "count": 1
+      "count": 2
     },
     {
       "value": "🧬 Virus Border Roleplay",
@@ -89123,7 +89379,7 @@
     },
     {
       "value": "🚨BARRY'S PRISON RUN! (OBBY)",
-      "count": 2
+      "count": 3
     },
     {
       "value": "🚨Suspect",
@@ -89176,6 +89432,10 @@
     {
       "value": "100 Players vs 1 Giant Gorilla!",
       "count": 1
+    },
+    {
+      "value": "100% MURDERER",
+      "count": 2
     },
     {
       "value": "10x Spear Brainrots!",
@@ -89239,7 +89499,7 @@
     },
     {
       "value": "99 Nights in the Forest 🔦",
-      "count": 168
+      "count": 175
     },
     {
       "value": "99 Nights in the Forest 🔦 [ ❄️SNOW BIOME]",
@@ -89446,6 +89706,10 @@
       "count": 1
     },
     {
+      "value": "Altar SMP FFA [NEW SPAWN]",
+      "count": 1
+    },
+    {
       "value": "ALTER EGO [BETA]",
       "count": 1
     },
@@ -89571,7 +89835,7 @@
     },
     {
       "value": "Anime Pixel Legends",
-      "count": 8
+      "count": 18
     },
     {
       "value": "Anime Reborn",
@@ -89654,6 +89918,10 @@
       "count": 2
     },
     {
+      "value": "ARABSPIN",
+      "count": 2
+    },
+    {
       "value": "ARABSPIN [COMINGBACK!] [UPDATE]",
       "count": 1
     },
@@ -89703,7 +89971,7 @@
     },
     {
       "value": "Arsenal",
-      "count": 157
+      "count": 159
     },
     {
       "value": "Artillery Testing",
@@ -89735,7 +90003,7 @@
     },
     {
       "value": "Attack on Titan Revolution",
-      "count": 41
+      "count": 43
     },
     {
       "value": "Attack on Titan: Freedom War",
@@ -89843,7 +90111,7 @@
     },
     {
       "value": "Bad Business | FPS",
-      "count": 1
+      "count": 2
     },
     {
       "value": "BAD CAT",
@@ -89935,7 +90203,7 @@
     },
     {
       "value": "Be a Sniper! [JAPAN! 👹]",
-      "count": 1
+      "count": 3
     },
     {
       "value": "Be a Streamer!",
@@ -89979,7 +90247,11 @@
     },
     {
       "value": "BEAR (Alpha)",
-      "count": 10
+      "count": 11
+    },
+    {
+      "value": "Bear (Alpha) - 20",
+      "count": 1
     },
     {
       "value": "Beat Obbies For Noobs",
@@ -90011,7 +90283,7 @@
     },
     {
       "value": "BedWars 🗡️ [Evelynn Contract]",
-      "count": 12
+      "count": 14
     },
     {
       "value": "Bee Game Reworked",
@@ -90019,7 +90291,7 @@
     },
     {
       "value": "Bee Swarm Simulator",
-      "count": 40
+      "count": 42
     },
     {
       "value": "Beeface!",
@@ -90103,7 +90375,7 @@
     },
     {
       "value": "Blade Ball",
-      "count": 35
+      "count": 37
     },
     {
       "value": "Blade Spin",
@@ -90167,7 +90439,7 @@
     },
     {
       "value": "Bloody playground",
-      "count": 6
+      "count": 7
     },
     {
       "value": "Bloody Ragdoll Physics 🩸",
@@ -90175,7 +90447,7 @@
     },
     {
       "value": "Blox Fruits",
-      "count": 144
+      "count": 145
     },
     {
       "value": "Blox League",
@@ -90207,7 +90479,7 @@
     },
     {
       "value": "Blue Lock: Rivals",
-      "count": 14
+      "count": 15
     },
     {
       "value": "Bobsled Ride Down a Mountainside",
@@ -90234,11 +90506,19 @@
       "count": 1
     },
     {
+      "value": "Booga Booga [REBORN]",
+      "count": 1
+    },
+    {
       "value": "Booga Booga 🌴",
       "count": 7
     },
     {
       "value": "BOOMSTICK Football 🏈",
+      "count": 1
+    },
+    {
+      "value": "Bounce For Eggs",
       "count": 1
     },
     {
@@ -90331,11 +90611,15 @@
     },
     {
       "value": "Broken Bones IV - Ragdoll Sim",
-      "count": 2
+      "count": 3
+    },
+    {
+      "value": "Broken Harmony [1.6]",
+      "count": 1
     },
     {
       "value": "Brookhaven 🏡RP",
-      "count": 352
+      "count": 358
     },
     {
       "value": "bru dont buy no volt from the gas station...",
@@ -90375,7 +90659,7 @@
     },
     {
       "value": "Build a Bakery 🥐",
-      "count": 4
+      "count": 6
     },
     {
       "value": "Build a Base and Steal😈",
@@ -90455,7 +90739,7 @@
     },
     {
       "value": "Build an AI",
-      "count": 5
+      "count": 11
     },
     {
       "value": "Build an AI [💻 HACK]",
@@ -90555,7 +90839,7 @@
     },
     {
       "value": "Burn Every Pixel 🔥",
-      "count": 6
+      "count": 8
     },
     {
       "value": "Butterfly Legends",
@@ -90787,7 +91071,7 @@
     },
     {
       "value": "CHAOS Remastered",
-      "count": 4
+      "count": 5
     },
     {
       "value": "Chaotic Battlegrounds",
@@ -90819,27 +91103,27 @@
     },
     {
       "value": "Checkmate! [Chess]",
-      "count": 1
+      "count": 3
     },
     {
       "value": "Cheese Escape [Horror]",
-      "count": 1
+      "count": 3
     },
     {
       "value": "Chess",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Chess Battle",
-      "count": 1
+      "count": 4
     },
     {
       "value": "Chess Duels",
-      "count": 18
+      "count": 19
     },
     {
       "value": "Chess League",
-      "count": 1
+      "count": 2
     },
     {
       "value": "CHESS!",
@@ -90847,7 +91131,7 @@
     },
     {
       "value": "ChessBlox [UPDATE 1]",
-      "count": 7
+      "count": 10
     },
     {
       "value": "ChessBox [UPDATE 2]",
@@ -90855,7 +91139,7 @@
     },
     {
       "value": "ChessBox [VR]",
-      "count": 1
+      "count": 3
     },
     {
       "value": "Chicago Life 😈",
@@ -90867,7 +91151,7 @@
     },
     {
       "value": "Chicken Farm 🐣",
-      "count": 27
+      "count": 28
     },
     {
       "value": "Choose An Ability",
@@ -90894,6 +91178,10 @@
       "count": 21
     },
     {
+      "value": "Chop a Tree and Grow an Egg [🎄]",
+      "count": 4
+    },
+    {
       "value": "Clark (EARLY ACCESS) - Huss rooms",
       "count": 2
     },
@@ -90915,7 +91203,7 @@
     },
     {
       "value": "Clean a Pool!💦",
-      "count": 3
+      "count": 6
     },
     {
       "value": "Clean Everything",
@@ -91039,7 +91327,7 @@
     },
     {
       "value": "Cold War",
-      "count": 44
+      "count": 47
     },
     {
       "value": "Cold War [VIETNAM]",
@@ -91132,6 +91420,10 @@
     {
       "value": "Countryball World 🌎",
       "count": 2
+    },
+    {
+      "value": "COVERFALL [FPS]",
+      "count": 1
     },
     {
       "value": "CQB Hell",
@@ -91303,7 +91595,7 @@
     },
     {
       "value": "Criminal Simulator 💰 [ALPHA]",
-      "count": 9
+      "count": 10
     },
     {
       "value": "Criminal Tycoon",
@@ -91471,7 +91763,7 @@
     },
     {
       "value": "Death Order: Simon Says",
-      "count": 5
+      "count": 6
     },
     {
       "value": "Death Ride",
@@ -91492,6 +91784,10 @@
     {
       "value": "Decaying Winter",
       "count": 2
+    },
+    {
+      "value": "Deceive",
+      "count": 1
     },
     {
       "value": "Decent Planet Game",
@@ -91655,7 +91951,7 @@
     },
     {
       "value": "Dig to Empty the Desert",
-      "count": 1
+      "count": 2
     },
     {
       "value": "DIGGY",
@@ -91730,6 +92026,10 @@
       "count": 3
     },
     {
+      "value": "DON'T BRAKE",
+      "count": 1
+    },
+    {
       "value": "Don't Break Obby",
       "count": 1
     },
@@ -91751,7 +92051,7 @@
     },
     {
       "value": "DON'T TRUST YOUR FRIENDS [SKINWALKER]",
-      "count": 1
+      "count": 6
     },
     {
       "value": "DONT SLIP",
@@ -91764,6 +92064,10 @@
     {
       "value": "DONT SWIM 🚫🏊",
       "count": 5
+    },
+    {
+      "value": "Donut SMP FFA",
+      "count": 1
     },
     {
       "value": "Doom Mountain 🗻",
@@ -91787,7 +92091,7 @@
     },
     {
       "value": "DOORS 👁️",
-      "count": 100
+      "count": 101
     },
     {
       "value": "DOORS 🚨",
@@ -91831,7 +92135,7 @@
     },
     {
       "value": "Draw Me! 🎨",
-      "count": 8
+      "count": 9
     },
     {
       "value": "Draw Space 🎨",
@@ -91947,7 +92251,7 @@
     },
     {
       "value": "DROPZONE",
-      "count": 8
+      "count": 9
     },
     {
       "value": "Dubai 🏡RP [Kids! 👶]",
@@ -92075,7 +92379,7 @@
     },
     {
       "value": "Encounters Smash Battles",
-      "count": 2
+      "count": 3
     },
     {
       "value": "Encounters SMASH Battles",
@@ -92091,7 +92395,7 @@
     },
     {
       "value": "Enfosi",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Enter Verity",
@@ -92159,7 +92463,7 @@
     },
     {
       "value": "Evade",
-      "count": 7
+      "count": 8
     },
     {
       "value": "Evermore High 🦢",
@@ -92183,7 +92487,7 @@
     },
     {
       "value": "Evolve A Pet",
-      "count": 3
+      "count": 6
     },
     {
       "value": "Evomon[Release]",
@@ -92267,7 +92571,7 @@
     },
     {
       "value": "Fatal Floors 👁️",
-      "count": 2
+      "count": 3
     },
     {
       "value": "FATHOM [HORROR]",
@@ -92275,7 +92579,7 @@
     },
     {
       "value": "FBI Raid Defense [🚨]",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Feed the Fire 🔥",
@@ -92358,6 +92662,10 @@
       "count": 1
     },
     {
+      "value": "Find The Noobs (253)",
+      "count": 1
+    },
+    {
       "value": "Find The Noobs (355)",
       "count": 1
     },
@@ -92415,7 +92723,7 @@
     },
     {
       "value": "Fisch🎄[FISCHMAS]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Fish an Anime RNG 🎲",
@@ -92423,11 +92731,11 @@
     },
     {
       "value": "Fish for Secret Animals!",
-      "count": 21
+      "count": 24
     },
     {
       "value": "Fish It! 🐟",
-      "count": 10
+      "count": 11
     },
     {
       "value": "FISH.OS",
@@ -92515,7 +92823,7 @@
     },
     {
       "value": "Fling Things and People",
-      "count": 143
+      "count": 147
     },
     {
       "value": "Flip a House! 🏠",
@@ -92575,7 +92883,7 @@
     },
     {
       "value": "Forsaken",
-      "count": 96
+      "count": 97
     },
     {
       "value": "Forsaken [INDEV]",
@@ -92583,7 +92891,7 @@
     },
     {
       "value": "Forsaken Combat",
-      "count": 2
+      "count": 3
     },
     {
       "value": "FORTLINE",
@@ -92703,11 +93011,11 @@
     },
     {
       "value": "Fust Survival [ALPHA TESTING LIVE]",
-      "count": 19
+      "count": 20
     },
     {
       "value": "FUT ⚽ [OPEN TESTING] 🔓",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Futuretops: Rework",
@@ -92887,7 +93195,7 @@
     },
     {
       "value": "Grapple People Simulator! 🌟",
-      "count": 2
+      "count": 3
     },
     {
       "value": "Grapple Sniper Arena",
@@ -92926,12 +93234,20 @@
       "count": 2
     },
     {
+      "value": "Grimoires Era [UPDATE 5!]",
+      "count": 1
+    },
+    {
       "value": "Ground War",
       "count": 10
     },
     {
       "value": "Grow a Chicken Fighter",
       "count": 13
+    },
+    {
+      "value": "Grow a Fruit to Fight!",
+      "count": 1
     },
     {
       "value": "Grow a Garden 2",
@@ -92955,7 +93271,7 @@
     },
     {
       "value": "Grow Wings!",
-      "count": 16
+      "count": 21
     },
     {
       "value": "Growblox",
@@ -93031,7 +93347,7 @@
     },
     {
       "value": "Haikyuu Legends",
-      "count": 31
+      "count": 32
     },
     {
       "value": "Haikyuu Legends ",
@@ -93043,7 +93359,7 @@
     },
     {
       "value": "Half Punch",
-      "count": 33
+      "count": 35
     },
     {
       "value": "Halloween Night",
@@ -93115,7 +93431,7 @@
     },
     {
       "value": "HEISTBLOX [FPS]",
-      "count": 2
+      "count": 4
     },
     {
       "value": "Helicity",
@@ -93139,7 +93455,7 @@
     },
     {
       "value": "HELMETCAM",
-      "count": 1
+      "count": 3
     },
     {
       "value": "Hero Legends [CLONES!]",
@@ -93151,7 +93467,7 @@
     },
     {
       "value": "Hide and Seek Extreme",
-      "count": 14
+      "count": 16
     },
     {
       "value": "HIDE FROM THE VILLAIN",
@@ -93222,6 +93538,10 @@
       "count": 1
     },
     {
+      "value": "Hook a Monster [WEEKLY UPDATES]",
+      "count": 1
+    },
+    {
       "value": "Hoopz [ANIME EVENT🔥⚡] (Basketball)",
       "count": 4
     },
@@ -93230,8 +93550,16 @@
       "count": 8
     },
     {
+      "value": "Horror One Block [GUNS]",
+      "count": 1
+    },
+    {
       "value": "Horror Stories [The Hob]",
       "count": 3
+    },
+    {
+      "value": "Horror Tycoon😱",
+      "count": 1
     },
     {
       "value": "Hot Potato 🥔💥",
@@ -93291,7 +93619,7 @@
     },
     {
       "value": "Huss For Eggs",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Huss Rooms | [Locust]",
@@ -93299,7 +93627,7 @@
     },
     {
       "value": "Huss Valley",
-      "count": 105
+      "count": 106
     },
     {
       "value": "Hutan [Voice Chat]",
@@ -93311,7 +93639,7 @@
     },
     {
       "value": "Hyper Realistic Ragdoll",
-      "count": 34
+      "count": 37
     },
     {
       "value": "Hypercam [UPDATE]",
@@ -93523,11 +93851,11 @@
     },
     {
       "value": "Jujutsu Shenanigans",
-      "count": 19
+      "count": 21
     },
     {
       "value": "Jujutsu Shenanigans [THROWABLES]",
-      "count": 64
+      "count": 67
     },
     {
       "value": "Jule's RNG",
@@ -93556,6 +93884,10 @@
     {
       "value": "Jump To Steal Phonks",
       "count": 4
+    },
+    {
+      "value": "Juragan Kosan",
+      "count": 1
     },
     {
       "value": "Jurassic Pixel",
@@ -93587,7 +93919,7 @@
     },
     {
       "value": "Kalye [BETA]",
-      "count": 5
+      "count": 7
     },
     {
       "value": "Kanom Tokyo",
@@ -93763,7 +94095,7 @@
     },
     {
       "value": "Laundry Simulator",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Lava Hook Hole [NEW MODE]",
@@ -93779,7 +94111,11 @@
     },
     {
       "value": "League Football [PRE-ALPHA]",
-      "count": 2
+      "count": 3
+    },
+    {
+      "value": "League of Legends: Wreck the Nexus",
+      "count": 1
     },
     {
       "value": "Legend Of Zominus RPG ⚔️",
@@ -93819,7 +94155,7 @@
     },
     {
       "value": "LifeTogether 🏠 RP",
-      "count": 6
+      "count": 7
     },
     {
       "value": "LifeTogether 🏠 RP [💃🏻 STEPS]",
@@ -93842,12 +94178,16 @@
       "count": 1
     },
     {
+      "value": "LILLA",
+      "count": 1
+    },
+    {
       "value": "limbus game",
       "count": 1
     },
     {
       "value": "LINE UP! Metro Tycoon",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Linglox",
@@ -93855,7 +94195,11 @@
     },
     {
       "value": "Link Start [BETA]",
-      "count": 7
+      "count": 9
+    },
+    {
+      "value": "Link Start [RELEASE!]",
+      "count": 3
     },
     {
       "value": "Livetopia 🏡 RP",
@@ -93967,7 +94311,7 @@
     },
     {
       "value": "Make a New Fruit",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Make a Server!",
@@ -94063,7 +94407,7 @@
     },
     {
       "value": "Mechs vs Kaiju's Ragdoll | [MAJOR UPDATE]",
-      "count": 3
+      "count": 4
     },
     {
       "value": "MEDIEVAL RTS [⚔️BIGGER ARMIES]",
@@ -94108,6 +94452,10 @@
     {
       "value": "Menara Ssampong",
       "count": 3
+    },
+    {
+      "value": "meowfishing [ICE LAKE]",
+      "count": 1
     },
     {
       "value": "Merge a Dino",
@@ -94159,7 +94507,7 @@
     },
     {
       "value": "MIC UP 🔊",
-      "count": 7
+      "count": 8
     },
     {
       "value": "Michael's Zombies",
@@ -94184,6 +94532,10 @@
     {
       "value": "Military Warfare Tycoon",
       "count": 1
+    },
+    {
+      "value": "Million Nails🔩",
+      "count": 2
     },
     {
       "value": "Mine a Planet [BETA 7]",
@@ -94283,7 +94635,7 @@
     },
     {
       "value": "MOUSE 🎃",
-      "count": 3
+      "count": 4
     },
     {
       "value": "MOUSE 🎄",
@@ -94319,7 +94671,7 @@
     },
     {
       "value": "Murder Arena [FPS]",
-      "count": 9
+      "count": 10
     },
     {
       "value": "Murder Duels",
@@ -94339,7 +94691,7 @@
     },
     {
       "value": "Murder Mystery 2",
-      "count": 99
+      "count": 100
     },
     {
       "value": "Murder Party",
@@ -94363,7 +94715,7 @@
     },
     {
       "value": "MVSD | Murderers VS Sheriffs Duels",
-      "count": 35
+      "count": 38
     },
     {
       "value": "MX WORLD",
@@ -94399,7 +94751,7 @@
     },
     {
       "value": "My Little Pony Card Opening",
-      "count": 1
+      "count": 2
     },
     {
       "value": "My Restaurant! 👨‍🍳",
@@ -94439,7 +94791,7 @@
     },
     {
       "value": "Name Them All",
-      "count": 15
+      "count": 17
     },
     {
       "value": "Napoleonic Wars",
@@ -94455,7 +94807,7 @@
     },
     {
       "value": "Natural Disaster Survival",
-      "count": 86
+      "count": 90
     },
     {
       "value": "Naval Warfare",
@@ -94487,7 +94839,7 @@
     },
     {
       "value": "NEMESIS [XMAS🎄]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "NERF ISLAND",
@@ -94534,6 +94886,14 @@
       "count": 1
     },
     {
+      "value": "Ninja Civilization [TAILED BEAST]",
+      "count": 1
+    },
+    {
+      "value": "Ninja Time [RELEASED]",
+      "count": 1
+    },
+    {
       "value": "Ninja Tycoon (v4.4)",
       "count": 1
     },
@@ -94566,8 +94926,16 @@
       "count": 1
     },
     {
+      "value": "NOT A PASSENGER [ANOMALY]",
+      "count": 1
+    },
+    {
       "value": "Notoriety: A PAYDAY® Experience",
       "count": 7
+    },
+    {
+      "value": "NOW RNG RollAttacks",
+      "count": 1
     },
     {
       "value": "Nuke a Planet",
@@ -94591,6 +94959,10 @@
     },
     {
       "value": "obby but you get tinier every stage",
+      "count": 2
+    },
+    {
+      "value": "obby but you shrink every stage",
       "count": 2
     },
     {
@@ -94631,7 +95003,7 @@
     },
     {
       "value": "Ohio.",
-      "count": 4
+      "count": 5
     },
     {
       "value": "Oil Empire🛢️",
@@ -94644,6 +95016,10 @@
     {
       "value": "Okishima:1336 [RELEASE]",
       "count": 3
+    },
+    {
+      "value": "Old FNTD (🎄Part 2🎄)",
+      "count": 1
     },
     {
       "value": "oMega Obby 🌟 725 Stages!",
@@ -94822,8 +95198,12 @@
       "count": 2
     },
     {
+      "value": "Patrol Sim",
+      "count": 1
+    },
+    {
       "value": "Patrol Sim 🚓",
-      "count": 2
+      "count": 5
     },
     {
       "value": "Peel a Potato",
@@ -94903,11 +95283,11 @@
     },
     {
       "value": "Phantom Forces",
-      "count": 31
+      "count": 32
     },
     {
       "value": "Phantom Forces PC",
-      "count": 13
+      "count": 14
     },
     {
       "value": "PHIGHTING! [BETA]",
@@ -94955,7 +95335,7 @@
     },
     {
       "value": "Piggy [THE HUNT]",
-      "count": 9
+      "count": 10
     },
     {
       "value": "Piggy Build Mode Concepts",
@@ -94987,7 +95367,7 @@
     },
     {
       "value": "Pistol Arena",
-      "count": 5
+      "count": 6
     },
     {
       "value": "Pistol Arena [UPD]",
@@ -95026,6 +95406,10 @@
       "count": 8
     },
     {
+      "value": "Pixel Odyssey [UPD 12]",
+      "count": 1
+    },
+    {
       "value": "Pixel Z [UPDATE!]",
       "count": 1
     },
@@ -95047,7 +95431,7 @@
     },
     {
       "value": "Play Chess!",
-      "count": 1
+      "count": 2
     },
     {
       "value": "please survive this race",
@@ -95131,7 +95515,7 @@
     },
     {
       "value": "PRIMAL: Evolved (BETA 1.01)",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Princess Tycoon",
@@ -95143,7 +95527,7 @@
     },
     {
       "value": "Prison Dodgeball",
-      "count": 5
+      "count": 6
     },
     {
       "value": "Prison Escape v2",
@@ -95155,7 +95539,7 @@
     },
     {
       "value": "Prison Life",
-      "count": 134
+      "count": 136
     },
     {
       "value": "Prison Life Legacy",
@@ -95223,7 +95607,7 @@
     },
     {
       "value": "Project: Afternight",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Prop Morph Tower",
@@ -95398,6 +95782,10 @@
       "count": 1
     },
     {
+      "value": "Ragdoll Tycoon",
+      "count": 1
+    },
+    {
       "value": "Ragdoll Wars!",
       "count": 1
     },
@@ -95416,6 +95804,10 @@
     {
       "value": "Raise A Catboy",
       "count": 2
+    },
+    {
+      "value": "raise a floppa",
+      "count": 1
     },
     {
       "value": "raise a floppa 2 ",
@@ -95527,7 +95919,7 @@
     },
     {
       "value": "Realistic Street Soccer",
-      "count": 8
+      "count": 9
     },
     {
       "value": "Rechargement urbain",
@@ -95707,7 +96099,7 @@
     },
     {
       "value": "RIVALS [❄️FREEZE RAY❄️]",
-      "count": 287
+      "count": 293
     },
     {
       "value": "RNG Fights",
@@ -95719,7 +96111,7 @@
     },
     {
       "value": "RO-CAM [1MILLIONVISITS]",
-      "count": 9
+      "count": 12
     },
     {
       "value": "RO-CAM [2 MILLION VISITS]",
@@ -95727,7 +96119,7 @@
     },
     {
       "value": "RO-CAM [NEW ZOMBIES MAP]",
-      "count": 6
+      "count": 7
     },
     {
       "value": "Road to 99 ⚽ Football Career [🎃 UPDATE]",
@@ -95735,7 +96127,7 @@
     },
     {
       "value": "Road to Area 51",
-      "count": 11
+      "count": 17
     },
     {
       "value": "Rob Mr Rich's Mansion Obby! (NEW READ DESC)",
@@ -95743,7 +96135,7 @@
     },
     {
       "value": "ROB RUSH",
-      "count": 18
+      "count": 31
     },
     {
       "value": "Roba un Latamrot",
@@ -95791,11 +96183,11 @@
     },
     {
       "value": "RoChess!",
-      "count": 96
+      "count": 109
     },
     {
       "value": "RoCitizens",
-      "count": 1
+      "count": 2
     },
     {
       "value": "RoCitizens 🎪",
@@ -95811,7 +96203,7 @@
     },
     {
       "value": "RoFront [World PvP]",
-      "count": 12
+      "count": 13
     },
     {
       "value": "Roll a Fisherman 🎣",
@@ -95836,6 +96228,10 @@
     {
       "value": "Roll Cases for Brainrots",
       "count": 2
+    },
+    {
+      "value": "Roll for Cars [🏎️]",
+      "count": 3
     },
     {
       "value": "Roll in a Cart",
@@ -95871,7 +96267,7 @@
     },
     {
       "value": "RoSiege [BETA]",
-      "count": 2
+      "count": 6
     },
     {
       "value": "rost alpha",
@@ -95907,7 +96303,7 @@
     },
     {
       "value": "Run a Christmas Tree Lot",
-      "count": 6
+      "count": 7
     },
     {
       "value": "Run a Motel ! [EXPAND]",
@@ -95919,7 +96315,7 @@
     },
     {
       "value": "Run a Restaurant! 👨🏻‍🍳",
-      "count": 2
+      "count": 3
     },
     {
       "value": "Run an Airline✈️",
@@ -95944,6 +96340,10 @@
     {
       "value": "RUSH [⛄]",
       "count": 3
+    },
+    {
+      "value": "RUSH [🎅NEW WEAPON]",
+      "count": 1
     },
     {
       "value": "Rusted (rework pvp zone)",
@@ -96039,7 +96439,7 @@
     },
     {
       "value": "SCORCHED EARTH 🔊 (beta)",
-      "count": 2
+      "count": 3
     },
     {
       "value": "SCP Demonstration",
@@ -96067,7 +96467,7 @@
     },
     {
       "value": "SCP: Roleplay",
-      "count": 21
+      "count": 23
     },
     {
       "value": "SCP: The Red Lake [🌵 UPDATE]",
@@ -96151,7 +96551,7 @@
     },
     {
       "value": "Sell Lemons 🍋",
-      "count": 24
+      "count": 25
     },
     {
       "value": "Semyth's Time Trial",
@@ -96226,6 +96626,10 @@
       "count": 5
     },
     {
+      "value": "Shinobi Origins [RELEASE]",
+      "count": 1
+    },
+    {
       "value": "Ship The Cargo 🚢",
       "count": 1
     },
@@ -96239,7 +96643,7 @@
     },
     {
       "value": "Shoot Arrows For Animals",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Shoot For Eggs",
@@ -96323,7 +96727,7 @@
     },
     {
       "value": "Slap Battles👏",
-      "count": 17
+      "count": 18
     },
     {
       "value": "Slap DUELS [🎉UPD!]",
@@ -96383,7 +96787,7 @@
     },
     {
       "value": "Snipe For Animals",
-      "count": 108
+      "count": 118
     },
     {
       "value": "SNIPER DUELS",
@@ -96415,7 +96819,7 @@
     },
     {
       "value": "Sol's RNG [RELEASE]",
-      "count": 5
+      "count": 6
     },
     {
       "value": "Sol's RNG x Ado",
@@ -96423,7 +96827,7 @@
     },
     {
       "value": "Solve The Cube",
-      "count": 5
+      "count": 6
     },
     {
       "value": "something evil will happen",
@@ -96615,7 +97019,7 @@
     },
     {
       "value": "STAY ALIVE",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Steal A Balut",
@@ -96791,7 +97195,7 @@
     },
     {
       "value": "Steal with Spider Arms🕷️",
-      "count": 5
+      "count": 6
     },
     {
       "value": "Steel Fighters",
@@ -96843,7 +97247,7 @@
     },
     {
       "value": "STRAFE [FPS]",
-      "count": 6
+      "count": 7
     },
     {
       "value": "STRAFE FPS",
@@ -96863,7 +97267,7 @@
     },
     {
       "value": "Strike Back [🔥Season 1]",
-      "count": 2
+      "count": 3
     },
     {
       "value": "Strike Back [🕯️S6]",
@@ -97047,7 +97451,7 @@
     },
     {
       "value": "Survive the Liminal Train",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Survive The Mafioso",
@@ -97122,6 +97526,10 @@
       "count": 1
     },
     {
+      "value": "Tame A CatBoy!",
+      "count": 1
+    },
+    {
       "value": "Tame An Animal 🐲",
       "count": 1
     },
@@ -97131,7 +97539,7 @@
     },
     {
       "value": "Tap Simulator REBORN",
-      "count": 2
+      "count": 3
     },
     {
       "value": "Tavern Town",
@@ -97195,7 +97603,7 @@
     },
     {
       "value": "THA BRONX 3🔪",
-      "count": 6
+      "count": 7
     },
     {
       "value": "THA BRONX🐍",
@@ -97243,7 +97651,7 @@
     },
     {
       "value": "The Chosen One",
-      "count": 41
+      "count": 43
     },
     {
       "value": "The Chosen One but i made it",
@@ -97303,11 +97711,11 @@
     },
     {
       "value": "The Forge [SKILLS]",
-      "count": 10
+      "count": 11
     },
     {
       "value": "The Forge [STRESS TEST]",
-      "count": 16
+      "count": 17
     },
     {
       "value": "The Great Build",
@@ -97399,7 +97807,7 @@
     },
     {
       "value": "The Strongest Battlegrounds",
-      "count": 118
+      "count": 124
     },
     {
       "value": "The Survival Game",
@@ -97411,7 +97819,7 @@
     },
     {
       "value": "The Tower",
-      "count": 1
+      "count": 2
     },
     {
       "value": "The Trials [PHASE 0]",
@@ -97426,6 +97834,10 @@
       "count": 1
     },
     {
+      "value": "The W",
+      "count": 1
+    },
+    {
       "value": "The Walking Dead Online",
       "count": 11
     },
@@ -97435,7 +97847,7 @@
     },
     {
       "value": "The Wild West",
-      "count": 9
+      "count": 10
     },
     {
       "value": "The Wild West 🎃",
@@ -97446,8 +97858,12 @@
       "count": 2
     },
     {
-      "value": "Think Fast! Word Duel",
+      "value": "There is an Exit [MAZE 2]",
       "count": 1
+    },
+    {
+      "value": "Think Fast! Word Duel",
+      "count": 9
     },
     {
       "value": "Throw A Car",
@@ -97475,7 +97891,7 @@
     },
     {
       "value": "Throw An Egg Into Space",
-      "count": 47
+      "count": 58
     },
     {
       "value": "Throw Bait For Animals",
@@ -97491,11 +97907,15 @@
     },
     {
       "value": "Throw Food For Animals",
-      "count": 108
+      "count": 109
     },
     {
       "value": "Throw Food For Clowns",
       "count": 2
+    },
+    {
+      "value": "Throw Food For Mobs!",
+      "count": 1
     },
     {
       "value": "Throw Food For Spooky Animals",
@@ -97519,7 +97939,7 @@
     },
     {
       "value": "Timebomb Duels [Alpha]",
-      "count": 26
+      "count": 27
     },
     {
       "value": "TIMELESS",
@@ -97639,7 +98059,7 @@
     },
     {
       "value": "Track and Huss ⚡",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Trade Hangout",
@@ -97730,6 +98150,14 @@
       "count": 1
     },
     {
+      "value": "TROLL Hug Glass Bridge",
+      "count": 1
+    },
+    {
+      "value": "TROLL Hug Stairs",
+      "count": 1
+    },
+    {
       "value": "TROLL Hug Tower",
       "count": 16
     },
@@ -97783,7 +98211,7 @@
     },
     {
       "value": "TTK Testing [INFECTED]",
-      "count": 4
+      "count": 5
     },
     {
       "value": "TTK Testing [PUMP]",
@@ -97807,7 +98235,7 @@
     },
     {
       "value": "Turbo Soccer : Beta 1.0 - Car Soccer",
-      "count": 12
+      "count": 14
     },
     {
       "value": "Turbo Soccer [BETA]",
@@ -97815,7 +98243,7 @@
     },
     {
       "value": "Turbo Soccer ⚽ [Season 1]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Turkish Soldier Game ",
@@ -97863,7 +98291,7 @@
     },
     {
       "value": "Ultimate Battlegrounds",
-      "count": 6
+      "count": 7
     },
     {
       "value": "Ultimate Mining Tycoon",
@@ -97927,7 +98355,7 @@
     },
     {
       "value": "Universal Piano Hub [Practice!]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Universal Roblox",
@@ -97935,11 +98363,11 @@
     },
     {
       "value": "Universal Script",
-      "count": 516
+      "count": 549
     },
     {
       "value": "Universal Script 📌",
-      "count": 3187
+      "count": 3260
     },
     {
       "value": "Unknown Simulator [UPD 4]",
@@ -98004,6 +98432,10 @@
     {
       "value": "Untitled Wheelie Game (🚔)",
       "count": 3
+    },
+    {
+      "value": "UPD | Mallard Creek",
+      "count": 1
     },
     {
       "value": "Uproot 🌱 [❄️]",
@@ -98082,6 +98514,10 @@
       "count": 1
     },
     {
+      "value": "VERSUS",
+      "count": 6
+    },
+    {
       "value": "Vesteria",
       "count": 1
     },
@@ -98099,7 +98535,7 @@
     },
     {
       "value": "Violence District",
-      "count": 63
+      "count": 66
     },
     {
       "value": "Virtual Football [🔓 OPEN TESTING]",
@@ -98115,7 +98551,7 @@
     },
     {
       "value": "Volley Bomb",
-      "count": 32
+      "count": 33
     },
     {
       "value": "Volleyball 4.2",
@@ -98155,7 +98591,7 @@
     },
     {
       "value": "Voxel Wars",
-      "count": 51
+      "count": 60
     },
     {
       "value": "Voxels",
@@ -98190,6 +98626,10 @@
       "count": 12
     },
     {
+      "value": "walk 127,836 studs for a burger 🍔",
+      "count": 1
+    },
+    {
       "value": "Wall Hop Battles",
       "count": 1
     },
@@ -98199,7 +98639,7 @@
     },
     {
       "value": "Wanted",
-      "count": 5
+      "count": 6
     },
     {
       "value": "Wanted [🎃UPDATE]",
@@ -98211,7 +98651,7 @@
     },
     {
       "value": "War Shenanigans [KAMIKAZE FPV DRONE]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "War Simulator",
@@ -98259,7 +98699,7 @@
     },
     {
       "value": "Weak Legacy 2 [RELEASE🎉 ]",
-      "count": 3
+      "count": 4
     },
     {
       "value": "Weak Legacy 2 [Stone Breathing]",
@@ -98311,7 +98751,7 @@
     },
     {
       "value": "Westbound",
-      "count": 14
+      "count": 15
     },
     {
       "value": "What If Disasters",
@@ -98415,7 +98855,7 @@
     },
     {
       "value": "worm cave",
-      "count": 2
+      "count": 3
     },
     {
       "value": "worm cave 🎃 (UPD 13)",
@@ -98491,7 +98931,7 @@
     },
     {
       "value": "Zee [MACRO!]",
-      "count": 1
+      "count": 2
     },
     {
       "value": "Zero Line [FPV DRONE KAMIKAZE]",
@@ -98511,7 +98951,7 @@
     },
     {
       "value": "Zombie Rush Survival 🧟‍♂️",
-      "count": 6
+      "count": 7
     },
     {
       "value": "Zombie Stories",
@@ -98623,7 +99063,7 @@
     },
     {
       "value": "คนใต้เนทีฟ - Native Southerner [เปิดแล้ว!]",
-      "count": 2
+      "count": 3
     }
   ],
   "environments": [
@@ -98645,11 +99085,11 @@
     },
     {
       "value": "browser",
-      "count": 6028
+      "count": 6432
     },
     {
       "value": "client",
-      "count": 25691
+      "count": 26386
     },
     {
       "value": "external",
@@ -98729,11 +99169,11 @@
     },
     {
       "value": "server",
-      "count": 6304
+      "count": 6307
     },
     {
       "value": "source",
-      "count": 24168
+      "count": 25295
     },
     {
       "value": "standalone",
@@ -98767,7 +99207,7 @@
     },
     {
       "value": "source-linked",
-      "count": 54308
+      "count": 55842
     },
     {
       "value": "syntax-only",
@@ -98775,7 +99215,7 @@
     },
     {
       "value": "unverified",
-      "count": 23722
+      "count": 24417
     }
   ]
 }
