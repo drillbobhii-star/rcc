@@ -1,6 +1,6 @@
 /* Graphite surfaces and a static white mark; alternate saved themes remain available. */
-:root{--bg:#090909;--surface:#181818;--accent:#fff;--text:#f5f5f5;--muted:#b8b8b8}
-body[data-ui="black"]{--muted:#b8b8b8;--border-glass:#ffffff24;background:#090909;color:#f5f5f5;color-scheme:dark}
+:root{--bg:#090909;--surface:#181818;--accent:#b7d9ef;--text:#f5f8fc;--muted:#b8c6d7}
+body[data-ui="black"]{--muted:#b8c6d7;--border-glass:#b7d9ef2b;background:#090909;color:#f5f5f5;color-scheme:dark}
 body[data-ui="black"] .main{background:transparent}
 body[data-ui="black"] :is(.sidebar,header,.card,.catalog-tools,.personalization,.modal-box,.discord-panel,.code-preview,.language-panel){background:color-mix(in srgb,#181818 var(--surface-opacity,78%),transparent);border-color:var(--border-glass)}
 body[data-ui="black"] :is(.blob,.glass-ripple){background:#fff;opacity:.025}
