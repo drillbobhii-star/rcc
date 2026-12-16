@@ -240,16 +240,7 @@
     let payload;
     try { payload = await response.json(); }
     catch { throw new Error('El servidor de RCC AI devolvió una respuesta inválida.'); }
-    if (!response.ok) {
-      if (payload?.diagnostic) {
-        // Safe categorical metadata only; never log prompts, provider URLs or secrets.
-        console.error('[RCC AI] Provider diagnostic', {
-          code: payload.code || null,
-          diagnostic: payload.diagnostic
-        });
-      }
-      throw new Error(payload?.error || 'No se pudo responder en este momento.');
-    }
+    if (!response.ok) throw new Error(payload?.error || 'No se pudo responder en este momento.');
 
     const message = payload?.message;
     if (!message || message.role !== 'assistant') throw new Error('El motor de IA no devolvió un mensaje válido.');
