@@ -1,14 +1,34 @@
 /* RCC Motion — animaciones ligeras para la interfaz principal.
    Solo transforma y cambia opacidad; no anima filtros ni fondos pesados. */
 
-body.rcc-neo-ui .glass-background {
-  opacity: .18;
+/* A single static branded watermark: no pointer listeners, particles or blur filters. */
+body.rcc-neo-ui .rcc-watermark-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
   pointer-events: none;
+  opacity: .18;
 }
 
-body.rcc-neo-ui .glass-background .bg-text {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-weight: 900;
+body.rcc-neo-ui .rcc-watermark-text {
+  position: absolute;
+  top: 40%;
+  left: 57%;
+  display: block;
+  color: transparent;
+  background: linear-gradient(135deg,
+    color-mix(in srgb,var(--accent) 28%,transparent),
+    color-mix(in srgb,var(--accent-secondary) 18%,transparent) 52%,
+    color-mix(in srgb,var(--accent) 12%,transparent)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-stroke: 1px color-mix(in srgb,var(--accent) 24%,transparent);
+  font: 900 clamp(170px,36vw,620px)/.85 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing: -.09em;
+  white-space: nowrap;
   user-select: none;
 }
 
@@ -189,14 +209,13 @@ body.motion-paused .code-preview-foot span:last-child {
 }
 
 @media (max-width: 900px) {
-  body.rcc-neo-ui .glass-background {
+  body.rcc-neo-ui .rcc-watermark-stage {
     opacity: .12;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.rcc-neo-ui .glass-background,
-  body.rcc-neo-ui .glass-background *,
+  body.rcc-neo-ui .rcc-watermark-text,
   body.rcc-neo-ui .hero-copy > .eyebrow,
   body.rcc-neo-ui #heroTitle,
   body.rcc-neo-ui #heroSubtitle,
@@ -236,7 +255,7 @@ body.motion-paused .code-preview-foot span:last-child {
 /* RCC Glass motion refinement — layered only inside existing surfaces. */
 
 /* El wordmark de fondo respira y rota muy suavemente, sin filtros animados. */
-body.rcc-neo-ui .glass-background .bg-text {
+body.rcc-neo-ui .rcc-watermark-text {
   animation: rcc-motion-glass-logo 34s cubic-bezier(.45,0,.35,1) infinite;
   transform-origin: center;
 }
@@ -261,7 +280,7 @@ body.rcc-neo-ui .glass-background .bg-text {
 ::view-transition-new(root) {
   animation: rcc-view-zoom-in .38s cubic-bezier(.2,.75,.2,1) both;
 }
-body.rcc-view-transition-running .glass-background *,
+body.rcc-view-transition-running .rcc-watermark-text,
 body.rcc-view-transition-running .hero-copy *,
 body.rcc-view-transition-running .code-preview *,
 body.rcc-view-transition-running .motion-feature,
@@ -487,7 +506,7 @@ body.rcc-neo-ui :is(button,.btn):focus-visible {
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none !important; }
-  body.rcc-neo-ui .glass-background .bg-text,
+  body.rcc-neo-ui .rcc-watermark-text,
   body.rcc-neo-ui #scripts.rcc-section-refresh,
   .rcc-neo-welcome-card,
   .rcc-neo-welcome-card section:not([hidden]),
@@ -497,5 +516,14 @@ body.rcc-neo-ui :is(button,.btn):focus-visible {
   body.rcc-neo-ui :is(button,.btn),
   .rcc-neo-points > div {
     transition: none !important;
+  }
+}
+
+
+@media(max-width:600px) {
+  body.rcc-neo-ui .rcc-watermark-text {
+    top: 43%;
+    left: 48%;
+    font-size: 56vw;
   }
 }
