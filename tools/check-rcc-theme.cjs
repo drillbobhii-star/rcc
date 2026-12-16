@@ -8,6 +8,8 @@ const personalization = read('../assets/personalization.js');
 const neo = read('../assets/rcc-neo.css');
 const forge = read('../assets/rcc-forge.css');
 const studio = read('../assets/studio.css');
+const graphite = read('../assets/graphite-studio.css');
+const scrollGlass = read('../assets/scroll-glass.js');
 
 const themePresetNames = [...personalization.matchAll(/^      ([a-z]+):\{/gm)].map(match => match[1]);
 
@@ -46,7 +48,27 @@ assert.doesNotMatch(html, /body\.(?:sky|blue|black|orange|monochrome|android|hyp
 assert.doesNotMatch(html, /class="glass-background"|id="glassBackground"|class="blob blob[12]"/,
   'The animated background DOM must be removed.');
 assert.doesNotMatch(html, /assets\/(?:interactive-glass|rcc-performance|rcc-reduced-effects)\.(?:css|js)/,
-  'The cursor-effect and scroll-blur layers must not be loaded.');
+  'The old cursor-effect and broad performance layers must stay disabled.');
+assert.match(html, /assets\/scroll-glass\.js\?v=1/,
+  'The lightweight, dedicated scroll-glass controller must be loaded.');
+assert.match(scrollGlass, /window\.addEventListener\('scroll',\s*scheduleUpdate,\s*\{\s*passive:\s*true\s*\}\)/,
+  'Scroll tracking must use a passive listener.');
+assert.match(scrollGlass, /requestAnimationFrame\(updateScrollState\)/,
+  'Scroll updates must be coalesced to one animation frame.');
+assert.match(scrollGlass, /classList\.toggle\('rcc-page-scrolled'/,
+  'Scroll state must only toggle a root class.');
+assert.match(graphite, /position:\s*sticky/,
+  'The top header must remain in flow while sticking at the top.');
+assert.match(graphite, /html\.rcc-page-scrolled body\[data-rcc-layout="forge"\] header/,
+  'The header must receive the stronger glass material while scrolled.');
+assert.match(graphite, /prefers-reduced-motion:\s*reduce/,
+  'Scroll transitions must respect reduced-motion preferences.');
+assert.match(graphite, /prefers-reduced-transparency:\s*reduce/,
+  'Scroll blur must respect reduced-transparency preferences.');
+assert.doesNotMatch(graphite, /transition:[^}]*backdrop-filter/s,
+  'Backdrop blur must switch states without an expensive animated filter interpolation.');
+assert.doesNotMatch(graphite, /#scripts\s*>\s*\.card\s*\{[^}]*backdrop-filter\s*:/s,
+  'Script cards must not receive backdrop blur.');
 assert.doesNotMatch(html, /assets\/rcc-(?:neo|forge)\.css/,
   'The previous overlay layout stylesheets must not be loaded.');
 assert.match(html, /class="rcc-performance-note"/, 'The RCC performance note must remain visible.');
