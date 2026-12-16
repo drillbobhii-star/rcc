@@ -76,7 +76,7 @@ export async function requestRccAiProvider(
     }
 
     const reader = response.body?.getReader();
-    if (!reader) return { payload: null, status: 502 };
+    if (!reader) return { payload: null, status: 502, failure: "invalid_upstream_response" };
 
     const chunks: Uint8Array[] = [];
     let total = 0;
@@ -88,7 +88,7 @@ export async function requestRccAiProvider(
         total += value.byteLength;
         if (total > MAX_RESPONSE_LENGTH) {
           await reader.cancel();
-          return { payload: null, status: 502 };
+          return { payload: null, status: 502, failure: "response_too_large" };
         }
         chunks.push(value);
       }
@@ -107,11 +107,11 @@ export async function requestRccAiProvider(
     try {
       payload = JSON.parse(new TextDecoder().decode(bytes)) as ProviderPayload;
     } catch {
-      return { payload: null, status: 502 };
+      return { payload: null, status: 502, failure: "invalid_upstream_response" };
     }
 
     const message = payload?.choices?.[0]?.message;
-    if (!message || message.role !== "assistant") return { payload: null, status: 502 };
+    if (!message || message.role !== "assistant") return { payload: null, status: 502, failure: "invalid_upstream_response" };
     return { payload, status: response.status };
   } catch (error) {
     // Keep diagnostics categorical: never return upstream URLs, response bodies,
