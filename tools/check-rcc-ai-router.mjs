@@ -26,3 +26,10 @@ assert.match(api, /workersAiRequested \? null : resolveRccAiGateway/);
 assert.ok(api.indexOf("rcc_consume_ai_quota_once") < api.indexOf("await requestRccAiProviders"));
 
 console.log("RCC AI free-provider router checks passed.");
+
+assert.match(api, /No eligible provider route/);
+assert.match(api, /AI_PROVIDER_NOT_CONFIGURED/);
+assert.match(api, /providerId,/);
+assert.match(api, /AI_PROVIDER_AUTH_FAILED/);
+assert.match(api, /AI_PROVIDER_RATE_LIMITED/);
+assert.match(api, /providerStatus/);

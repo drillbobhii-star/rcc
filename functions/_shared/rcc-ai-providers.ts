@@ -109,6 +109,59 @@ export function resolveRccAiProviderRegistry(
   return providers.sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
 }
 
+
+/**
+ * Safe configuration diagnostics for server logs.
+ * Reports only presence/eligibility flags; never returns keys or endpoint values.
+ */
+export function inspectRccAiProviderConfiguration(
+  env: Record<string, string | undefined>
+): Array<{
+  id: string;
+  tier: string;
+  enabled: boolean;
+  endpointConfigured: boolean;
+  apiKeyConfigured: boolean;
+  modelConfigured: boolean;
+  eligible: boolean;
+  reason: "ready" | "unsupported_tier" | "disabled" | "invalid_endpoint" | "missing_key" | "missing_model";
+}> {
+  const ids = (env.RCC_AI_PROVIDER_IDS || "")
+    .split(",")
+    .map(id => id.trim().toLowerCase())
+    .filter((id, index, all) => Boolean(id) && all.indexOf(id) === index)
+    .filter(id => PROVIDER_ID.test(id))
+    .slice(0, MAX_PROVIDERS);
+
+  return ids.map(id => {
+    const prefix = "RCC_AI_PROVIDER_" + id.toUpperCase().replace(/-/g, "_");
+    const tier = env[prefix + "_TIER"] || "unknown";
+    const enabled = env[prefix + "_ENABLED"] === "true";
+    const endpointConfigured = Boolean(normalizeRccAiProviderEndpoint(env[prefix + "_URL"] || ""));
+    const apiKeyConfigured = Boolean(env[prefix + "_KEY"]?.trim());
+    const modelConfigured = Boolean(env[prefix + "_MODEL"]?.trim());
+    let reason: "ready" | "unsupported_tier" | "disabled" | "invalid_endpoint" | "missing_key" | "missing_model" = "ready";
+
+    if (tier !== "free" && tier !== "free_limited") reason = "unsupported_tier";
+    else if (!enabled) reason = "disabled";
+    else if (!endpointConfigured) reason = "invalid_endpoint";
+    else if (!apiKeyConfigured) reason = "missing_key";
+    else if (!modelConfigured) reason = "missing_model";
+
+    return {
+      id,
+      tier,
+      enabled,
+      endpointConfigured,
+      apiKeyConfigured,
+      modelConfigured,
+      eligible: reason === "ready",
+      reason
+    };
+  });
+}
+
+
 /** Return a safe public status; never expose endpoints, model keys or secrets. */
 export function summarizeRccAiProviderRegistry(providers: RccAiProvider[]): Array<{
   id: string;

@@ -1,6 +1,6 @@
 import { json, supabaseRequest, type SupabaseEnv } from "../_shared/supabase";
 import { requestRccAiGateway, resolveRccAiGateway, rccAiGatewayTimeout } from "../_shared/rcc-ai-engine";
-import { resolveRccAiProviderRegistry } from "../_shared/rcc-ai-providers";
+import { inspectRccAiProviderConfiguration, resolveRccAiProviderRegistry } from "../_shared/rcc-ai-providers";
 import { requestRccAiProviders } from "../_shared/rcc-ai-router";
 import { requestRccAiWorkersAi } from "../_shared/rcc-ai-workers";
 
@@ -325,7 +325,19 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const hasRoute = workersAiReady || (providerIdsConfigured && providers.length > 0) ||
     (!providerIdsConfigured && !workersAiRequested && Boolean(gateway));
   if (!hasRoute) {
-    return reply({ error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente." }, 503);
+    const providerDiagnostics = inspectRccAiProviderConfiguration(env);
+    console.error("[RCC AI] No eligible provider route.", JSON.stringify({
+      providerIdsConfigured,
+      providers: providerDiagnostics,
+      workersAiRequested,
+      workersAiBindingPresent: Boolean(env.AI),
+      workersAiModelConfigured: Boolean(env.RCC_AI_WORKERS_MODEL?.trim()),
+      legacyGatewayConfigured: Boolean(gateway)
+    }));
+    return reply({
+      error: "RCC AI no tiene un proveedor gratuito válido configurado. La configuración necesita revisión.",
+      code: "AI_PROVIDER_NOT_CONFIGURED"
+    }, 503);
   }
   const gatewayTimeout = rccAiGatewayTimeout(env);
 
@@ -420,10 +432,33 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     }
 
     if (!routed.payload) {
-      console.error("[RCC AI] Provider request failed.", "status", routed.status || 503);
+      const providerStatus = routed.status || 503;
+      const providerId = "providerId" in routed ? routed.providerId : null;
+      const attempts = "attempts" in routed ? routed.attempts : 1;
+      console.error("[RCC AI] Provider request failed.", JSON.stringify({
+        providerId,
+        status: providerStatus,
+        attempts
+      }));
+
+      let errorMessage = "El proveedor de RCC AI no está disponible temporalmente. Inténtalo más tarde.";
+      let errorCode = "AI_PROVIDER_UNAVAILABLE";
+      if (providerStatus === 401 || providerStatus === 403) {
+        errorMessage = "El proveedor de RCC AI rechazó la autenticación. La configuración de acceso necesita revisión.";
+        errorCode = "AI_PROVIDER_AUTH_FAILED";
+      } else if (providerStatus === 400 || providerStatus === 404 || providerStatus === 422) {
+        errorMessage = "El proveedor de RCC AI rechazó el modelo o el formato de la solicitud. La configuración necesita revisión.";
+        errorCode = "AI_PROVIDER_REQUEST_REJECTED";
+      } else if (providerStatus === 429) {
+        errorMessage = "El proveedor de RCC AI alcanzó su límite temporal. Inténtalo más tarde.";
+        errorCode = "AI_PROVIDER_RATE_LIMITED";
+      }
+
       return reply({
-        error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente."
-      }, routed.status === 400 ? 400 : 503);
+        error: errorMessage,
+        code: errorCode,
+        providerStatus
+      }, 503);
     }
 
     const payload = routed.payload;
