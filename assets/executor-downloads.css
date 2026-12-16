@@ -18,3 +18,50 @@
 .executor-confirm-actions #executorProceed{min-width:165px}
 .executor-confirm-actions #executorProceed:disabled{opacity:.45;cursor:wait}
 @media(max-width:420px){.executor-ad-slot{margin:14px auto;padding:8px}.executor-ad-frame{width:100%}}
+
+
+/* Apertura y cierre del panel: desplazamiento corto, sin capas ni filtros animados. */
+.executor-drawer {
+  opacity: 0;
+  transform: translate3d(24px, 0, 0) scale(.985);
+  transition:
+    opacity .22s ease,
+    transform .3s cubic-bezier(.2,.75,.2,1),
+    display .3s allow-discrete,
+    overlay .3s allow-discrete;
+}
+
+.executor-drawer[open] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@starting-style {
+  .executor-drawer[open] {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(.985);
+  }
+}
+
+.executor-drawer::backdrop {
+  background: rgb(16 24 32 / 0%);
+  transition: background .24s ease, display .3s allow-discrete, overlay .3s allow-discrete;
+}
+
+.executor-drawer[open]::backdrop {
+  background: #10182088;
+}
+
+@starting-style {
+  .executor-drawer[open]::backdrop {
+    background: rgb(16 24 32 / 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .executor-drawer,
+  .executor-drawer::backdrop {
+    transition: none !important;
+    transform: none !important;
+  }
+}
