@@ -303,6 +303,29 @@ async function verifyActor(request: Request, env: Env): Promise<{ id: string } |
   }
 }
 
+async function refundFailedRequestQuota(env: Env, userId: string, requestId: string): Promise<void> {
+  try {
+    const result = await supabaseRequest<{ refunded?: boolean; used?: number; globalUsed?: number }>(
+      env,
+      "rpc/rcc_refund_ai_quota_once",
+      {
+        method: "POST",
+        body: JSON.stringify({ p_user_id: userId, p_request_id: requestId })
+      }
+    );
+    if (result?.refunded === true) {
+      console.warn("[RCC AI] Failed request quota refunded.", JSON.stringify({
+        used: typeof result.used === "number" ? result.used : null,
+        globalUsed: typeof result.globalUsed === "number" ? result.globalUsed : null
+      }));
+    } else {
+      console.info("[RCC AI] Failed request had no refundable quota.", JSON.stringify({ refunded: false }));
+    }
+  } catch (error) {
+    console.error("[RCC AI] Failed request quota refund unavailable.", error instanceof Error ? error.name : "unknown");
+  }
+}
+
 export async function onRequestPost({ request, env }: { request: Request; env: Env }) {
   const url = new URL(request.url);
   if (request.headers.get("origin") !== url.origin) return reply({ error: "Origen no permitido." }, 403);
@@ -432,6 +455,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     }
 
     if (!routed.payload) {
+      await refundFailedRequestQuota(env, actor.id, requestId);
       const providerStatus = routed.status || 503;
       const providerId = "providerId" in routed ? routed.providerId : null;
       const attempts = "attempts" in routed ? routed.attempts : 1;
@@ -514,6 +538,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       }
     });
   } catch (error) {
+    await refundFailedRequestQuota(env, actor.id, requestId);
     console.error("[RCC AI] Provider request failed.", error instanceof Error ? error.name : "unknown");
     return reply({ error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente." }, 503);
   }
