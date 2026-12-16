@@ -17,7 +17,12 @@ assert.doesNotMatch(router, /console\.(log|info).*requestBody|console\.(log|info
 assert.match(api, /RCC_AI_PROVIDER_IDS/);
 assert.match(api, /resolveRccAiProviderRegistry/);
 assert.match(api, /requestRccAiProviders/);
-assert.match(api, /workersAiRequested = env\.RCC_AI_WORKERS_AI_ENABLED === "true"/);\nassert.match(api, /workersAiReady = workersAiRequested && Boolean\(env\.AI\)/);\nassert.match(api, /providerIdsConfigured && providers\.length > 0/);\nassert.match(api, /!providerIdsConfigured && !workersAiRequested && Boolean\(gateway\)/);\nassert.match(api, /if \(!hasRoute\)/);\nassert.match(api, /workersAiRequested \? null : resolveRccAiGateway/);
+assert.match(api, /workersAiRequested = env\.RCC_AI_WORKERS_AI_ENABLED === "true"/);
+assert.match(api, /workersAiReady = workersAiRequested && Boolean\(env\.AI\)/);
+assert.match(api, /providerIdsConfigured && providers\.length > 0/);
+assert.match(api, /!providerIdsConfigured && !workersAiRequested && Boolean\(gateway\)/);
+assert.match(api, /if \(!hasRoute\)/);
+assert.match(api, /workersAiRequested \? null : resolveRccAiGateway/);
 assert.ok(api.indexOf("rcc_consume_ai_quota_once") < api.indexOf("await requestRccAiProviders"));
 
 console.log("RCC AI free-provider router checks passed.");
