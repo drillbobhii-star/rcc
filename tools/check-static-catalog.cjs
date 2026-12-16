@@ -33,6 +33,10 @@ assert(indexManifest.parts.every(part=>part.bytes<=MAX_INDEX_PART_BYTES),'Compac
 assert.equal(manifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
 assert.equal(indexManifest.initial.count+indexManifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
 assert.equal(indexManifest.facets.stats.total,catalog.length);
+const deviceFacetCounts=new Map(indexManifest.facets.devices.map(entry=>[entry.value,entry.count]));
+assert.equal(indexManifest.facets.stats.pc,(deviceFacetCounts.get('pc')||0)+(deviceFacetCounts.get('both')||0),'PC total must include explicitly dual-device entries');
+assert.equal(indexManifest.facets.stats.mobile,(deviceFacetCounts.get('mobile')||0)+(deviceFacetCounts.get('both')||0),'Mobile total must include explicitly dual-device entries');
+assert.equal((deviceFacetCounts.get('unknown')||0)+(deviceFacetCounts.get('pc')||0)+(deviceFacetCounts.get('mobile')||0)+(deviceFacetCounts.get('both')||0),catalog.length,'Every catalog record must have a transparent device bucket');
 assert.equal(catalog.filter(row=>typeof row.code==='string').length,manifest.content_total);
 const ids=JSON.parse(fs.readFileSync(path.join(root,'functions/api/lib/catalog-ids.json'),'utf8'));
 assert.deepEqual(catalog.map(row=>row.id),ids);
@@ -45,6 +49,15 @@ for(const file of files){
 }
 const source=fs.readFileSync(path.join(root,'assets/catalog-loader.js'),'utf8');
 const pageSource=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.match(pageSource,/id="statUnknown"/,'The homepage must disclose records without device information');
+assert.match(pageSource,/id="statBoth"/,'The homepage must disclose overlapping PC and mobile counts');
+assert.match(pageSource,/catalogFacetCount\('devices','unknown'\)/,'Unknown device count must come from the generated facets');
+assert.match(pageSource,/catalogFacetCount\('devices','both'\)/,'Dual-device count must come from the generated facets');
+assert.match(pageSource,/id="statPC"[\s\S]*?<small>Solo PC<\/small>/,'PC-only records must have a separate counter');
+assert.match(pageSource,/id="statMobile"[\s\S]*?<small>Solo móvil<\/small>/,'Mobile-only records must have a separate counter');
+assert.match(pageSource,/id="statBoth"[\s\S]*?<small>PC y móvil<\/small>/,'Dual-device records must have a separate, non-overlapping counter');
+assert.match(pageSource,/id="statPC"[\s\S]*?device==='pc'/,'The PC-only counter must exclude dual-device records');
+assert.match(pageSource,/id="statMobile"[\s\S]*?device==='mobile'/,'The mobile-only counter must exclude dual-device records');
 const imageSource=fs.readFileSync(path.join(root,'assets/game-reference.js'),'utf8');
 assert.match(source,/safeThumbnailUrl/,'The progressive loader must sanitize compact thumbnail URLs');
 assert.match(imageSource,/script\.thumbnail_url/,'Game reference cards must use the compact thumbnail URL');
