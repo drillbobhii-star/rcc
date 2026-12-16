@@ -5,6 +5,7 @@ const {execFileSync}=require('node:child_process');
 const store=require('./catalog-store.cjs');
 const {readCatalog,writeCatalog,MAX_PART_BYTES,MAX_CONTENT_PART_BYTES,MAX_INDEX_PART_BYTES}=store;
 const root=path.resolve(__dirname,'..');
+const publishedIndexManifest=JSON.parse(fs.readFileSync(path.join(root,'catalog-index.json'),'utf8'));
 
 // Regenerate the derived index and small metadata shards in the test workspace.
 // This is the same deterministic step run by the catalog migration workflow.
@@ -34,8 +35,10 @@ assert.equal(manifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length)
 assert.equal(indexManifest.initial.count+indexManifest.parts.reduce((sum,part)=>sum+part.count,0),catalog.length);
 assert.equal(indexManifest.facets.stats.total,catalog.length);
 const expectedStudioTabCount=expectedLoaded.filter(row=>row.platform==='roblox'&&row.catalog_section!=='games').length;
+assert.equal(publishedIndexManifest.facets.tabs.find(entry=>entry.value==='studio')?.count,expectedStudioTabCount,
+  'Published index must report the exact Roblox Studio filter count: expected '+expectedStudioTabCount);
 assert.equal(indexManifest.facets.tabs.find(entry=>entry.value==='studio')?.count,expectedStudioTabCount,
-  'Roblox Studio tab count must match the exact filter used by the page');
+  'Generated Roblox Studio tab count must match the exact filter used by the page');
 const deviceFacetCounts=new Map(indexManifest.facets.devices.map(entry=>[entry.value,entry.count]));
 assert.equal(indexManifest.facets.stats.pc,(deviceFacetCounts.get('pc')||0)+(deviceFacetCounts.get('both')||0),'PC total must include explicitly dual-device entries');
 assert.equal(indexManifest.facets.stats.mobile,(deviceFacetCounts.get('mobile')||0)+(deviceFacetCounts.get('both')||0),'Mobile total must include explicitly dual-device entries');
