@@ -38,7 +38,7 @@ assert.match(api, /upstreamCode/);
 assert.match(api, /failedRoutingStep/);
 assert.match(api, /retryAfterSeconds/);
 
-const quotaRefundMigration = await readFile(new URL("../supabase/migrations/20261216000100_rcc_ai_refund_failed_quota.sql", import.meta.url), "utf8");
+const quotaRefundMigration = await readFile(new URL("../supabase/migrations/20261216211404_rcc_ai_refund_failed_quota.sql", import.meta.url), "utf8");
 assert.match(api, /async function refundFailedRequestQuota/);
 assert.match(api, /if \(!routed\.payload\) \{\s*await refundFailedRequestQuota\(env, actor\.id, requestId\);/);
 assert.match(api, /catch \(error\) \{\s*await refundFailedRequestQuota\(env, actor\.id, requestId\);/);
