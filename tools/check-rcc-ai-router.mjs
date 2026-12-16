@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const router = await readFile(new URL("../functions/_shared/rcc-ai-router.ts", import.meta.url), "utf8");
+const api = await readFile(new URL("../functions/api/rcc-ai.ts", import.meta.url), "utf8");
+
+assert.match(router, /MAX_PROVIDER_ATTEMPTS = 3/);
+assert.match(router, /status === 408/);
+assert.match(router, /status === 425/);
+assert.match(router, /status === 429/);
+assert.match(router, /status >= 500 && status <= 599/);
+assert.match(router, /\.slice\(0, MAX_PROVIDER_ATTEMPTS\)/);
+assert.match(router, /provider\.tier === "free" \|\| provider\.tier === "free_limited"/);
+assert.doesNotMatch(router, /status === 401|status === 403/);
+assert.doesNotMatch(router, /console\.(log|info).*requestBody|console\.(log|info).*apiKey/i);
+
+assert.match(api, /RCC_AI_PROVIDER_IDS/);
+assert.match(api, /resolveRccAiProviderRegistry/);
+assert.match(api, /requestRccAiProviders/);
+assert.match(api, /providerIdsConfigured \? providers\.length === 0 : !gateway/);
+assert.ok(api.indexOf("rcc_consume_ai_quota_once") < api.indexOf("await requestRccAiProviders"));
+
+console.log("RCC AI free-provider router checks passed.");
