@@ -37,3 +37,17 @@ assert.match(api, /failure,\s*errorName/);
 assert.match(api, /upstreamCode/);
 assert.match(api, /failedRoutingStep/);
 assert.match(api, /retryAfterSeconds/);
+
+const quotaRefundMigration = await readFile(new URL("../supabase/migrations/20261216000100_rcc_ai_refund_failed_quota.sql", import.meta.url), "utf8");
+assert.match(api, /async function refundFailedRequestQuota/);
+assert.match(api, /if \(!routed\.payload\) \{\s*await refundFailedRequestQuota\(env, actor\.id, requestId\);/);
+assert.match(api, /catch \(error\) \{\s*await refundFailedRequestQuota\(env, actor\.id, requestId\);/);
+assert.match(api, /rpc\/rcc_refund_ai_quota_once/);
+assert.match(quotaRefundMigration, /create or replace function public\.rcc_refund_ai_quota_once/i);
+assert.ok((quotaRefundMigration.match(/for update/gi) || []).length >= 3);
+assert.match(quotaRefundMigration, /delete from public\.rcc_ai_request_usage/i);
+assert.ok((quotaRefundMigration.match(/greatest\(requests_used - 1, 0\)/gi) || []).length === 2);
+assert.match(quotaRefundMigration, /revoke all on function public\.rcc_refund_ai_quota_once\(uuid, uuid\) from public, anon, authenticated/i);
+assert.match(quotaRefundMigration, /grant execute on function public\.rcc_refund_ai_quota_once\(uuid, uuid\) to service_role/i);
+
+console.log("RCC AI failed-request quota refund checks passed.");
