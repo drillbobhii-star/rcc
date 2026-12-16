@@ -65,6 +65,8 @@ assert.match(graphite, /prefers-reduced-motion:\s*reduce/),
   'Scroll transitions must respect reduced-motion preferences.');
 assert.match(graphite, /prefers-reduced-transparency:\s*reduce/),
   'Scroll blur must respect reduced-transparency preferences.');
+assert.doesNotMatch(graphite, /transition:[^}]*backdrop-filter/s,
+  'Backdrop blur must switch states without an expensive animated filter interpolation.');
 assert.doesNotMatch(graphite, /#scripts\s*>\s*\.card\s*\{[^}]*backdrop-filter\s*:/s,
   'Script cards must not receive backdrop blur.');
 assert.doesNotMatch(html, /assets\/rcc-(?:neo|forge)\.css/,
