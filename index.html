@@ -615,8 +615,12 @@ header {
   body .section-tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
 }
 </style>
+  <link rel="stylesheet" href="assets/rcc-motion.css?v=20261216-1">
 </head>
 <body data-ui="black" data-rcc-layout="forge" class="rcc-neo-ui">
+<div class="rcc-watermark-stage" aria-hidden="true">
+  <span class="rcc-watermark-text">RCC</span>
+</div>
 <script>
 (() => {
   const view = new URLSearchParams(window.location.search).get("view");
@@ -1751,31 +1755,56 @@ modal.addEventListener('keydown',e=>{
   else if(!e.shiftKey && document.activeElement===last){e.preventDefault(); first.focus();}
 });
 function selectSection(section, options={}){
-  document.body.classList.remove('social-people');
-  document.dispatchEvent(new Event('rcc:catalog-demand'));
-  clearCatalogFilters();
-  catalogSection=['all','games','web','java','fivem'].includes(section)?section:'all';
-  studioOnly=options.studio===true;
-  releaseView=options.view==='trending'?'trending':'';
-  showRecent=options.recent===true;showFavorites=options.favorites===true;
-  filterDevice=options.device || 'all';filterPlatform=options.platform || 'all';
-  filterExecutor=options.executor || 'all';filterType=options.type || 'all';
-  document.querySelectorAll('.dev-btn').forEach(b=>b.classList.toggle('active',b.dataset.dev===filterDevice));
-  document.getElementById('recentBtn').classList.toggle('active',showRecent);
-  document.getElementById('favoritesBtn').setAttribute('aria-pressed',String(showFavorites));
-  for(const [id,active] of [['libraryTab',catalogSection==='all'&&!studioOnly&&!releaseView&&!showRecent&&!showFavorites],['gamesTab',catalogSection==='games'],['studioTab',studioOnly],['webTab',catalogSection==='web'],['javaTab',catalogSection==='java'],['fivemTab',catalogSection==='fivem'],['trendingTab',releaseView==='trending']])document.getElementById(id).setAttribute('aria-pressed',String(active));
-  document.body.classList.toggle('games-mode',catalogSection==='games');
-  document.body.classList.toggle('web-mode',catalogSection==='web');
-  document.body.classList.toggle('java-mode',catalogSection==='java');
-  document.body.classList.toggle('fivem-mode',catalogSection==='fivem');
-  document.getElementById('gameTools').hidden=catalogSection!=='games';
-  document.getElementById('webTools').hidden=catalogSection!=='web';
-  document.getElementById('javaTools').hidden=catalogSection!=='java';
-  document.getElementById('fivemTools').hidden=catalogSection!=='fivem';
-  if(showRecent){document.getElementById('heroTitle').textContent='Tus scripts recientes';document.getElementById('heroSubtitle').textContent='Los últimos scripts que has copiado.';}
-  const main=document.querySelector('.main');
-  main.classList.remove('section-enter');void main.offsetWidth;main.classList.add('section-enter');
-  buildSidebar();render();closeSidebar();document.getElementById('heroTitle').focus({preventScroll:true});
+  const updateSection=()=>{
+    document.body.classList.remove('social-people');
+    document.dispatchEvent(new Event('rcc:catalog-demand'));
+    clearCatalogFilters();
+    catalogSection=['all','games','web','java','fivem'].includes(section)?section:'all';
+    studioOnly=options.studio===true;
+    releaseView=options.view==='trending'?'trending':'';
+    showRecent=options.recent===true;showFavorites=options.favorites===true;
+    filterDevice=options.device || 'all';filterPlatform=options.platform || 'all';
+    filterExecutor=options.executor || 'all';filterType=options.type || 'all';
+    document.querySelectorAll('.dev-btn').forEach(b=>b.classList.toggle('active',b.dataset.dev===filterDevice));
+    document.getElementById('recentBtn').classList.toggle('active',showRecent);
+    document.getElementById('favoritesBtn').setAttribute('aria-pressed',String(showFavorites));
+    for(const [id,active] of [['libraryTab',catalogSection==='all'&&!studioOnly&&!releaseView&&!showRecent&&!showFavorites],['gamesTab',catalogSection==='games'],['studioTab',studioOnly],['webTab',catalogSection==='web'],['javaTab',catalogSection==='java'],['fivemTab',catalogSection==='fivem'],['trendingTab',releaseView==='trending']])document.getElementById(id).setAttribute('aria-pressed',String(active));
+    document.body.classList.toggle('games-mode',catalogSection==='games');
+    document.body.classList.toggle('web-mode',catalogSection==='web');
+    document.body.classList.toggle('java-mode',catalogSection==='java');
+    document.body.classList.toggle('fivem-mode',catalogSection==='fivem');
+    document.getElementById('gameTools').hidden=catalogSection!=='games';
+    document.getElementById('webTools').hidden=catalogSection!=='web';
+    document.getElementById('javaTools').hidden=catalogSection!=='java';
+    document.getElementById('fivemTools').hidden=catalogSection!=='fivem';
+    if(showRecent){document.getElementById('heroTitle').textContent='Tus scripts recientes';document.getElementById('heroSubtitle').textContent='Los últimos scripts que has copiado.';}
+    buildSidebar();render();closeSidebar();document.getElementById('heroTitle').focus({preventScroll:true});
+  };
+
+  const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if(typeof document.startViewTransition==='function'&&!reduceMotion){
+    let updated=false;
+    try{
+      document.activeViewTransition?.skipTransition?.();
+      document.body.classList.add('rcc-view-transition-running');
+      const transition=document.startViewTransition(()=>{updated=true;updateSection();});
+      transition.finished.catch(()=>{}).finally(()=>document.body.classList.remove('rcc-view-transition-running'));
+      return;
+    }catch(error){
+      document.body.classList.remove('rcc-view-transition-running');
+      if(updated) return;
+    }
+  }
+
+  updateSection();
+  if(!reduceMotion){
+    const grid=document.getElementById('scripts');
+    if(grid){
+      grid.classList.remove('rcc-section-refresh');
+      void grid.offsetWidth;
+      grid.classList.add('rcc-section-refresh');
+    }
+  }
 }
 let navigationSearchIndex;
 let navigationSearchSource;
