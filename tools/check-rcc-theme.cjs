@@ -10,6 +10,7 @@ const forge = read('../assets/rcc-forge.css');
 const studio = read('../assets/studio.css');
 const graphite = read('../assets/graphite-studio.css');
 const scrollGlass = read('../assets/scroll-glass.js');
+const motion = read('../assets/rcc-motion.css');
 
 const themePresetNames = [...personalization.matchAll(/^      ([a-z]+):\{/gm)].map(match => match[1]);
 
@@ -46,9 +47,21 @@ assert.doesNotMatch(html, /body\.(?:sky|blue|black|orange|monochrome|android|hyp
   'Other themes must not introduce competing navigation layout rules.');
 
 assert.doesNotMatch(html, /class="glass-background"|id="glassBackground"|class="blob blob[12]"/,
-  'The animated background DOM must be removed.');
-assert.doesNotMatch(html, /assets\/(?:interactive-glass|rcc-performance|rcc-reduced-effects)\.(?:css|js)/,
-  'The old cursor-effect and broad performance layers must stay disabled.');
+  'Legacy particle and animated-background layers must stay removed.');
+assert.match(html, /class="rcc-watermark-stage" aria-hidden="true"/,
+  'RCC may show one decorative, non-interactive brand watermark.');
+assert.match(html, /class="rcc-watermark-text">RCC<\/span>/,
+  'The decorative watermark must display the RCC wordmark.');
+assert.match(motion, /\.rcc-watermark-stage\s*\{[^}]*position:\s*fixed;[^}]*contain:\s*strict;[^}]*pointer-events:\s*none;/s,
+  'The RCC watermark must be isolated, non-interactive and contained.');
+assert.match(motion, /\.rcc-watermark-text\s*\{[^}]*font:\s*900[^}]*\}/s,
+  'The watermark must use the lightweight CSS wordmark instead of an image or canvas.');
+assert.match(motion, /\.rcc-watermark-text\s*\{[^}]*animation:\s*rcc-motion-glass-logo/s,
+  'The RCC wordmark may use the dedicated transform-only motion.');
+assert.doesNotMatch(html, /assets\/interactive-glass\.(?:css|js)/,
+  'Legacy pointer ripples and cursor trails must stay disabled.');
+assert.doesNotMatch(html, /assets\/(?:rcc-performance|rcc-reduced-effects)\.(?:css|js)/,
+  'Broad performance and reduced-effects overlays must stay disabled.');
 assert.match(html, /assets\/scroll-glass\.js\?v=1/,
   'The lightweight, dedicated scroll-glass controller must be loaded.');
 assert.match(scrollGlass, /window\.addEventListener\('scroll',\s*scheduleUpdate,\s*\{\s*passive:\s*true\s*\}\)/,
