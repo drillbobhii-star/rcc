@@ -87,8 +87,11 @@ export async function requestRccAiWorkersAi(
   }
 
   try {
+    const nativeInput = { ...requestBody };
+    delete nativeInput.tool_choice;
+    delete nativeInput.parallel_tool_calls;
     const raw = await binding.run(model, {
-      ...requestBody,
+      ...nativeInput,
       tools,
       stream: false
     }) as Record<string, unknown> | null;

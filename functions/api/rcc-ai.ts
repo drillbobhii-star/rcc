@@ -2,7 +2,6 @@ import { json, supabaseRequest, type SupabaseEnv } from "../_shared/supabase";
 import { requestRccAiGateway, resolveRccAiGateway, rccAiGatewayTimeout } from "../_shared/rcc-ai-engine";
 import { resolveRccAiProviderRegistry } from "../_shared/rcc-ai-providers";
 import { requestRccAiProviders } from "../_shared/rcc-ai-router";
-import { requestRccAiWorkersAi } from "../_shared/rcc-ai-workers";
 
 type Env = SupabaseEnv & Record<string, string | undefined> & {
   SUPABASE_ANON_KEY?: string;
@@ -15,9 +14,6 @@ type Env = SupabaseEnv & Record<string, string | undefined> & {
   RCC_AI_GATEWAY_TIMEOUT_MS?: string;
   RCC_AI_DAILY_LIMIT?: string;
   RCC_AI_GLOBAL_DAILY_LIMIT?: string;
-  RCC_AI_WORKERS_AI_ENABLED?: string;
-  RCC_AI_WORKERS_MODEL?: string;
-  AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 };
 
 type ToolName =
@@ -315,16 +311,12 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const actor = await verifyActor(request, env);
   if (actor instanceof Response) return actor;
 
-  // Native Workers AI is opt-in and requires an explicitly configured Pages AI
-  // binding plus a model. Never silently switch to a billable legacy gateway.
-  const workersAiRequested = env.RCC_AI_WORKERS_AI_ENABLED === "true";
-  const workersAiReady = workersAiRequested && Boolean(env.AI) && Boolean(env.RCC_AI_WORKERS_MODEL?.trim());
+  // A configured provider registry is fail-closed: invalid/disabled providers
+  // must not silently fall back to an unclassified legacy gateway.
   const providerIdsConfigured = Boolean(env.RCC_AI_PROVIDER_IDS?.trim());
   const providers = resolveRccAiProviderRegistry(env);
-  const gateway = providerIdsConfigured || workersAiRequested ? null : resolveRccAiGateway(env);
-  const hasRoute = workersAiReady || (providerIdsConfigured && providers.length > 0) ||
-    (!providerIdsConfigured && !workersAiRequested && Boolean(gateway));
-  if (!hasRoute) {
+  const gateway = providerIdsConfigured ? null : resolveRccAiGateway(env);
+  if (providerIdsConfigured ? providers.length === 0 : !gateway) {
     return reply({ error: "Estamos trabajando en el motor de IA. RCC AI estará disponible próximamente." }, 503);
   }
   const gatewayTimeout = rccAiGatewayTimeout(env);
@@ -404,20 +396,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     };
     // Quota is consumed once above. Provider fallback attempts do not charge
     // extra RCC quota and no tool executes until one provider returns a result.
-    let routed;
-    if (workersAiReady) {
-      routed = await requestRccAiWorkersAi(env.AI!, env.RCC_AI_WORKERS_MODEL!.trim(), requestBody);
-      // Only transient native-provider failures may fall through to explicitly
-      // configured free providers. Never fall back to the legacy paid gateway.
-      if (!routed.payload && (routed.status === 408 || routed.status === 425 ||
-          routed.status === 429 || (routed.status >= 500 && routed.status <= 599)) && providers.length) {
-        routed = await requestRccAiProviders(providers, requestBody, gatewayTimeout);
-      }
-    } else if (providers.length) {
-      routed = await requestRccAiProviders(providers, requestBody, gatewayTimeout);
-    } else {
-      routed = await requestRccAiGateway(gateway!, requestBody, gatewayTimeout);
-    }
+    const routed = providers.length
+      ? await requestRccAiProviders(providers, requestBody, gatewayTimeout)
+      : await requestRccAiGateway(gateway!, requestBody, gatewayTimeout);
 
     if (!routed.payload) {
       console.error("[RCC AI] Provider request failed.", "status", routed.status || 503);
