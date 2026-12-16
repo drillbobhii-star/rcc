@@ -60,8 +60,13 @@ assert.match(requestMigration, /p_max_request_calls integer default 4/i);
 assert.match(requestMigration, /v_calls >= v_max_calls/i);
 assert.match(requestMigration, /grant execute on function public\.rcc_consume_ai_quota_once\(uuid, uuid, integer, integer, integer\) to service_role/i);
 
-assert.match(index, /assets\/rcc-ai-tools\.js/);
-assert.match(index, /assets\/rcc-ai-widget\.js/);
-assert.match(index, /body\.lab-open > :not\(#rccLab\):not\(#rccAIHost\)/);
+assert.doesNotMatch(index, /assets\/rcc-ai-tools\.js/);
+assert.doesNotMatch(index, /assets\/rcc-ai-widget\.js/);
+assert.match(index, /assets\/assistant-guide\.js/);
+assert.match(api, /RCC_AI_ENABLED\?: string/);
+assert.match(api, /env\.RCC_AI_ENABLED !== "true"/);
+assert.match(api, /AI_TEMPORARILY_DISABLED/);
+assert.ok(api.indexOf("AI_TEMPORARILY_DISABLED") < api.indexOf("verifyActor(request, env)"));
+
 
 console.log("RCC AI widget, gateway and shared quota checks passed.");
