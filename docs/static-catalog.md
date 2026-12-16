@@ -14,10 +14,6 @@ Los nombres de las partes incluyen una huella SHA-256 truncada de su contenido. 
 
 La sección Java reúne fuentes externas en archivos `.java` y ejemplos originales de RCC. Las fichas externas pueden depender de librerías, frameworks o versiones concretas; revisa los requisitos y la procedencia de cada una. La etiqueta `java-compiled` identifica los ejemplos que RCC compiló y ejecutó automáticamente con JDK 17. Las fichas marcadas `source-linked`, `source-imported` o `unverified` no deben interpretarse como compiladas ni verificadas por RCC.
 
-## Biblioteca Java
-
-La sección Java reúne fuentes externas en archivos `.java` y ejemplos originales de RCC. Las fichas externas pueden depender de librerías, frameworks o versiones concretas; revisa los requisitos y la procedencia de cada una. La etiqueta `java-compiled` identifica los ejemplos que RCC compiló y ejecutó automáticamente con JDK 17. Las fichas marcadas `source-linked`, `source-imported` o `unverified` no deben interpretarse como compiladas ni verificadas por RCC.
-
 ## Publicación
 
 Publica `scripts.json`, la carpeta `catalog/`, el nuevo cargador y los archivos estáticos habituales. El despliegue debe incluirlos juntos, como ocurre al publicar la revisión completa del repositorio. La configuración existente de Cloudflare Pages no requiere un nuevo comando de compilación.
