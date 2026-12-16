@@ -57,13 +57,13 @@ assert.match(scrollGlass, /requestAnimationFrame\(updateScrollState\)/,
   'Scroll updates must be coalesced to one animation frame.');
 assert.match(scrollGlass, /classList\.toggle\('rcc-page-scrolled'/,
   'Scroll state must only toggle a root class.');
-assert.match(graphite, /position:\s*sticky/),
+assert.match(graphite, /position:\s*sticky/,
   'The top header must remain in flow while sticking at the top.');
-assert.match(graphite, /html\.rcc-page-scrolled body\[data-rcc-layout="forge"\] header/),
+assert.match(graphite, /html\.rcc-page-scrolled body\[data-rcc-layout="forge"\] header/,
   'The header must receive the stronger glass material while scrolled.');
-assert.match(graphite, /prefers-reduced-motion:\s*reduce/),
+assert.match(graphite, /prefers-reduced-motion:\s*reduce/,
   'Scroll transitions must respect reduced-motion preferences.');
-assert.match(graphite, /prefers-reduced-transparency:\s*reduce/),
+assert.match(graphite, /prefers-reduced-transparency:\s*reduce/,
   'Scroll blur must respect reduced-transparency preferences.');
 assert.doesNotMatch(graphite, /transition:[^}]*backdrop-filter/s,
   'Backdrop blur must switch states without an expensive animated filter interpolation.');
