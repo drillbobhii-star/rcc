@@ -133,6 +133,13 @@ function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defa
   const allFacets={
     platforms:countValues(rows,row=>row.platform),
     sections:countValues(rows,row=>row.platform==='roblox'&&row.compatibility?.verification==='source-imported'?'studio':(row.catalog_section||'all')),
+    // Match the exact Roblox Studio tab filter, including Roblox entries outside
+    // the strict studio section and imported rows normalized from legacy games.
+    tabs:countValues(rows,row=>{
+      const section=row.platform==='roblox'&&row.compatibility?.verification==='source-imported'
+        ?'studio':(row.catalog_section||'all');
+      return row.platform==='roblox'&&section!=='games'?'studio':[];
+    }),
     types:countValues(rows,row=>row.type),
     devices:countValues(rows,row=>row.device),
     tags:countValues(rows,row=>row.tags||[]),
@@ -151,6 +158,7 @@ function writeCatalogIndex(rows,metadataFiles,recordParts,contentParts,root=defa
     sections:allFacets.sections,
     types:allFacets.types,
     devices:allFacets.devices,
+    tabs:allFacets.tabs,
     stats:allFacets.stats
   };
   fs.writeFileSync(path.join(root,'catalog-facets.json'),JSON.stringify({
