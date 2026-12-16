@@ -14,3 +14,8 @@ assert.match(source, /summarizeRccAiProviderRegistry/);
 assert.doesNotMatch(source, /console\.(log|info).*apiKey/i);
 
 console.log("RCC AI free-only provider registry checks passed.");
+
+assert.match(registry, /inspectRccAiProviderConfiguration/);
+assert.match(registry, /apiKeyConfigured/);
+assert.match(registry, /eligible: reason === "ready"/);
+assert.match(registry, /reason = "missing_key"/);
