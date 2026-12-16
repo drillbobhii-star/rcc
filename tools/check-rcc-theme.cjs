@@ -56,7 +56,7 @@ assert.match(motion, /\.rcc-watermark-stage\s*\{[^}]*position:\s*fixed;[^}]*cont
   'The RCC watermark must be isolated, non-interactive and contained.');
 assert.match(motion, /\.rcc-watermark-text\s*\{[^}]*font:\s*900[^}]*\}/s,
   'The watermark must use the lightweight CSS wordmark instead of an image or canvas.');
-assert.match(motion, /\.rcc-watermark-text\s*\{[^}]*animation:\s*rcc-motion-glass-logo/s,
+assert.match(motion, /body\.rcc-neo-ui\s+\.rcc-watermark-text\s*\{[^}]*animation:\s*rcc-motion-glass-logo/s,
   'The RCC wordmark may use the dedicated transform-only motion.');
 assert.doesNotMatch(html, /assets\/interactive-glass\.(?:css|js)/,
   'Legacy pointer ripples and cursor trails must stay disabled.');
