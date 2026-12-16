@@ -35,7 +35,7 @@ type UpstreamErrorMetadata = {
 async function readUpstreamErrorMetadata(response: Response): Promise<UpstreamErrorMetadata> {
   const result: UpstreamErrorMetadata = {};
   const retryAfter = response.headers.get("retry-after") || "";
-  if (/^\\d{1,4}$/.test(retryAfter)) result.retryAfterSeconds = Number(retryAfter);
+  if (/^\d{1,4}$/.test(retryAfter)) result.retryAfterSeconds = Number(retryAfter);
 
   const declaredLength = Number(response.headers.get("content-length") || 0);
   if (declaredLength > 4096) {
