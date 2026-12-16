@@ -19,3 +19,8 @@ assert.match(source, /inspectRccAiProviderConfiguration/);
 assert.match(source, /apiKeyConfigured/);
 assert.match(source, /eligible: reason === "ready"/);
 assert.match(source, /reason = "missing_key"/);
+
+assert.match(source, /export type RccAiProviderFailure/);
+assert.match(source, /failure: "upstream_http_error"/);
+assert.match(source, /failure: "network_error"/);
+assert.match(source, /failure: "timeout"/);
