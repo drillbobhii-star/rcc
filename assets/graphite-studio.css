@@ -120,3 +120,143 @@ body[data-ui="black"] :is(.card-action,.load-more,.games-nav):hover{
 @media(prefers-reduced-motion:reduce){
   body[data-ui="black"] .section-tabs button{transition:none;}
 }
+
+
+/* Scroll-responsive Liquid Glass.
+   The header stays in document flow and sticks at the top; only the two
+   navigation surfaces receive backdrop blur. Script cards stay crisp. */
+body[data-rcc-layout="forge"] header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  border-bottom: 1px solid color-mix(in srgb,var(--accent) 12%,transparent);
+  background: color-mix(in srgb,var(--surface) 96%,transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    -webkit-backdrop-filter 180ms ease,
+    backdrop-filter 180ms ease;
+}
+
+html.rcc-page-scrolled body[data-rcc-layout="forge"] header {
+  border-bottom-color: color-mix(in srgb,var(--accent) 26%,transparent);
+  background: color-mix(in srgb,var(--surface) 76%,transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 10px 26px #00000022, inset 0 1px 0 #ffffff12;
+}
+
+body[data-rcc-layout="forge"] .section-tabs {
+  background: color-mix(in srgb,var(--surface) 94%,transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    -webkit-backdrop-filter 180ms ease,
+    backdrop-filter 180ms ease;
+}
+
+html.rcc-page-scrolled body[data-rcc-layout="forge"] .section-tabs {
+  border-color: color-mix(in srgb,var(--accent) 27%,transparent);
+  background: color-mix(in srgb,var(--surface) 72%,transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: 0 -10px 28px #0000001c, inset 0 1px 0 #ffffff16;
+}
+
+/* Small interaction motion: transforms and colors only, never list-wide reveals. */
+body[data-rcc-layout="forge"] :is(
+  .section-tabs button,
+  .section-tabs a,
+  .games-nav,
+  .appearance-toggle,
+  .card-action,
+  .load-more,
+  .catalog-tools button,
+  .catalog-tools select
+) {
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  body[data-rcc-layout="forge"] :is(
+    .section-tabs button,
+    .section-tabs a,
+    .games-nav,
+    .appearance-toggle,
+    .card-action,
+    .load-more
+  ):hover {
+    transform: translateY(-1px);
+  }
+
+  body[data-rcc-layout="forge"] #scripts > .card {
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  body[data-rcc-layout="forge"] #scripts > .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px #00000020;
+  }
+}
+
+body[data-rcc-layout="forge"] :is(
+  .section-tabs button,
+  .section-tabs a,
+  .games-nav,
+  .appearance-toggle,
+  .card-action,
+  .load-more
+):active {
+  transform: scale(.985);
+}
+
+@media (prefers-reduced-motion:reduce) {
+  body[data-rcc-layout="forge"] :is(header,.section-tabs,.section-tabs *,#scripts > .card) {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  body[data-rcc-layout="forge"] :is(
+    .section-tabs button,
+    .section-tabs a,
+    .games-nav,
+    .appearance-toggle,
+    .card-action,
+    .load-more,
+    #scripts > .card
+  ):hover,
+  body[data-rcc-layout="forge"] :is(
+    .section-tabs button,
+    .section-tabs a,
+    .games-nav,
+    .appearance-toggle,
+    .card-action,
+    .load-more
+  ):active {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency:reduce) {
+  body[data-rcc-layout="forge"] header,
+  html.rcc-page-scrolled body[data-rcc-layout="forge"] header,
+  body[data-rcc-layout="forge"] .section-tabs,
+  html.rcc-page-scrolled body[data-rcc-layout="forge"] .section-tabs {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+}
