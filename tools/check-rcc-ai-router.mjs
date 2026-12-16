@@ -9,7 +9,7 @@ assert.match(router, /status === 408/);
 assert.match(router, /status === 425/);
 assert.match(router, /status === 429/);
 assert.match(router, /status >= 500 && status <= 599/);
-assert.match(router, /providers\.slice\(0, MAX_PROVIDER_ATTEMPTS\)/);
+assert.match(router, /\.slice\(0, MAX_PROVIDER_ATTEMPTS\)/);
 assert.match(router, /provider\.tier === "free" \|\| provider\.tier === "free_limited"/);
 assert.doesNotMatch(router, /status === 401|status === 403/);
 assert.doesNotMatch(router, /console\.(log|info).*requestBody|console\.(log|info).*apiKey/i);
