@@ -33,7 +33,7 @@ assert.match(api, /providerId,/);
 assert.match(api, /AI_PROVIDER_AUTH_FAILED/);
 assert.match(api, /AI_PROVIDER_RATE_LIMITED/);
 assert.match(api, /providerStatus/);
-assert.match(api, /failure,\\s*errorName/);
+assert.match(api, /failure,\s*errorName/);
 assert.match(api, /upstreamCode/);
 assert.match(api, /failedRoutingStep/);
 assert.match(api, /retryAfterSeconds/);
