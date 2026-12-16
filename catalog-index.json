@@ -5272,16 +5272,16 @@
         "count": 96495
       }
     ],
-    "stats": {
-      "total": 102053,
-      "pc": 5505,
-      "mobile": 5405
-    },
     "tabs": [
       {
         "value": "studio",
         "count": 7237
       }
-    ]
+    ],
+    "stats": {
+      "total": 102053,
+      "pc": 5505,
+      "mobile": 5405
+    }
   }
 }
