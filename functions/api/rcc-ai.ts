@@ -435,10 +435,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       const providerStatus = routed.status || 503;
       const providerId = "providerId" in routed ? routed.providerId : null;
       const attempts = "attempts" in routed ? routed.attempts : 1;
-      const failure = "failure" in routed ? routed.failure || null : null;
-      const errorName = "errorName" in routed ? routed.errorName || null : null;
-      const diagnostic = { providerId, status: providerStatus, attempts, failure, errorName };
-      console.error("[RCC AI] Provider request failed.", JSON.stringify(diagnostic));
+      console.error("[RCC AI] Provider request failed.", JSON.stringify({
+        providerId,
+        status: providerStatus,
+        attempts
+      }));
 
       let errorMessage = "El proveedor de RCC AI no está disponible temporalmente. Inténtalo más tarde.";
       let errorCode = "AI_PROVIDER_UNAVAILABLE";
@@ -456,8 +457,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       return reply({
         error: errorMessage,
         code: errorCode,
-        providerStatus,
-        diagnostic
+        providerStatus
       }, 503);
     }
 

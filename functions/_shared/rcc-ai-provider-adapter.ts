@@ -5,22 +5,7 @@ type ProviderPayload = {
   usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
 };
 
-export type RccAiProviderFailure =
-  | "provider_config_invalid"
-  | "request_serialization_failed"
-  | "request_too_large"
-  | "upstream_http_error"
-  | "response_too_large"
-  | "invalid_upstream_response"
-  | "timeout"
-  | "network_error";
-
-export type RccAiProviderResult = {
-  payload: ProviderPayload | null;
-  status: number;
-  failure?: RccAiProviderFailure;
-  errorName?: string;
-};
+export type RccAiProviderResult = { payload: ProviderPayload | null; status: number };
 
 const MAX_REQUEST_LENGTH = 32_000;
 const MAX_RESPONSE_LENGTH = 24_000;
@@ -44,15 +29,15 @@ export async function requestRccAiProvider(
     !provider.endpoint.startsWith("https://") ||
     !provider.apiKey ||
     !provider.model
-  ) return { payload: null, status: 503, failure: "provider_config_invalid" };
+  ) return { payload: null, status: 503 };
 
   let serialized: string;
   try {
     serialized = JSON.stringify({ ...requestBody, model: provider.model, stream: false });
   } catch {
-    return { payload: null, status: 400, failure: "request_serialization_failed" };
+    return { payload: null, status: 400 };
   }
-  if (serialized.length > MAX_REQUEST_LENGTH) return { payload: null, status: 413, failure: "request_too_large" };
+  if (serialized.length > MAX_REQUEST_LENGTH) return { payload: null, status: 413 };
 
   try {
     const response = await fetcher(provider.endpoint, {
@@ -67,16 +52,16 @@ export async function requestRccAiProvider(
       signal: AbortSignal.timeout(Math.max(5_000, Math.min(90_000, timeoutMs)))
     });
 
-    if (!response.ok) return { payload: null, status: response.status, failure: "upstream_http_error" };
+    if (!response.ok) return { payload: null, status: response.status };
 
     const declaredLength = Number(response.headers.get("content-length") || 0);
     if (declaredLength > MAX_RESPONSE_LENGTH) {
       await response.body?.cancel();
-      return { payload: null, status: 502, failure: "response_too_large" };
+      return { payload: null, status: 502 };
     }
 
     const reader = response.body?.getReader();
-    if (!reader) return { payload: null, status: 502, failure: "invalid_upstream_response" };
+    if (!reader) return { payload: null, status: 502 };
 
     const chunks: Uint8Array[] = [];
     let total = 0;
@@ -88,7 +73,7 @@ export async function requestRccAiProvider(
         total += value.byteLength;
         if (total > MAX_RESPONSE_LENGTH) {
           await reader.cancel();
-          return { payload: null, status: 502, failure: "response_too_large" };
+          return { payload: null, status: 502 };
         }
         chunks.push(value);
       }
@@ -107,19 +92,14 @@ export async function requestRccAiProvider(
     try {
       payload = JSON.parse(new TextDecoder().decode(bytes)) as ProviderPayload;
     } catch {
-      return { payload: null, status: 502, failure: "invalid_upstream_response" };
+      return { payload: null, status: 502 };
     }
 
     const message = payload?.choices?.[0]?.message;
-    if (!message || message.role !== "assistant") return { payload: null, status: 502, failure: "invalid_upstream_response" };
+    if (!message || message.role !== "assistant") return { payload: null, status: 502 };
     return { payload, status: response.status };
-  } catch (error) {
-    // Keep diagnostics categorical: never return upstream URLs, response bodies,
-    // provider error text, or credentials to callers.
-    const errorName = error instanceof Error ? error.name : "UnknownError";
-    const failure = errorName === "AbortError" || errorName === "TimeoutError"
-      ? "timeout"
-      : "network_error";
-    return { payload: null, status: 503, failure, errorName };
+  } catch {
+    // Never return upstream URLs, response bodies, or credentials to callers.
+    return { payload: null, status: 503 };
   }
 }
