@@ -13,6 +13,7 @@ type Env = SupabaseEnv & Record<string, string | undefined> & {
   RCC_AI_FCC_TOKEN?: string;
   RCC_AI_FCC_MODEL?: string;
   RCC_AI_GATEWAY_TIMEOUT_MS?: string;
+  RCC_AI_ENABLED?: string;
   RCC_AI_DAILY_LIMIT?: string;
   RCC_AI_GLOBAL_DAILY_LIMIT?: string;
   RCC_AI_WORKERS_AI_ENABLED?: string;
@@ -306,6 +307,12 @@ async function verifyActor(request: Request, env: Env): Promise<{ id: string } |
 export async function onRequestPost({ request, env }: { request: Request; env: Env }) {
   const url = new URL(request.url);
   if (request.headers.get("origin") !== url.origin) return reply({ error: "Origen no permitido." }, 403);
+  if (env.RCC_AI_ENABLED !== "true") {
+    return reply({
+      error: "RCC AI está pausada temporalmente mientras RCC crece. El asistente volverá cuando el proyecto esté listo.",
+      code: "AI_TEMPORARILY_DISABLED"
+    }, 503);
+  }
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return reply({ error: "Se esperaba una solicitud JSON." }, 415);
   }
