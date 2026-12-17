@@ -87,3 +87,22 @@ assert.match(glassCss,/\.language-picker--topbar \.language-panel\s*\{[^}]*posit
 assert.match(language,/if \(code === 'es'\) \{\s*combo\.dispatchEvent\(new EventConstructor\('change'/,'Returning to the original language must dispatch the second Google Translate change event.');
 console.log('RCC account preferences, full-language picker, Google Translate toolbar hiding, glass controls and GIF banner checks passed.');
 
+
+
+for(const id of ['languageAutoDetect','presentationLanguageAutoDetect','personalizationLanguageAutoDetect']) {
+  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Automatic language detection control must exist exactly once: '+id);
+}
+for(const id of ['languageAutoStatus','presentationLanguageAutoStatus','personalizationLanguageAutoStatus']) {
+  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Automatic detection status must exist exactly once: '+id);
+}
+assert.match(language,/navigator\.languages/,'Automatic detection must use the browser preferred-language order.');
+assert.match(language,/navigator\.language/,'Automatic detection must use the primary browser language as a fallback.');
+assert.match(language,/new Intl\.Locale\(preference\)/,'Automatic detection must normalize BCP 47 tags.');
+assert.match(language,/findPreferredLanguage\(combo,preferences/,'Automatic detection must match against Google's actually offered languages.');
+assert.match(language,/requestAutomaticLanguage/,'Automatic detection must ask for confirmation before checking the language.');
+assert.match(language,/runAutomaticLanguageDetection/,'Automatic detection must use a separate confirmed run.');
+assert.match(language,/waitForAutoFeedback/,'Automatic detection must show a short loading state.');
+assert.match(language,/applyLanguage\(match\.code,\{save:true\}\)/,'The detected language must be applied and saved through the shared preference flow.');
+assert.match(language,/No utiliza el micrófono/,'Automatic detection must explain that no microphone is used.');
+assert.doesNotMatch(language,/getUserMedia|SpeechRecognition/,'Automatic preference detection must not request or listen to microphone audio.');
+assert.match(glassCss,/\.language-auto-status\.is-loading::before/,'The automatic detection progress indicator must be styled.');
