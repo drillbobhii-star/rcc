@@ -347,6 +347,7 @@
       button.setAttribute('role','option');
       button.setAttribute('aria-selected',String(language.code === group.draft));
       button.setAttribute('aria-pressed',String(language.code === group.draft));
+      if (group.autoAction === 'loading') button.disabled = true;
       button.textContent = language.name + '  ·  ' + language.code;
       button.addEventListener('click',() => {
         if (group.autoAction === 'loading') return;
