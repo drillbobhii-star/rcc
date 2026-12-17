@@ -153,6 +153,10 @@
         const loaded=await window.RCCUserPreferences.load();
         const stored=loaded.preferences?.preferred_language;
         if(stored==='es'||stored==='en')code=stored;
+        else if(loaded.user){
+          try{await window.RCCUserPreferences.save({preferred_language:code});}
+          catch(error){console.warn('No se pudo vincular el idioma local a la cuenta:',error);}
+        }
       }catch(error){console.warn('No se pudo cargar el idioma de la cuenta:',error);}
     }
     if(code==='en'){
