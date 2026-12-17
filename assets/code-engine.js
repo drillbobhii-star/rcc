@@ -82,10 +82,19 @@ function readComment(source,start,language) {
   return null;
 }
 
-function regexCanStart(source,index){
+function isControlParen(source,index){
+  const before=source.slice(0,index).trimEnd();
+  const match=/([A-Za-z_$][\w$]*)$/.exec(before);
+  return Boolean(match && /^(?:if|while|for|with|switch|catch)$/.test(match[1]));
+}
+function regexCanStart(source,index,afterControlParen=false){
+  // Comments are skipped by the lexer but remain in the source prefix.
+  // Trust the last significant token state before inspecting raw characters.
+  if(afterControlParen)return true;
   const before=source.slice(0,index).trimEnd();
   if(!before)return true;
   const last=before.at(-1);
+  if(last===')')return false;
   if("=(:,[!&|?;{}+-*%^~<>".includes(last))return true;
   return /\b(?:return|throw|case|delete|void|typeof|instanceof|in|of|yield|await|else|do)\s*$/.test(before);
 }
@@ -114,16 +123,23 @@ function preserveComment(text,language) {
 export function tokenize(source,language='lua') {
   if(!LANGUAGE_KEYS.includes(language)) language='lua';
   const tokens=[]; let i=0, codeStart=0;
+  const parenContexts=[]; let afterControlParen=false;
   const code=end=>{if(end>codeStart)tokens.push({type:'code',text:source.slice(codeStart,end)});};
   while(i<source.length){
     const comment=readComment(source,i,language);
     if(comment){code(i);const text=source.slice(i,comment.end);tokens.push({type:'comment',text,closed:comment.closed,preserve:preserveComment(text,language)});i=comment.end;codeStart=i;continue;}
-    if((language==='javascript'||language==='typescript')&&source[i]==='/'&&regexCanStart(source,i)){
+    if((language==='javascript'||language==='typescript')&&source[i]==='/'&&regexCanStart(source,i,afterControlParen)){
       const regex=readRegexLiteral(source,i);
-      code(i);const text=source.slice(i,regex.end);tokens.push({type:'regex',text,closed:regex.closed,transformable:false});i=regex.end;codeStart=i;continue;
+      code(i);const text=source.slice(i,regex.end);tokens.push({type:'regex',text,closed:regex.closed,transformable:false});i=regex.end;codeStart=i;afterControlParen=false;continue;
     }
     const string=readString(source,i,language);
-    if(string){code(i);const text=source.slice(i,string.end);const kotlinInterpolation=language==='kotlin'&&string.type==='string'&&text.includes('$');const csharpInterpolation=language==='csharp'&&string.prefix.includes('$');tokens.push({...string,start:i,text,type:kotlinInterpolation||csharpInterpolation?'interpolation':string.type,transformable:string.transformable&&!kotlinInterpolation&&!csharpInterpolation,preserve:false});i=string.end;codeStart=i;continue;}
+    if(string){code(i);const text=source.slice(i,string.end);const kotlinInterpolation=language==='kotlin'&&string.type==='string'&&text.includes('$');const csharpInterpolation=language==='csharp'&&string.prefix.includes('$');tokens.push({...string,start:i,text,type:kotlinInterpolation||csharpInterpolation?'interpolation':string.type,transformable:string.transformable&&!kotlinInterpolation&&!csharpInterpolation,preserve:false});i=string.end;codeStart=i;afterControlParen=false;continue;}
+    if(language==='javascript'||language==='typescript'){
+      const ch=source[i];
+      if(ch==='('){parenContexts.push(isControlParen(source,i));afterControlParen=false;}
+      else if(ch===')'){afterControlParen=parenContexts.pop()===true;}
+      else if(!/\s/.test(ch))afterControlParen=false;
+    }
     i++;
   }
   code(source.length); return tokens;
