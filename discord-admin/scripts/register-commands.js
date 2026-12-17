@@ -65,8 +65,6 @@ const commands = [
         description: "Genera un anuncio con los últimos cambios y pide tu aprobación"
       }
     ]
-  }
-
   },
   {
     name: "meme",
