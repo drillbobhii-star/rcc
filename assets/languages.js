@@ -500,6 +500,11 @@
     const EventConstructor = combo.ownerDocument.defaultView.Event;
     combo.dispatchEvent(new EventConstructor('input',{bubbles:true}));
     combo.dispatchEvent(new EventConstructor('change',{bubbles:true}));
+    // Google removes the original page language from its list; a second change
+    // is required when returning to Spanish so later target-language changes work.
+    if (code === 'es') {
+      combo.dispatchEvent(new EventConstructor('change',{bubbles:true}));
+    }
 
     if (code !== 'es' && combo.value !== targetCode) {
       throw new Error('El navegador no aceptó el idioma '+code+' en el selector de Google Translate.');
