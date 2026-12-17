@@ -86,7 +86,7 @@ assert.match(member,/publicBanner\.style\.backgroundRepeat='no-repeat'/,'Public 
 assert.match(memberCss,/\.rcc-instagram-cover\{[^}]*background-size:cover/,'Profile editor banner must keep the image inside its preview.');
 assert.match(glassCss,/\.language-picker--topbar \.language-panel\s*\{[^}]*position:\s*absolute/s,'Top-bar language dropdown must anchor to the selector.');
 assert.match(language,/if \(code === 'es'\) \{\s*combo\.dispatchEvent\(new EventConstructor\('change'/,'Returning to the original language must dispatch the second Google Translate change event.');
-console.log('RCC account preferences, language picker, automatic language detection, Google Translate and GIF banner checks passed.');
+
 
 
 
@@ -123,3 +123,4 @@ assert.equal(findPreferredLanguage(offered(['en','English']),['xx-ZZ']),null,'Un
 assert.match(language,/No utiliza el micrófono/,'Automatic detection must explain that no microphone is used.');
 assert.doesNotMatch(language,/getUserMedia|SpeechRecognition/,'Automatic preference detection must not request or listen to microphone audio.');
 assert.match(glassCss,/\.language-auto-status\.is-loading::before/,'The automatic detection progress indicator must be styled.');
+console.log('RCC account preferences, language picker, automatic language detection, Google Translate and GIF banner checks passed.');
