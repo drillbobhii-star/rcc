@@ -37,3 +37,33 @@ body[data-ui="monochrome"] :is(.hero-intro,.catalog-heading,.compat-note,.stats)
 .art-monochrome{background:repeating-linear-gradient(45deg,#111113 0 28px,#f5f5f2 28px 56px);color:#fff;}
 .code-compare{margin:20px 36px}.compare-inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.compare-inputs label{display:grid;gap:8px}.compare-inputs textarea{resize:vertical;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--border-glass);border-radius:12px;background:var(--bg);color:var(--text);font:13px/1.6 monospace}.code-compare pre{max-height:420px;overflow:auto;padding:16px;background:var(--bg);font:13px/1.7 monospace;white-space:pre}.compare-added{color:#bce9bc}.compare-removed{color:#f4baba}
 @media(max-width:600px){.compare-inputs{grid-template-columns:1fr}.code-compare{margin:18px 22px}}
+
+
+/* Adjustable glass response, scoped to existing interface surfaces. */
+body[data-ui] :is(header,.sidebar,.catalog-tools,.modal-box,.personalization,.rcc-neo-companion,.rcc-neo-welcome-card,.language-picker--topbar .language-panel) {
+  -webkit-backdrop-filter: blur(var(--glass-blur,12px)) saturate(var(--glass-saturation,135%));
+  backdrop-filter: blur(var(--glass-blur,12px)) saturate(var(--glass-saturation,135%));
+  box-shadow:
+    0 10px 30px color-mix(in srgb,var(--accent) var(--glass-glow,18%),transparent),
+    inset 0 1px color-mix(in srgb,var(--text) 7%,transparent);
+}
+#saveAppearance {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid color-mix(in srgb,var(--accent) 58%,transparent);
+  border-radius: 12px;
+  background: linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent-secondary) 70%,var(--accent)));
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 850;
+  box-shadow: 0 8px 22px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 1px #ffffff66;
+}
+#saveAppearance:disabled { opacity: .72; cursor: wait; }
+.appearance-controls #resetAppearance { border-color: var(--border-glass); }
+@media (prefers-reduced-transparency: reduce) {
+  body[data-ui] :is(header,.sidebar,.catalog-tools,.modal-box,.personalization,.rcc-neo-companion,.rcc-neo-welcome-card,.language-picker--topbar .language-panel) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}

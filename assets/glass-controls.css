@@ -1,4 +1,4 @@
-/* Language selector beneath the RCC logo. The provider retains its own attribution. */
+/* Shared language control; account selector is compact in the top bar. */
 .language-picker{position:relative;margin-top:16px;color:#f1f6f7;font-family:inherit}
 .language-trigger,.language-panel{border:1px solid var(--border-glass);background:color-mix(in srgb,var(--surface) 88%,transparent);border-radius:18px}
 .language-trigger{width:100%;min-height:48px;padding:12px 20px;color:inherit;font:inherit;cursor:pointer}
@@ -27,3 +27,63 @@ body.ios-glass :is(.btn-free,.card-action,.load-more,.dev-btn,.games-nav,.btn-gh
 .settings-language-section .language-trigger{width:100%}
 .settings-language-section .language-panel{background:var(--card-glass);border-color:var(--border-glass);color:var(--text)}
 @media(max-width:600px){.settings-language-section{flex-direction:column;gap:12px;padding:14px}.settings-language-section .language-picker{max-width:none}}
+
+
+/* Compact ES/EN selector in the top bar; the dropdown stays anchored to it. */
+.language-picker--topbar {
+  position: relative;
+  z-index: 1500;
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--text);
+}
+.language-picker--topbar .language-trigger {
+  width: auto;
+  min-width: 66px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--card-glass, var(--surface));
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.language-picker--topbar .language-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1600;
+  width: min(270px, calc(100vw - 24px));
+  max-height: min(60vh, 420px);
+  margin: 0;
+  border-radius: 16px;
+  background: var(--card-glass, var(--surface));
+  color: var(--text);
+  box-shadow: 0 18px 42px rgba(0,0,0,.34), inset 0 1px color-mix(in srgb,var(--text) 8%,transparent);
+}
+.language-picker--topbar .language-list {
+  grid-template-columns: 1fr;
+}
+.language-picker--topbar .language-list button {
+  min-height: 40px;
+  text-align: left;
+  background: color-mix(in srgb,var(--text) 4%,transparent);
+  color: var(--text);
+}
+.language-picker--topbar #languageStatus {
+  min-height: 1.2em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .language-picker--topbar .language-trigger {
+    min-width: 58px;
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+  .language-picker--topbar .language-panel {
+    right: 0;
+    width: min(260px, calc(100vw - 20px));
+  }
+}

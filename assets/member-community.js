@@ -57,8 +57,10 @@ const APP_VERSION = '3.0';
     profileHeroName.textContent=name.value.trim()||'Tu espacio en RCC';
     profileHeroBio.textContent=bio.value.trim()||'Tu biografía aparecerá aquí.';
     profileAvatar.src=selectedAvatarPreviewUrl||avatar.value.trim()||'/assets/default-avatar.svg';
-    profileCover.style.backgroundImage=currentBannerUrl?'url("'+currentBannerUrl+'")':'';
-    profileCover.style.backgroundPosition=bannerPosition?.value||'center';
+    profileCover.style.backgroundImage=(selectedBannerPreviewUrl||currentBannerUrl)?'url("'+(selectedBannerPreviewUrl||currentBannerUrl)+'")':'';
+    profileCover.style.backgroundPosition=['center','top','bottom'].includes(bannerPosition?.value)?bannerPosition.value:'center';
+    profileCover.style.backgroundSize='cover';
+    profileCover.style.backgroundRepeat='no-repeat';
     profileCover.style.height=(isProfileVip?Number(bannerHeight?.value||220):180)+'px';
     profileHero.style.setProperty('--profile-preview-color',color.value||'#dce6f5');
   };
@@ -75,14 +77,18 @@ const APP_VERSION = '3.0';
   const nameEffect=makeEffect('Animación del nombre'),bannerEffect=makeEffect('Efecto del banner');
   profile.form.insertBefore(creatorEffects,profile.status);
   const bannerUpload=field(profile.form,'Banner de perfil · imagen o GIF animado (VIP)','file',{accept:'image/*'});
-  const vipBannerSettings=el('fieldset',null,'vip-banner-settings');vipBannerSettings.append(el('legend','Banner VIP · formato ampliado'));
+  const vipBannerSettings=el('fieldset',null,'vip-banner-settings');vipBannerSettings.append(el('legend','Ajustes del banner'));
   const bannerHeightWrap=el('label','Altura del banner'),bannerHeight=el('select');
   [['180','Amplio · 180 px'],['220','Grande · 220 px'],['260','Extra ancho · 260 px'],['300','Panorámico · 300 px']].forEach(([v,t])=>{const o=el('option',t);o.value=v;bannerHeight.append(o);});bannerHeightWrap.append(bannerHeight);
   const bannerPositionWrap=el('label','Posición de la imagen'),bannerPosition=el('select');
-  [['center','Centro'],['top','Arriba'],['bottom','Abajo']].forEach(([v,t])=>{const o=el('option',t);o.value=v;bannerPosition.append(o);});bannerPositionWrap.append(bannerPosition);vipBannerSettings.append(bannerHeightWrap,bannerPositionWrap);
+  [['center','Centro'],['top','Arriba'],['bottom','Abajo']].forEach(([v,t])=>{const o=el('option',t);o.value=v;bannerPosition.append(o);});bannerPositionWrap.append(bannerPosition);
+  bannerHeightWrap.hidden=true;
+  vipBannerSettings.append(bannerHeightWrap,bannerPositionWrap);
+  bannerPosition.addEventListener('change',updateProfilePreview);
+  bannerHeight.addEventListener('change',updateProfilePreview);
 
   let currentBannerUrl='',currentBackgroundUrl='',currentBackgroundType='image',currentRobloxId='',isProfileVip=false,hasBannerPermission=false;
-  let selectedAvatarFile=null,selectedBackgroundFile=null,selectedBannerFile=null,selectedAvatarPreviewUrl='';
+  let selectedAvatarFile=null,selectedBackgroundFile=null,selectedBannerFile=null,selectedAvatarPreviewUrl='',selectedBannerPreviewUrl='';
   const imageExtensionMime={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',avif:'image/avif',bmp:'image/bmp',svg:'image/svg+xml',tif:'image/tiff',tiff:'image/tiff',heic:'image/heic',heif:'image/heif',ico:'image/x-icon'};
   function imageFileInfo(file){
     const extension=String(file.name||'').split('.').pop().toLowerCase();
@@ -102,7 +108,21 @@ const APP_VERSION = '3.0';
   async function checkProfileVip(sb){try{const {data}=await sb.auth.getSession();const token=data?.session?.access_token;if(!token)return false;const response=await fetch('/api/vip-membership',{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store'});if(!response.ok)return false;return (await response.json()).isVip===true;}catch{return false;}}
   avatarUpload.addEventListener('change',()=>{selectedAvatarFile=avatarUpload.files?.[0]||null;if(selectedAvatarPreviewUrl)URL.revokeObjectURL(selectedAvatarPreviewUrl);selectedAvatarPreviewUrl='';if(!selectedAvatarFile)return;try{validateImageFile(selectedAvatarFile,5*1024*1024,'Foto');selectedAvatarPreviewUrl=URL.createObjectURL(selectedAvatarFile);updateProfilePreview();profile.status.textContent='Foto seleccionada. Guarda para aplicarla.';}catch(error){avatarUpload.value='';selectedAvatarFile=null;profile.status.textContent=error.message;}});
   backgroundUpload.addEventListener('change',()=>{selectedBackgroundFile=backgroundUpload.files?.[0]||null;if(!selectedBackgroundFile)return;try{validateImageFile(selectedBackgroundFile,12*1024*1024,'Fondo');const local=URL.createObjectURL(selectedBackgroundFile);backgroundPreview.style.backgroundImage='url("'+local+'")';profileHero.style.backgroundImage='linear-gradient(0deg,rgba(8,12,20,.55),rgba(8,12,20,.25)),url("'+local+'")';profile.status.textContent='Fondo seleccionado. Guarda para aplicarlo.';}catch(error){backgroundUpload.value='';selectedBackgroundFile=null;profile.status.textContent=error.message;}});
-  bannerUpload.addEventListener('change',()=>{selectedBannerFile=bannerUpload.files?.[0]||null;if(!selectedBannerFile)return;try{validateImageFile(selectedBannerFile,10*1024*1024,'Banner');const local=URL.createObjectURL(selectedBannerFile);profileCover.style.backgroundImage='url("'+local+'")';}catch(error){bannerUpload.value='';selectedBannerFile=null;profile.status.textContent=error.message;}});
+  bannerUpload.addEventListener('change',()=>{
+    selectedBannerFile=bannerUpload.files?.[0]||null;
+    if(selectedBannerPreviewUrl){URL.revokeObjectURL(selectedBannerPreviewUrl);selectedBannerPreviewUrl='';}
+    if(!selectedBannerFile){updateProfilePreview();return;}
+    try{
+      if(!isProfileVip&&!hasBannerPermission)throw new Error('Necesitas permiso para subir un banner.');
+      validateImageFile(selectedBannerFile,10*1024*1024,'Banner');
+      selectedBannerPreviewUrl=URL.createObjectURL(selectedBannerFile);
+      updateProfilePreview();
+      profile.status.textContent='Banner o GIF seleccionado. Guarda el perfil para aplicarlo.';
+    }catch(error){
+      bannerUpload.value='';selectedBannerFile=null;selectedBannerPreviewUrl='';
+      updateProfilePreview();profile.status.textContent=error.message;
+    }
+  });
   const saveProfile=el('button','Guardar perfil','btn btn-primary');saveProfile.type='submit';profile.status.before(saveProfile);
   const profileCustomization=el('div',null,'rcc-profile-customization');
   profileCustomization.id='rccProfileCustomization';
@@ -127,7 +147,11 @@ const APP_VERSION = '3.0';
   let profileOwner=null;
   document.getElementById('authEmail').onclick=async()=>{
     if(!currentUser) return;
-    profileOwner=currentUser.id; profile.form.reset(); selectedAvatarFile=selectedBackgroundFile=selectedBannerFile=null;if(selectedAvatarPreviewUrl)URL.revokeObjectURL(selectedAvatarPreviewUrl);selectedAvatarPreviewUrl=''; profile.status.textContent='Cargando perfil…'; saveProfile.disabled=true; profile.d.showModal();
+    profileOwner=currentUser.id; profile.form.reset(); selectedAvatarFile=selectedBackgroundFile=selectedBannerFile=null;
+    if(selectedAvatarPreviewUrl)URL.revokeObjectURL(selectedAvatarPreviewUrl);
+    if(selectedBannerPreviewUrl)URL.revokeObjectURL(selectedBannerPreviewUrl);
+    selectedAvatarPreviewUrl='';selectedBannerPreviewUrl='';
+    profile.status.textContent='Cargando perfil…'; saveProfile.disabled=true; profile.d.showModal();
     try {
       const sb = await window.rccSupabaseReady;
       const { data, error } = await sb.from('profiles').select('*').eq('user_id', currentUser.id).maybeSingle();
@@ -141,8 +165,11 @@ const APP_VERSION = '3.0';
       currentBannerUrl=data?.banner_url||'';updateProfilePreview();
       currentBackgroundUrl=data?.profile_background_url||'';currentBackgroundType=data?.profile_background_type||'image';backgroundPreview.style.backgroundImage=currentBackgroundUrl?'url("'+currentBackgroundUrl+'")':'';
       profileHero.style.backgroundImage=currentBackgroundUrl?'linear-gradient(0deg,rgba(8,12,20,.55),rgba(8,12,20,.25)),url("'+currentBackgroundUrl+'")':'';
-      bannerHeight.value=String(data?.banner_height||220);bannerPosition.value=data?.banner_position||'center';
-      vipBannerSettings.hidden=!isProfileVip;bannerUpload.parentElement.hidden=!(isProfileVip||hasBannerPermission);
+      bannerHeight.value=String(data?.banner_height||220);
+      bannerPosition.value=['center','top','bottom'].includes(data?.banner_position)?data.banner_position:'center';
+      vipBannerSettings.hidden=!(isProfileVip||hasBannerPermission);
+      bannerHeightWrap.hidden=!isProfileVip;
+      bannerUpload.parentElement.hidden=!(isProfileVip||hasBannerPermission);
       bannerUpload.parentElement.firstChild.textContent=isProfileVip?'Banner de perfil · imagen o GIF animado (VIP)':'Banner de perfil · imagen o GIF animado (permiso especial)';
       robloxUsername.value = data?.roblox_username || '';currentRobloxId=String(data?.roblox_id||'');window.rccHasRobloxLink=!!data?.roblox_username;
       bio.value=data?.bio||'';showRoblox.checked=!!data?.show_roblox;showRobloxButton.setAttribute('aria-pressed',String(showRoblox.checked));showRobloxButton.textContent=showRoblox.checked?'Ocultar mi usuario de Roblox':'Mostrar mi usuario de Roblox en mi perfil';
@@ -211,7 +238,7 @@ const APP_VERSION = '3.0';
         profile_background_url: currentBackgroundUrl,
         profile_background_type: currentBackgroundType,
         banner_height: isProfileVip ? Number(bannerHeight.value) : 180,
-        banner_position: isProfileVip ? bannerPosition.value : 'center',
+        banner_position: (isProfileVip||hasBannerPermission) ? bannerPosition.value : 'center',
         roblox_username: robloxUsername.value.trim(),
         roblox_id: currentRobloxId,
         show_roblox: !!showRoblox.checked,
@@ -221,7 +248,11 @@ const APP_VERSION = '3.0';
         text_color: color.value
       });
       if(error) throw error;
-      avatarUpload.value='';backgroundUpload.value='';bannerUpload.value='';selectedAvatarFile=selectedBackgroundFile=selectedBannerFile=null;if(selectedAvatarPreviewUrl)URL.revokeObjectURL(selectedAvatarPreviewUrl);selectedAvatarPreviewUrl='';
+      avatarUpload.value='';backgroundUpload.value='';bannerUpload.value='';
+      selectedAvatarFile=selectedBackgroundFile=selectedBannerFile=null;
+      if(selectedAvatarPreviewUrl)URL.revokeObjectURL(selectedAvatarPreviewUrl);
+      if(selectedBannerPreviewUrl)URL.revokeObjectURL(selectedBannerPreviewUrl);
+      selectedAvatarPreviewUrl='';selectedBannerPreviewUrl='';
       window.rccHasRobloxLink=!!(username||robloxUsername.value.trim());
       updateProfilePreview();
       avatar.value=avatarUrl;profileAvatar.src=avatarUrl;
@@ -250,6 +281,9 @@ const APP_VERSION = '3.0';
     publicBanner.style.backgroundImage=profileData.banner_url?'url("'+String(profileData.banner_url).replace(/["\\\\]/g,'')+'")':'';
     publicBanner.style.height=(Number(profileData.banner_height)>=180&&Number(profileData.banner_height)<=300?Number(profileData.banner_height):180)+'px';
     publicBanner.style.backgroundPosition=['center','top','bottom'].includes(profileData.banner_position)?profileData.banner_position:'center';
+    publicBanner.style.backgroundSize='cover';
+    publicBanner.style.backgroundRepeat='no-repeat';
+    publicBanner.style.backgroundColor='#151d31';
     publicProfile.d.style.backgroundImage=profileData.profile_background_url?'linear-gradient(180deg,rgba(9,13,22,.86),rgba(9,13,22,.94)),url("'+String(profileData.profile_background_url).replace(/["\\\\]/g,'')+'")':'';
     publicBanner.classList.toggle('creator',isCreator);publicFounder.hidden=!isCreator;
     publicName.dataset.effect=isCreator?(profileData.name_effect||'none'):'none';publicBanner.dataset.effect=isCreator?(profileData.banner_effect||'none'):'none';

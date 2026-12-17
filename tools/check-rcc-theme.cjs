@@ -28,10 +28,30 @@ assert.match(personalization, /function persistAppearance\(\)/,
   'Appearance changes must use an explicit persistence helper.');
 assert.match(personalization, /localStorage\.setItem\('rcc_appearance',JSON\.stringify\(\{\.\.\.state,paletteVersion:2\}\)\)/,
   'Appearance preferences must be saved with the current palette version.');
-assert.match(personalization, /const persisted=save\?persistAppearance\(\):false;/,
-  'Appearance preferences must be persisted before DOM mutations.');
-assert.doesNotMatch(personalization, /updateScrollTint|backgroundTextBlur|bgTextOpacity|--glass-blur/,
-  'Appearance settings must not run scroll tint or expose removed background blur controls.');
+assert.match(personalization, /const saveButton=document\.getElementById\('saveAppearance'\)/,
+  'Appearance preferences must have an explicit save control.');
+assert.match(personalization, /saveButton\.addEventListener\('click'/,
+  'Appearance preferences must only persist after the user activates Save.');
+assert.match(personalization, /window\.RCCUserPreferences\?\.save\(\{appearance:/,
+  'Appearance preferences must synchronize to the signed-in account.');
+assert.match(personalization, /window\.RCCUserPreferences\.load\(\)/,
+  'Appearance preferences must restore from the signed-in account.');
+assert.match(personalization, /setThemeToken\('--glass-blur'/,
+  'Glass blur must be exposed as an adjustable theme token.');
+assert.match(personalization, /setThemeToken\('--glass-saturation'/,
+  'Glass saturation must be exposed as an adjustable theme token.');
+assert.match(personalization, /setThemeToken\('--glass-glow'/,
+  'Glass edge glow must be exposed as an adjustable theme token.');
+assert.doesNotMatch(personalization, /updateScrollTint|backgroundTextBlur|bgTextOpacity/,
+  'Appearance settings must not run scroll tint or expose removed background text controls.');
+assert.doesNotMatch(personalization, /requestAnimationFrame|addEventListener\('scroll'/,
+  'Appearance controls must not add a continuous scroll rendering loop.');
+const glassControls = read('../assets/personalization.css');
+assert.match(glassControls, /--glass-blur/,'Existing panels must read the blur token.');
+assert.match(glassControls, /--glass-saturation/,'Existing panels must read the saturation token.');
+assert.match(glassControls, /--glass-glow/,'Existing panels must read the restrained glow token.');
+assert.doesNotMatch(glassControls, /\.card[^}]*backdrop-filter|\.grid[^}]*backdrop-filter/s,
+  'Glass blur must not be applied to the script-card grid.');
 assert.doesNotMatch(personalization, /requestAnimationFrame|addEventListener\('scroll'/,
   'Appearance settings must not add a continuous scroll rendering loop.');
 
