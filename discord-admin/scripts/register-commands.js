@@ -154,8 +154,8 @@ try { registered = responseText ? JSON.parse(responseText) : []; } catch { regis
 if (!response.ok) {
   throw new Error("Discord rechazó el registro de comandos: HTTP " + response.status + " " + responseText);
 }
-if (!Array.isArray(registered) || !registered.some(command => command.name === "rcc")) {
-  throw new Error("Discord respondió correctamente, pero no confirmó el comando /rcc.");
+if (!Array.isArray(registered) || !registered.some(command => command.name === "rcc") || !registered.some(command => command.name === "meme")) {
+  throw new Error("Discord respondió correctamente, pero no confirmó los comandos /rcc y /meme.");
 }
 
 console.log("[Discord Commands] Registro confirmado: " +
