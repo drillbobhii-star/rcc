@@ -1,5 +1,6 @@
-/* Appearance preferences: lightweight theme, spacing, color and optional sound. */
+/* Appearance preferences: live preview, explicit save and account sync. */
 (() => {
+  'use strict';
   function initializeAppearance() {
     const presets = {
       orange:{name:'Naranja y blanco',accent:'#ad4515',accentSecondary:'#e28c47',accentTertiary:'#557c8a',bg:'#fff6ee',surface:'#fffdf9',text:'#3c291d',muted:'#8b6b59',radius:'24px',colorScheme:'light'},
@@ -11,21 +12,30 @@
       hyper:{name:'HyperOS',accent:'#edbda1',accentSecondary:'#c29be1',accentTertiary:'#f0a0aa',bg:'#241b20',surface:'#34282d',text:'#f6e9e7',muted:'#c2a9ac',radius:'20px',colorScheme:'dark'},
       nothing:{name:'Nothing',accent:'#f2a69c',accentSecondary:'#ededed',accentTertiary:'#a6a0a2',bg:'#1c1c1e',surface:'#28282b',text:'#f3f0f0',muted:'#aaa5a5',radius:'6px',colorScheme:'dark'}
     };
-    const defaults={paletteVersion:2,theme:'black',accent:presets.black.accent,customBg:null,glass:78,density:'comfortable',corners:12,scale:100,sound:false,volume:25};
+    const defaults={paletteVersion:2,theme:'black',accent:presets.black.accent,customBg:null,glass:78,blur:12,saturation:135,glow:18,density:'comfortable',corners:12,scale:100,sound:false,volume:25};
     let state={...defaults};
-    try{
-      const saved=JSON.parse(localStorage.getItem('rcc_appearance'));
-      if(saved){
-        state.theme=presets[saved.theme]?saved.theme:'black';
-        for(const [key,min,max] of [['corners',4,36],['scale',90,120],['volume',0,100]])state[key]=Number.isFinite(saved[key])?Math.max(min,Math.min(max,saved[key])):defaults[key];
-        state.sound=saved.sound===true;
-        state.accent=/^#[0-9a-f]{6}$/i.test(saved.accent)?saved.accent:presets[saved.theme].accent;
-        state.customBg=saved.customBg===null||saved.customBg===undefined?null:(/^#[0-9a-f]{6}$/i.test(saved.customBg)?saved.customBg:null);
-        state.glass=Number.isFinite(saved.glass)?Math.min(100,Math.max(55,saved.glass)):defaults.glass;
-        state.density=saved.density==='compact'?'compact':'comfortable';
-        if(saved.theme==='sky'&&saved.paletteVersion!==2){state.theme='black';state.accent=presets.black.accent;}
+    let dirty=false;
+    let applyingRemote=false;
+
+    function mergeSaved(saved){
+      if(!saved||typeof saved!=='object')return;
+      const theme=presets[saved.theme]?saved.theme:'black';
+      state.theme=theme;
+      for(const [key,min,max] of [
+        ['corners',4,36],['scale',90,120],['volume',0,100],
+        ['blur',0,24],['saturation',80,180],['glow',0,50]
+      ]){
+        state[key]=Number.isFinite(saved[key])?Math.max(min,Math.min(max,saved[key])):defaults[key];
       }
-    }catch{}
+      state.sound=saved.sound===true;
+      state.accent=/^#[0-9a-f]{6}$/i.test(saved.accent)?saved.accent:presets[theme].accent;
+      state.customBg=saved.customBg===null||saved.customBg===undefined?null:(/^#[0-9a-f]{6}$/i.test(saved.customBg)?saved.customBg:null);
+      state.glass=Number.isFinite(saved.glass)?Math.min(100,Math.max(55,saved.glass)):defaults.glass;
+      state.density=saved.density==='compact'?'compact':'comfortable';
+      if(theme==='sky'&&saved.paletteVersion!==2){state.theme='black';state.accent=presets.black.accent;}
+    }
+
+    try{mergeSaved(JSON.parse(localStorage.getItem('rcc_appearance')));}catch{}
     const root=document.documentElement;
     const panel=document.getElementById('personalization');
     const trigger=document.getElementById('appearanceToggle');
@@ -33,15 +43,17 @@
     const backgroundColor=document.getElementById('backgroundColor');
     const glass=document.getElementById('glassAmount');
     const density=document.getElementById('density');
+    const saveButton=document.getElementById('saveAppearance');
+    const appearanceStatus=document.getElementById('appearanceStatus');
 
     function setThemeToken(name,value){root.style.setProperty(name,value);document.body.style.setProperty(name,value);}
     function persistAppearance(){
       try{localStorage.setItem('rcc_appearance',JSON.stringify({...state,paletteVersion:2}));return true;}
       catch(error){console.warn('No se pudieron guardar las preferencias de apariencia:',error);return false;}
     }
-    function apply(save=true){
+
+    function apply(markDirty=true){
       if(!presets[state.theme])state.theme='black';
-      const persisted=save?persistAppearance():false;
       const preset=presets[state.theme];
       document.body.dataset.ui=state.theme;
       document.body.dataset.density=state.density;
@@ -78,30 +90,75 @@
       setThemeToken('--rcc-neo-line',border);
       setThemeToken('--rcc-neo-panel',cardSurface);
       setThemeToken('--rcc-neo-panel-strong',`color-mix(in srgb, ${preset.surface} 94%, transparent)`);
+      setThemeToken('--glass-blur',state.blur+'px');
+      setThemeToken('--glass-saturation',state.saturation+'%');
+      setThemeToken('--glass-glow',state.glow+'%');
       document.body.style.colorScheme=preset.colorScheme;
       root.style.setProperty('--ui-radius',state.corners+'px');
       root.style.fontSize=state.scale+'%';
-      for(const [id,key] of [['cornerAmount','corners'],['textScale','scale'],['soundVolume','volume']])document.getElementById(id).value=state[key];
+
+      for(const [id,key] of [
+        ['cornerAmount','corners'],['textScale','scale'],['soundVolume','volume'],
+        ['glassBlur','blur'],['glassSaturation','saturation'],['glassGlow','glow']
+      ]){
+        const control=document.getElementById(id);
+        if(control)control.value=state[key];
+      }
       document.getElementById('soundEnabled').checked=state.sound;
-      accent.value=state.accent;backgroundColor.value=state.customBg||preset.bg;
-      glass.value=state.glass;document.getElementById('glassValue').value=state.glass+'%';
+      accent.value=state.accent;
+      backgroundColor.value=state.customBg||preset.bg;
+      glass.value=state.glass;
+      document.getElementById('glassValue').value=state.glass+'%';
+      document.getElementById('glassBlurValue').value=state.blur+' px';
+      document.getElementById('glassSaturationValue').value=state.saturation+'%';
+      document.getElementById('glassGlowValue').value=state.glow+'%';
       density.value=state.density;
       document.querySelectorAll('[data-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.theme===state.theme)));
-      let message='Estilo '+preset.name+' activo.';
-      if(save)message+=persisted?' Preferencias guardadas.':' Preferencias aplicadas durante esta visita; no se pudieron guardar.';
-      document.getElementById('appearanceStatus').textContent=message;
+      if(markDirty&&!applyingRemote){
+        dirty=true;
+        saveButton.disabled=false;
+        saveButton.dataset.dirty='true';
+        appearanceStatus.textContent='Cambios pendientes. Pulsa «Guardar personalización» para conservarlos.';
+      }
     }
 
     document.querySelectorAll('[data-theme]').forEach(button=>button.addEventListener('click',()=>{
-      state.theme=button.dataset.theme;state.accent=presets[state.theme].accent;state.customBg=null;apply();
+      state.theme=button.dataset.theme;
+      state.accent=presets[state.theme].accent;
+      state.customBg=null;
+      apply();
     }));
     backgroundColor.addEventListener('input',()=>{state.customBg=backgroundColor.value;apply();});
     document.getElementById('resetBackgroundColor').addEventListener('click',()=>{state.customBg=null;apply();});
     accent.addEventListener('input',()=>{state.accent=accent.value;apply();});
     glass.addEventListener('input',()=>{state.glass=Number(glass.value);apply();});
     density.addEventListener('change',()=>{state.density=density.value;apply();});
-    for(const [id,key] of [['cornerAmount','corners'],['textScale','scale'],['soundVolume','volume']])document.getElementById(id).addEventListener('input',event=>{state[key]=Number(event.target.value);apply();});
+    for(const [id,key] of [
+      ['cornerAmount','corners'],['textScale','scale'],['soundVolume','volume'],
+      ['glassBlur','blur'],['glassSaturation','saturation'],['glassGlow','glow']
+    ]){
+      document.getElementById(id).addEventListener('input',event=>{state[key]=Number(event.target.value);apply();});
+    }
     document.getElementById('soundEnabled').addEventListener('change',event=>{state.sound=event.target.checked;apply();});
+
+    saveButton.addEventListener('click',async()=>{
+      saveButton.disabled=true;
+      appearanceStatus.textContent='Guardando personalización…';
+      const localSaved=persistAppearance();
+      try{
+        const result=await window.RCCUserPreferences?.save({appearance:{...state,paletteVersion:2}});
+        dirty=false;
+        saveButton.dataset.dirty='false';
+        if(result?.saved)appearanceStatus.textContent='Personalización guardada en tu cuenta RCC y en este dispositivo.';
+        else if(localSaved)appearanceStatus.textContent='Personalización guardada en este dispositivo. Inicia sesión para sincronizarla con tu cuenta.';
+        else appearanceStatus.textContent='No se pudo guardar la personalización en este dispositivo.';
+      }catch(error){
+        console.warn('No se pudo sincronizar la apariencia con Supabase:',error);
+        dirty=!localSaved;
+        saveButton.dataset.dirty=String(dirty);
+        appearanceStatus.textContent=localSaved?'Guardado en este dispositivo; no se pudo sincronizar con tu cuenta.':'No se pudo guardar. Comprueba el almacenamiento y tu conexión.';
+      }finally{saveButton.disabled=false;}
+    });
 
     let audio,lastSound=0;
     function playSound(event){
@@ -128,14 +185,43 @@
     }
     document.addEventListener('click',playSound);
     document.addEventListener('change',playSound);
-    document.getElementById('resetAppearance').addEventListener('click',()=>{state={...defaults};apply();});
+
+    document.getElementById('resetAppearance').addEventListener('click',()=>{
+      state={...defaults};
+      apply();
+    });
     trigger.addEventListener('click',()=>{
       panel.open=!panel.open;
       if(panel.open){if(typeof closeSidebar==='function')closeSidebar();panel.querySelector('summary').focus({preventScroll:true});}
     });
     panel.addEventListener('toggle',()=>trigger.setAttribute('aria-expanded',String(panel.open)));
+
+    async function loadAccountAppearance(){
+      if(dirty||!window.RCCUserPreferences)return;
+      try{
+        const loaded=await window.RCCUserPreferences.load();
+        const saved=loaded.preferences?.appearance;
+        if(!loaded.user||!saved||typeof saved!=='object'||!Object.keys(saved).length)return;
+        applyingRemote=true;
+        mergeSaved(saved);
+        apply(false);
+        persistAppearance();
+        dirty=false;
+        saveButton.dataset.dirty='false';
+        appearanceStatus.textContent='Personalización sincronizada desde tu cuenta RCC.';
+      }catch(error){console.warn('No se pudo cargar la apariencia de tu cuenta:',error);}
+      finally{applyingRemote=false;}
+    }
+
     apply(false);
+    loadAccountAppearance();
+    window.rccSupabaseReady?.then(supabase=>{
+      supabase.auth.onAuthStateChange((event,session)=>{
+        if(event==='SIGNED_IN'&&session?.user)setTimeout(loadAccountAppearance,0);
+      });
+    }).catch(()=>{});
   }
-  if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',initializeAppearance,{once:true});
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initializeAppearance,{once:true});
   else initializeAppearance();
 })();
