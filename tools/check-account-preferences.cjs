@@ -100,7 +100,7 @@ assert.match(language,/navigator\.languages/,'Automatic detection must use the b
 assert.match(language,/group\.autoAction === 'loading'\) button\.disabled = true/,'The language list must not be changed while automatic detection is applying a result.');
 assert.match(language,/navigator\.language/,'Automatic detection must use the primary browser language as a fallback.');
 assert.match(language,/new Intl\.Locale\(preference\)/,'Automatic detection must normalize BCP 47 tags.');
-assert.match(language,/findPreferredLanguage\(combo,preferences/,'Automatic detection must match against Google's actually offered languages.');
+assert.match(language,/findPreferredLanguage\(combo,preferences/,"Automatic detection must match against the provider’s actually offered languages.");
 assert.match(language,/requestAutomaticLanguage/,'Automatic detection must ask for confirmation before checking the language.');
 assert.match(language,/runAutomaticLanguageDetection/,'Automatic detection must use a separate confirmed run.');
 assert.match(language,/findPreferredLanguage\(\{options:\[\]\},\[preferences\[0\]\]\)/,'The source language Spanish must be detectable without loading the external translator.');
