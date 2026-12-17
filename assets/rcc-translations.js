@@ -359,7 +359,7 @@
     'Restablecer estilo':'Reset style'
   };
 
-  const ignored = 'script,style,pre,code,textarea,.code-preview,.notranslate,[translate="no"],[data-i18n-ignore],[contenteditable="true"],#modalCode,.script-code,.code-snippet';
+  const ignored = 'script,style,pre,code,textarea,.code-preview,.notranslate,[translate="no"],[data-i18n-ignore],[data-user-content],[contenteditable="true"],#modalCode,#scripts,.card,.script-card,.rcc-profile-name,.rcc-profile-bio,.comment-author-button,.comment-body,.comment-content,.script-code,.code-snippet';
   const textState = new WeakMap();
   const attributeState = new WeakMap();
   let activeLanguage = 'es';
