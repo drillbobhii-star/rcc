@@ -20,7 +20,7 @@
     currentCode=byCode(code).code;
     const active=byCode(currentCode);
     trigger.textContent=active.flag+' '+active.short+' ▾';
-    trigger.setAttribute('aria-label','Idioma actual: '+active.name);
+    trigger.setAttribute('aria-label',currentCode==='en'?'Current language: English':'Idioma actual: Español');
     list.querySelectorAll('button').forEach(button=>
       button.setAttribute('aria-pressed',String(button.dataset.language===currentCode))
     );
@@ -67,7 +67,7 @@
     button.type='button';
     button.lang=language.code;
     button.dataset.language=language.code;
-    button.textContent=language.flag+'  '+language.name;
+    button.textContent=language.code==='en'?'🇬🇧  English':'🇪🇸  Español';
     button.setAttribute('aria-pressed',String(language.code==='es'));
     button.addEventListener('click',async()=>{
       list.querySelectorAll('button').forEach(item=>item.disabled=true);
