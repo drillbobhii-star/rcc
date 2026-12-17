@@ -43,6 +43,8 @@ assert.match(language,/requestCloseGroup/,'A pending language choice must block 
 assert.match(language,/event\.stopImmediatePropagation\(\)/,'Outside clicks must not activate controls underneath a pending language choice.');
 assert.match(language,/language-panel--shake/,'The picker must shake when dismissal is attempted with an unconfirmed choice.');
 assert.match(language,/beforeunload/,'Leaving the page with an unconfirmed language choice must request the browser confirmation.');
+assert.match(language,/function syncLeaveGuard\(\)/,'The leave-page guard must follow the pending-selection lifecycle.');
+assert.match(language,/removeEventListener\('beforeunload',handleBeforeUnload\)/,'The leave-page guard must be removed after Apply or Cancel.');
 assert.match(language,/Cancelar y cerrar/,'Cancel must be an explicit close action.');
 assert.match(language,/setGoogleLanguageCookie/,'Google Translate must persist its source/target language cookie.');
 assert.match(language,/if \(applicationError\) \{/,'A failed translation must be handled before saving the preference.');
