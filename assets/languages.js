@@ -1,4 +1,4 @@
-/* Compact Spanish / English switcher with device and account persistence. */
+/* RCC first-party language switcher: Spanish / English. */
 (() => {
   'use strict';
   const languages = [
@@ -14,16 +14,13 @@
 
   const LOCAL_KEY='rcc_language';
   let currentCode='es';
-  let loading=null;
-  const languageByCode=code=>languages.find(item=>item.code===code)||languages[0];
+  const byCode=code=>languages.find(item=>item.code===code)||languages[0];
 
   function updateSelection(code){
-    currentCode=languageByCode(code).code;
-    const active=languageByCode(currentCode);
+    currentCode=byCode(code).code;
+    const active=byCode(currentCode);
     trigger.textContent=active.flag+' '+active.short+' ▾';
-    trigger.setAttribute('aria-label','Idioma actual: '+active.name);
-    document.documentElement.lang=currentCode;
-    document.documentElement.dir='ltr';
+    trigger.setAttribute('aria-label',currentCode==='en'?'Current language: English':'Idioma actual: Español');
     list.querySelectorAll('button').forEach(button=>
       button.setAttribute('aria-pressed',String(button.dataset.language===currentCode))
     );
@@ -32,7 +29,6 @@
   function close(){
     panel.hidden=true;
     trigger.setAttribute('aria-expanded','false');
-    panel.style.visibility='';
   }
 
   trigger.addEventListener('click',()=>{
@@ -40,7 +36,6 @@
     trigger.setAttribute('aria-expanded',String(!panel.hidden));
     if(!panel.hidden)list.querySelector('[aria-pressed="true"]')?.focus();
   });
-
   document.addEventListener('click',event=>{
     if(!event.target.closest('.language-picker--topbar'))close();
   });
@@ -48,78 +43,23 @@
     if(event.key==='Escape'&&!panel.hidden){close();trigger.focus();}
   });
 
-  function loadTranslator(){
-    if(document.querySelector('.goog-te-combo'))return Promise.resolve();
-    if(loading)return loading;
-    loading=new Promise((resolve,reject)=>{
-      let timer=null,stopped=false;
-      const script=document.createElement('script');
-      const fail=()=>{
-        stopped=true;
-        clearTimeout(timer);
-        script.remove();
-        loading=null;
-        reject(new Error('Google Translate no está disponible.'));
-      };
-      window.rccTranslateReady=()=>{
-        try{
-          new google.translate.TranslateElement({
-            pageLanguage:'es',
-            includedLanguages:'es,en',
-            autoDisplay:false
-          },'translationProvider');
-        }catch(error){fail();return;}
-        const poll=()=>{
-          const combo=document.querySelector('.goog-te-combo');
-          if(combo){
-            clearTimeout(timer);
-            resolve();
-          }else if(!stopped)setTimeout(poll,150);
-        };
-        poll();
-      };
-      script.src='https://translate.google.com/translate_a/element.js?cb=rccTranslateReady';
-      script.onerror=fail;
-      timer=setTimeout(fail,15000);
-      document.head.appendChild(script);
-    });
-    return loading;
-  }
-
   async function applyLanguage(code,{save=true,quiet=false}={}){
-    const language=languageByCode(code);
-    const previous=currentCode;
-    const combo=document.querySelector('.goog-te-combo');
-    if(language.code==='en'||combo){
-      if(panel.hidden){
-        panel.hidden=false;
-        panel.style.visibility='hidden';
-      }
-      try{
-        await loadTranslator();
-        const select=document.querySelector('.goog-te-combo');
-        if(!select)throw new Error('No se encontró el selector de traducción.');
-        select.value=language.code;
-        select.dispatchEvent(new Event('change',{bubbles:true}));
-      }finally{
-        if(panel.style.visibility==='hidden')close();
-      }
-    }
+    const language=byCode(code);
+    window.RCCI18n?.setLanguage(language.code);
     updateSelection(language.code);
     try{localStorage.setItem(LOCAL_KEY,language.code);}catch{}
     if(save){
       try{
         const result=await window.RCCUserPreferences?.save({preferred_language:language.code});
-        if(result?.saved)status.textContent='Idioma guardado en tu cuenta.';
-        else status.textContent='Idioma guardado en este dispositivo. Inicia sesión para sincronizarlo.';
+        if(result?.saved)status.textContent=language.code==='en'?'Language saved to your RCC account.':'Idioma guardado en tu cuenta RCC.';
+        else status.textContent=language.code==='en'?'Language saved on this device. Sign in to sync it.':'Idioma guardado en este dispositivo. Inicia sesión para sincronizarlo.';
       }catch(error){
-        console.warn('No se pudo sincronizar el idioma de RCC:',error);
-        status.textContent='Idioma actualizado aquí; no se pudo sincronizar con tu cuenta.';
+        console.warn('Could not sync the RCC language preference:',error);
+        status.textContent=language.code==='en'?'Language changed here, but account sync failed.':'Idioma cambiado aquí, pero falló la sincronización con tu cuenta.';
       }
     }else if(!quiet){
-      status.textContent=language.code==='es'?'Interfaz en español.':'Interface set to English.';
+      status.textContent=language.code==='en'?'Interface set to English.':'Interfaz en español.';
     }
-    return previous!==language.code;
   }
 
   languages.forEach(language=>{
@@ -127,27 +67,26 @@
     button.type='button';
     button.lang=language.code;
     button.dataset.language=language.code;
-    button.textContent=language.flag+'  '+language.name;
+    button.textContent=language.code==='en'?'🇬🇧  English':'🇪🇸  Español';
     button.setAttribute('aria-pressed',String(language.code==='es'));
     button.addEventListener('click',async()=>{
       list.querySelectorAll('button').forEach(item=>item.disabled=true);
-      status.textContent=language.code==='en'?'Loading English…':'Cambiando a español…';
+      status.textContent=language.code==='en'?'Saving language…':'Guardando idioma…';
       try{
         await applyLanguage(language.code,{save:true});
         close();
         trigger.focus();
-      }catch(error){
-        status.textContent=error.message||'No se pudo cambiar el idioma. Comprueba tu conexión.';
-      }finally{
-        list.querySelectorAll('button').forEach(item=>item.disabled=false);
-      }
+      }finally{list.querySelectorAll('button').forEach(item=>item.disabled=false);}
     });
     list.append(button);
   });
 
-  async function restoreLanguage(fromAccount=false){
+  async function restoreLanguage(){
     let code='es';
-    try{const local=localStorage.getItem(LOCAL_KEY);if(local==='es'||local==='en')code=local;}catch{}
+    try{
+      const local=localStorage.getItem(LOCAL_KEY);
+      if(local==='es'||local==='en')code=local;
+    }catch{}
     if(window.RCCUserPreferences){
       try{
         const loaded=await window.RCCUserPreferences.load();
@@ -155,29 +94,19 @@
         if(stored==='es'||stored==='en')code=stored;
         else if(loaded.user){
           try{await window.RCCUserPreferences.save({preferred_language:code});}
-          catch(error){console.warn('No se pudo vincular el idioma local a la cuenta:',error);}
+          catch(error){console.warn('Could not link the local language to the account:',error);}
         }
-      }catch(error){console.warn('No se pudo cargar el idioma de la cuenta:',error);}
+      }catch(error){console.warn('Could not load the account language preference:',error);}
     }
-    if(code==='en'){
-      try{await applyLanguage('en',{save:false,quiet:true});}
-      catch(error){
-        status.textContent='Tu preferencia de inglés sigue guardada, pero Google Translate no pudo cargar. Comprueba tu conexión para aplicar la traducción.';
-        updateSelection('en');
-      }
-    }else{
-      const combo=document.querySelector('.goog-te-combo');
-      if(combo){try{combo.value='es';combo.dispatchEvent(new Event('change',{bubbles:true}));}catch{}}
-      updateSelection('es');
-    }
-    try{localStorage.setItem(LOCAL_KEY,code);}catch{}
+    await applyLanguage(code,{save:false,quiet:true});
+    status.textContent=code==='en'?'English interface':'Interfaz en español';
   }
 
   updateSelection('es');
   restoreLanguage();
   window.rccSupabaseReady?.then(supabase=>{
     supabase.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_IN'&&session?.user)setTimeout(()=>restoreLanguage(true),0);
+      if(event==='SIGNED_IN'&&session?.user)setTimeout(restoreLanguage,0);
     });
   }).catch(()=>{});
 })();
