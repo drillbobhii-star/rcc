@@ -97,6 +97,7 @@ for(const id of ['languageAutoStatus','presentationLanguageAutoStatus','personal
   assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Automatic detection status must exist exactly once: '+id);
 }
 assert.match(language,/navigator\.languages/,'Automatic detection must use the browser preferred-language order.');
+assert.match(language,/group\.autoAction === 'loading'\) button\.disabled = true/,'The language list must not be changed while automatic detection is applying a result.');
 assert.match(language,/navigator\.language/,'Automatic detection must use the primary browser language as a fallback.');
 assert.match(language,/new Intl\.Locale\(preference\)/,'Automatic detection must normalize BCP 47 tags.');
 assert.match(language,/findPreferredLanguage\(combo,preferences/,'Automatic detection must match against Google's actually offered languages.');
