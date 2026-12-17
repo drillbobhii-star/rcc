@@ -401,7 +401,8 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 </style>
 <link rel="stylesheet" href="assets/glass-controls.css?v=glass-2">
 <link rel="stylesheet" href="assets/catalog-ui.css?v=glass-2">
-<script src="assets/languages.js" defer></script>
+<script src="assets/rcc-user-preferences.js?v=20261217-1" defer></script>
+<script src="assets/languages.js?v=20261217-1" defer></script>
 <style>
 .help-link{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;padding:12px 20px;border:1px solid var(--border-glass);border-radius:12px}.help-link:hover{border-color:var(--accent)}body.web-mode .main{background:linear-gradient(135deg,rgba(94,75,31,.24),transparent 65%)}body.web-mode .section-tabs button[aria-pressed="true"]{background:#dfc79a;color:#382b17;border-color:#dfc79a}body.java-mode .main{background:linear-gradient(135deg,rgba(44,88,112,.24),transparent 65%)}body.java-mode .section-tabs button[aria-pressed="true"]{background:#a8cfe0;color:#172d39;border-color:#a8cfe0}body.fivem-mode .main{background:linear-gradient(135deg,rgba(43,122,93,.22),transparent 65%)}body.fivem-mode .section-tabs button[aria-pressed="true"]{background:#8bcbb1;color:#173d30;border-color:#8bcbb1}.source-attribution{font-size:.82rem;opacity:.8}.section-tabs a{font-size:.9rem}.games-nav{margin-bottom:8px}.actions a{color:inherit;text-decoration:none}
 </style>
@@ -737,6 +738,16 @@ header {
 
         <a class="roblox-follow" href="https://www.roblox.com/share?code=86b2c3c1d4ef024fafa196db62dac9a6&amp;type=Profile&amp;source=ProfileShare&amp;stamp=1793551063604" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1 31 8 24 31 1 24Zm5 10-2 8 8 2 2-8Z"/></svg>Seguime en Roblox<span aria-hidden="true">↗</span></a>
         <button class="quick-help" id="welcomeHelp" type="button">Presentación RCC</button>
+        <div class="language-picker language-picker--topbar notranslate" translate="no">
+          <button id="languageTrigger" class="language-trigger" type="button" aria-expanded="false" aria-controls="languagePanel" aria-label="Idioma actual: Español">🇪🇸 ES ▾</button>
+          <section id="languagePanel" class="language-panel" aria-labelledby="languageHeading" hidden>
+            <h2 id="languageHeading">Idioma / Language</h2>
+            <p>Elige español o inglés. La preferencia se sincroniza con tu cuenta RCC.</p>
+            <div id="languageList" class="language-list" role="group" aria-label="Select language"></div>
+            <p id="languageStatus" role="status" aria-live="polite"></p>
+            <div id="translationProvider"></div>
+          </section>
+        </div>
         <div class="auth-controls"><button type="button" id="authEmail" class="btn btn-ghost auth-email" aria-label="Editar tu perfil" hidden></button><button class="btn btn-ghost" id="loginBtn" type="button" aria-haspopup="dialog" aria-controls="authModal" aria-expanded="false">Iniciar sesión</button><span id="loginNotice" class="login-notice" role="status" aria-live="polite" hidden></span><button class="btn btn-ghost" id="logoutBtn" type="button" hidden>Cerrar Sesión</button></div>
         <span class="catalog-free"><span aria-hidden="true"></span> Catálogo gratuito</span>
         <div class="visitor-badge" id="visitorBadge" role="status" aria-live="polite" aria-label="Visitantes únicos">
@@ -810,24 +821,7 @@ header {
 <details id="personalization" class="personalization">
       <summary><span><small>AJUSTES DE RCC</small>Idioma y apariencia</span><span aria-hidden="true">＋</span></summary>
       <div class="personalization-body">
-        <section class="settings-language-section" aria-labelledby="settingsLanguageHeading">
-          <div class="settings-language-copy">
-            <strong id="settingsLanguageHeading">Idioma y traducción</strong>
-            <p>Elige el idioma de la interfaz. La traducción es automática y el código de los scripts conserva su contenido original.</p>
-          </div>
-          <div class="language-picker notranslate" translate="no">
-            <button id="languageTrigger" class="language-trigger" type="button" aria-expanded="false" aria-controls="languagePanel" aria-label="Seleccionar idioma">🇪🇸 Español</button>
-            <section id="languagePanel" class="language-panel" aria-labelledby="languageHeading" hidden>
-              <h2 id="languageHeading">Idioma / Language</h2>
-              <p>Selecciona una bandera. Traducción automática con Google Translate; el código conserva su idioma original.</p>
-              <div id="languageList" class="language-list" role="group" aria-label="Idiomas disponibles"></div>
-              <p id="languageStatus" role="status" aria-live="polite"></p>
-              <div id="translationProvider"></div>
-            </section>
-          </div>
-        </section>
-
-        <div class="personalization-intro"><h2>Una interfaz que se siente tuya.</h2><p>Negro glass con textura de grafito y detalles azul claro; también Naranja y blanco, Cielo, Azul glass, Android, HyperOS y Nothing. Ajusta el cristal, las formas, el texto y los sonidos. Vista previa instantánea; preferencias guardadas en este navegador.</p></div>
+        <div class="personalization-intro"><h2>Una interfaz que se siente tuya.</h2><p>Negro glass con textura de grafito y detalles azul claro; también Naranja y blanco, Cielo, Azul glass, Android, HyperOS y Nothing. Ajusta el cristal, el desenfoque, el brillo, la saturación, las formas, el texto y los sonidos. Los cambios se previsualizan al instante. Pulsa <strong>Guardar personalización</strong> para conservarlos en tu cuenta y sincronizarlos al iniciar sesión.</p></div>
         <div class="theme-options" role="group" aria-label="Estilo de interfaz"><button type="button" data-theme="sky" aria-pressed="false"><span class="theme-art art-sky" aria-hidden="true">RCC</span><strong>Cielo</strong><small>Blanco, azul claro y tinta</small></button><button type="button" data-theme="blue" aria-pressed="false"><span class="theme-art art-blue" aria-hidden="true">RCC</span><strong>Azul</strong><small>Cristal azul profundo</small></button><button type="button" data-theme="black" aria-pressed="true"><span class="theme-art art-black" aria-hidden="true">RCC</span><strong>Negro</strong><small>Grafito, textura y azul claro</small></button>
           <button type="button" data-theme="orange" aria-pressed="false"><span class="theme-art art-orange" aria-hidden="true">RCC</span><strong>Naranja y blanco</strong><small>Papel cálido y naranja terracota</small></button>
           <button type="button" data-theme="monochrome" aria-pressed="false"><span class="theme-art art-monochrome" aria-hidden="true">RCC</span><strong>Diagonal infinito</strong><small>Mitad blanco, mitad negro · en movimiento</small></button>
@@ -840,8 +834,12 @@ header {
           <button id="resetBackgroundColor" type="button">Usar fondo del tema</button>
           <label>Color de acento<input id="accentColor" type="color" value="#9ec9f5"></label>
           <label>Transparencia de paneles<input id="glassAmount" type="range" min="55" max="100" value="78"><output id="glassValue" for="glassAmount">78%</output></label>
+          <label>Desenfoque glass<input id="glassBlur" type="range" min="0" max="24" value="12"><output id="glassBlurValue" for="glassBlur">12 px</output></label>
+          <label>Saturación del cristal<input id="glassSaturation" type="range" min="80" max="180" value="135"><output id="glassSaturationValue" for="glassSaturation">135%</output></label>
+          <label>Brillo de bordes<input id="glassGlow" type="range" min="0" max="50" value="18"><output id="glassGlowValue" for="glassGlow">18%</output></label>
           <label>Densidad<select id="density"><option value="comfortable">Cómoda</option><option value="compact">Compacta</option></select></label>
-          <label>Esquinas<input id="cornerAmount" type="range" min="4" max="36" value="24"></label><label>Tamaño de texto<input id="textScale" type="range" min="90" max="120" value="100"></label><label class="motion-control"><input id="soundEnabled" type="checkbox"> Sonidos al interactuar</label><label>Volumen de interacción<input id="soundVolume" type="range" min="0" max="100" value="25"></label><button id="resetAppearance" type="button">Restablecer estilo</button>
+          <label>Esquinas<input id="cornerAmount" type="range" min="4" max="36" value="24"></label><label>Tamaño de texto<input id="textScale" type="range" min="90" max="120" value="100"></label><label class="motion-control"><input id="soundEnabled" type="checkbox"> Sonidos al interactuar</label><label>Volumen de interacción<input id="soundVolume" type="range" min="0" max="100" value="25"></label>
+          <button id="saveAppearance" class="btn btn-primary" type="button">Guardar personalización</button><button id="resetAppearance" type="button">Restablecer estilo</button>
         </div>
         <p id="appearanceStatus" role="status" aria-live="polite">Estilo Negro glass activo.</p>
       </div>
