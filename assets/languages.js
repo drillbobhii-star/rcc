@@ -63,6 +63,13 @@
   if (!topbar) return;
 
   let availableLanguages = fallbackLanguages.slice();
+  try {
+    const cached = JSON.parse(localStorage.getItem('rcc_language_catalog') || 'null');
+    if (Array.isArray(cached)) {
+      const valid = cached.filter(item => item && isLanguageCode(item.code) && typeof item.name === 'string' && item.name.trim());
+      if (valid.length > 10) availableLanguages = valid;
+    }
+  } catch {}
   let currentLanguage = 'es';
   let translatorPromise = null;
   let reapplyTimer = null;
@@ -162,6 +169,7 @@
     });
     result.sort((a,b) => a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
     availableLanguages = result;
+    try { localStorage.setItem('rcc_language_catalog',JSON.stringify(result)); } catch {}
     renderAllGroups();
     updateCurrentLanguage(currentLanguage);
   }
@@ -227,6 +235,11 @@
         let script = document.querySelector('script[data-rcc-google-translate]');
         if (!script) {
           script = document.createElement('script');
+          const preconnect = document.createElement('link');
+          preconnect.rel = 'preconnect';
+          preconnect.href = 'https://translate.google.com';
+          preconnect.crossOrigin = 'anonymous';
+          document.head.append(preconnect);
           script.src = 'https://translate.google.com/translate_a/element.js?cb=rccGoogleTranslateReady';
           script.async = true;
           script.dataset.rccGoogleTranslate = 'true';
@@ -460,8 +473,8 @@
     }).catch(() => {});
   }
 
-  document.addEventListener('rcc:sectionrendered',() => scheduleReapply(180));
-  window.addEventListener('rcc:results',() => scheduleReapply(420));
+  document.addEventListener('rcc:sectionrendered',() => scheduleReapply(520));
+  window.addEventListener('rcc:results',() => scheduleReapply(650));
   window.addEventListener('pageshow',() => scheduleReapply(250));
   document.addEventListener('visibilitychange',() => {
     if (document.visibilityState === 'visible') scheduleReapply(250);
