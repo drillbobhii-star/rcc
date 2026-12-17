@@ -115,6 +115,7 @@ const findPreferredLanguage=vm.runInNewContext(matcherSource+'\nfindPreferredLan
 const offered=(...items)=>({options:items.map(([value,textContent])=>({value,textContent}))});
 assert.equal(findPreferredLanguage(offered(['pt','Português'],['en','English']),['pt-BR','en-US']).code,'pt','The first preferred language must win with a base-language fallback.');
 assert.equal(findPreferredLanguage(offered(['fr','Français'],['en','English']),['fr-CA','en-US']).code,'fr','Regional preferences must fall back to the supported base language.');
+assert.equal(findPreferredLanguage(offered(['pt-BR','Português brasileiro'],['en','English']),['pt']).code,'pt-BR','A bare language preference may match an available regional provider variant.');
 assert.equal(findPreferredLanguage(offered(['zh-TW','繁體中文'],['zh-CN','简体中文']),['zh-Hant-HK']).code,'zh-TW','Traditional Chinese preferences must match the traditional provider variant.');
 assert.equal(findPreferredLanguage(offered(['zh-CN','简体中文'],['en','English']),['zh-Hans-SG']).code,'zh-CN','Simplified Chinese preferences must match the simplified provider variant.');
 assert.equal(findPreferredLanguage(offered(['en','English']),['es-DO']).code,'es','Spanish can be selected as RCC source language even when it is not a Google target option.');
