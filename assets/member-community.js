@@ -77,7 +77,7 @@ const APP_VERSION = '3.0';
   const nameEffect=makeEffect('Animación del nombre'),bannerEffect=makeEffect('Efecto del banner');
   profile.form.insertBefore(creatorEffects,profile.status);
   const bannerUpload=field(profile.form,'Banner de perfil · imagen o GIF animado (VIP)','file',{accept:'image/*'});
-  const vipBannerSettings=el('fieldset',null,'vip-banner-settings');vipBannerSettings.append(el('legend','Banner VIP · formato ampliado'));
+  const vipBannerSettings=el('fieldset',null,'vip-banner-settings');vipBannerSettings.append(el('legend','Ajustes del banner'));
   const bannerHeightWrap=el('label','Altura del banner'),bannerHeight=el('select');
   [['180','Amplio · 180 px'],['220','Grande · 220 px'],['260','Extra ancho · 260 px'],['300','Panorámico · 300 px']].forEach(([v,t])=>{const o=el('option',t);o.value=v;bannerHeight.append(o);});bannerHeightWrap.append(bannerHeight);
   const bannerPositionWrap=el('label','Posición de la imagen'),bannerPosition=el('select');
