@@ -103,6 +103,7 @@ assert.match(language,/new Intl\.Locale\(preference\)/,'Automatic detection must
 assert.match(language,/findPreferredLanguage\(combo,preferences/,'Automatic detection must match against Google's actually offered languages.');
 assert.match(language,/requestAutomaticLanguage/,'Automatic detection must ask for confirmation before checking the language.');
 assert.match(language,/runAutomaticLanguageDetection/,'Automatic detection must use a separate confirmed run.');
+assert.match(language,/findPreferredLanguage\(\{options:\[\]\},\[preferences\[0\]\]\)/,'The source language Spanish must be detectable without loading the external translator.');
 assert.match(language,/waitForAutoFeedback/,'Automatic detection must show a short loading state.');
 assert.match(language,/applyLanguage\(match\.code,\{save:true\}\)/,'The detected language must be applied and saved through the shared preference flow.');
 const matcherStart=language.indexOf('  function findPreferredLanguage(');
