@@ -206,15 +206,24 @@
       if(dirty||!window.RCCUserPreferences)return;
       try{
         const loaded=await window.RCCUserPreferences.load();
+        if(!loaded.user)return;
         const saved=loaded.preferences?.appearance;
-        if(!loaded.user||!saved||typeof saved!=='object'||!Object.keys(saved).length)return;
-        applyingRemote=true;
-        mergeSaved(saved);
-        apply(false);
-        persistAppearance();
-        dirty=false;
-        saveButton.dataset.dirty='false';
-        appearanceStatus.textContent='Personalización sincronizada desde tu cuenta RCC.';
+        if(saved&&typeof saved==='object'&&Object.keys(saved).length){
+          applyingRemote=true;
+          mergeSaved(saved);
+          apply(false);
+          persistAppearance();
+          dirty=false;
+          saveButton.dataset.dirty='false';
+          appearanceStatus.textContent='Personalización sincronizada desde tu cuenta RCC.';
+          return;
+        }
+        let localSaved=null;
+        try{localSaved=JSON.parse(localStorage.getItem('rcc_appearance')||'null');}catch{}
+        if(localSaved&&typeof localSaved==='object'&&Object.keys(localSaved).length){
+          await window.RCCUserPreferences.save({appearance:localSaved});
+          appearanceStatus.textContent='Tus ajustes de este dispositivo se guardaron en tu cuenta RCC.';
+        }
       }catch(error){console.warn('No se pudo cargar la apariencia de tu cuenta:',error);}
       finally{applyingRemote=false;}
     }
