@@ -157,7 +157,10 @@
     }
     if(code==='en'){
       try{await applyLanguage('en',{save:false,quiet:true});}
-      catch(error){status.textContent='No se pudo restaurar inglés. Se mantiene el idioma disponible en este navegador.';updateSelection(fromAccount?'es':currentCode);}
+      catch(error){
+        status.textContent='Tu preferencia de inglés sigue guardada, pero Google Translate no pudo cargar. Comprueba tu conexión para aplicar la traducción.';
+        updateSelection('en');
+      }
     }else{
       const combo=document.querySelector('.goog-te-combo');
       if(combo){try{combo.value='es';combo.dispatchEvent(new Event('change',{bubbles:true}));}catch{}}
