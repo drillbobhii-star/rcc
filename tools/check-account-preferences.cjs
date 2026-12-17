@@ -14,7 +14,8 @@ const glassCss=read('assets/glass-controls.css');
 
 assert.equal((html.match(/id="languageTrigger"/g)||[]).length,1,'The language trigger must exist exactly once.');
 assert.equal((html.match(/id="languagePanel"/g)||[]).length,1,'The language panel must exist exactly once.');
-assert.match(html,/class="language-picker language-picker--topbar/,'Language selector must be placed in the top header.');
+assert.match(html,/class="language-picker language-picker--topbar"/,'Language selector must be placed in the top header.');
+assert.doesNotMatch(html,/class="language-picker[^"]*notranslate|class="language-picker"[^>]*translate="no"/,'The first-party language picker must not carry Google Translate exclusion markers.');
 assert.doesNotMatch(html,/class="language-picker notranslate"/,'The old full-size language picker must not remain in the personalization panel.');
 assert.match(html,/id="saveAppearance"/,'Appearance settings must have a visible Save control.');
 for(const id of ['glassBlur','glassSaturation','glassGlow'])assert.match(html,new RegExp('id="'+id+'"'),'Missing glass control '+id+'.');
