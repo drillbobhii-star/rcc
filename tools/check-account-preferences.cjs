@@ -35,10 +35,10 @@ assert.match(html,/id="presentationLanguageClose"/,'Presentation language select
 assert.match(html,/id="personalizationLanguageClose"/,'Personalization language selector must have a close button.');
 assert.match(language,/rcc:sectionrendered/,'The selected language must be reapplied after section navigation.');
 assert.match(language,/rcc:results/,'The selected language must be reapplied after dynamic catalog rendering.');
-assert.match(language,/combo\\.dispatchEvent\\(new Event\\('change'/,'Google Translate must be refreshed after RCC rebuilds content.');
-assert.match(language,/group\\.confirmation\\.hidden = false/,'Selecting a language must display an explicit yes/no confirmation.');
-assert.match(language,/group\\.no\\.addEventListener/,'The No action must cancel a pending language change.');
-assert.match(language,/group\\.close\\.addEventListener/,'Every picker must be closable.');
+assert.match(language,/combo\.dispatchEvent\(new Event\('change'/,'Google Translate must be refreshed after RCC rebuilds content.');
+assert.match(language,/group\.confirmation\.hidden = false/,'Selecting a language must display an explicit yes/no confirmation.');
+assert.match(language,/group\.no\.addEventListener/,'The No action must cancel a pending language change.');
+assert.match(language,/group\.close\.addEventListener/,'Every picker must be closable.');
 assert.match(index,/rcc:sectionrendered/,'Catalog section navigation must notify the language controller after rendering.');
 
 assert.doesNotMatch(html,/assets\/rcc-translations\.js[^\n]*defer/,'The partial first-party dictionary must not override full-page translation.');
