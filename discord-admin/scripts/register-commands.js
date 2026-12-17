@@ -66,6 +66,55 @@ const commands = [
       }
     ]
   }
+
+  },
+  {
+    name: "meme",
+    description: "Busca, guarda y comparte memes del servidor",
+    type: 1,
+    options: [
+      {
+        type: 1,
+        name: "random",
+        description: "Comparte un meme aleatorio de la biblioteca"
+      },
+      {
+        type: 1,
+        name: "buscar",
+        description: "Busca memes por palabra o etiqueta",
+        options: [
+          {
+            type: 3,
+            name: "termino",
+            description: "Palabra o etiqueta que quieres encontrar",
+            required: true,
+            max_length: 80
+          }
+        ]
+      },
+      {
+        type: 1,
+        name: "guardar",
+        description: "Añade una imagen o GIF a la biblioteca de memes",
+        options: [
+          {
+            type: 11,
+            name: "archivo",
+            description: "Imagen o GIF del meme",
+            required: true
+          },
+          {
+            type: 3,
+            name: "etiquetas",
+            description: "Palabras separadas por comas, por ejemplo gato, xd, bruh",
+            required: false,
+            max_length: 100
+          }
+        ]
+      }
+    ]
+  }
+
 ];
 
 const api = "https://discord.com/api/v10";
