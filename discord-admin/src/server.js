@@ -5,6 +5,7 @@ import { Agent, fetch as undiciFetch } from "undici";
 import pdfParse from "pdf-parse";
 import mammoth from "mammoth";
 import AdmZip from "adm-zip";
+import { isMemeVaultMessage, memeImageUrl, normalizeMemeTags, pickRandomMeme, searchMemeMessages, VAULT_MARKER } from "./meme-vault.js";
 
 const PORT = Number(process.env.PORT || 3000);
 const APPLICATION_ID = process.env.DISCORD_APPLICATION_ID;
@@ -26,6 +27,9 @@ const BAD_FILE_MESSAGE = "Boss, este archivo parece estar roto";
 const DANGEROUS_FILE_MESSAGE = "Boss, ese archivo es peligroso, no lo puedo procesar";
 
 const pendingActions = new Map();
+const memeSaveCooldown = new Map();
+const MEME_MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const MEME_SAVE_COOLDOWN_MS = 30 * 1000;
 const SPKI_ED25519_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
 function jsonResponse(res, status, data) {
@@ -93,6 +97,33 @@ async function discordApi(path, options = {}) {
     headers: { ...discordHeaders(), ...(options.reason ? { "X-Audit-Log-Reason": encodeURIComponent(String(options.reason).slice(0, 450)) } : {}) },
     signal: AbortSignal.timeout(15000),
     body: options.body === undefined ? undefined : JSON.stringify(options.body)
+  });
+  const raw = await response.text();
+  let data = null;
+  if (raw) {
+    try { data = JSON.parse(raw); } catch { data = { message: raw }; }
+  }
+  if (!response.ok) {
+    const detail = data && data.message ? data.message : "Error de Discord";
+    throw new Error("Discord API " + response.status + ": " + detail);
+  }
+  return data;
+}
+
+
+async function discordApiUpload(path, payload, file) {
+  if (!BOT_TOKEN) throw new Error("Falta configurar DISCORD_BOT_TOKEN en el hosting.");
+  const form = new FormData();
+  form.set("payload_json", JSON.stringify({
+    ...payload,
+    allowed_mentions: { parse: [] }
+  }));
+  form.set("files[0]", new Blob([file.bytes], { type: file.contentType }), file.name);
+  const response = await fetch("https://discord.com/api/v10" + path, {
+    method: "POST",
+    headers: { Authorization: "Bot " + BOT_TOKEN },
+    signal: AbortSignal.timeout(20000),
+    body: form
   });
   const raw = await response.text();
   let data = null;
@@ -910,8 +941,8 @@ async function generateRccAnnouncement(guildId, fallbackChannelId = null) {
 // Discord HTTP Interactions mode: callback type 5 is the REST equivalent of
 // discord.js interaction.deferReply(). It must be returned within Discord's
 // 3-second acknowledgement deadline, before any Gemini or Discord API work.
-function deferReply(res) {
-  jsonResponse(res, 200, { type: 5, data: { flags: 64 } });
+function deferReply(res, ephemeral = true) {
+  jsonResponse(res, 200, { type: 5, data: ephemeral ? { flags: 64 } : {} });
 }
 
 async function editOriginalResponse(applicationId, token, payload) {
@@ -939,6 +970,33 @@ function startTyping(channelId) {
   const timer = setInterval(() => { void send(); }, 8000);
   timer.unref();
   return () => clearInterval(timer);
+}
+
+
+function validateMemeGuild(interaction) {
+  if (!interaction.guild_id) throw new Error("Usa /meme dentro del servidor, no por mensaje privado.");
+  if (ALLOWED_GUILD_ID && interaction.guild_id !== ALLOWED_GUILD_ID) {
+    throw new Error("RCC Meme Vault no está autorizado para este servidor.");
+  }
+  if (!BOT_TOKEN || !APPLICATION_ID) throw new Error("Falta completar la configuración del bot de Discord.");
+  if (!interaction.channel_id) throw new Error("No pude identificar el canal de esta interacción.");
+}
+
+async function getMemeVaultChannel(interaction) {
+  const configuredId = process.env.DISCORD_MEME_CHANNEL_ID?.trim();
+  const channelId = configuredId || interaction.channel_id;
+  const channel = await discordApi("/channels/" + channelId);
+  if (!channel || channel.guild_id !== interaction.guild_id) {
+    throw new Error("El canal de memes no pertenece a este servidor.");
+  }
+  if (![0, 5].includes(channel.type)) {
+    throw new Error("Configura un canal de texto o anuncios para guardar los memes.");
+  }
+  return channel;
+}
+
+function memeMessageLink(guildId, channelId, messageId) {
+  return "https://discord.com/channels/" + guildId + "/" + channelId + "/" + messageId;
 }
 
 async function processRccCommand(interaction) {
@@ -1043,6 +1101,123 @@ async function processRccCommand(interaction) {
   }
 }
 
+
+async function processMemeCommand(interaction) {
+  try {
+    validateMemeGuild(interaction);
+    const subcommand = (interaction.data.options || []).find(item => item.type === 1);
+    const subcommandName = subcommand?.name;
+    const options = subcommand?.options || [];
+    const getOption = name => options.find(item => item.name === name);
+    const channel = await getMemeVaultChannel(interaction);
+
+    if (subcommandName === "random") {
+      const messages = await discordApi("/channels/" + channel.id + "/messages?limit=100");
+      const chosen = pickRandomMeme(messages);
+      if (!chosen) {
+        await editOriginalResponse(APPLICATION_ID, interaction.token, {
+          content: "Todavía no hay memes guardados en #" + channel.name + ". Usa /meme guardar para añadir el primero."
+        });
+        return;
+      }
+      await editOriginalResponse(APPLICATION_ID, interaction.token, {
+        content: "🎲 **Meme aleatorio de RCC Meme Vault** · [Abrir original](" +
+          memeMessageLink(interaction.guild_id, channel.id, chosen.message.id) + ")",
+        embeds: [{
+          image: { url: chosen.imageUrl },
+          footer: { text: VAULT_MARKER + " · " + channel.name }
+        }]
+      });
+      return;
+    }
+
+    if (subcommandName === "buscar") {
+      const query = String(getOption("termino")?.value || "").trim();
+      if (!query) throw new Error("Escribe una palabra o etiqueta para buscar.");
+      const messages = await discordApi("/channels/" + channel.id + "/messages?limit=100");
+      const results = searchMemeMessages(messages, query).slice(0, 5);
+      if (!results.length) {
+        await editOriginalResponse(APPLICATION_ID, interaction.token, {
+          content: "🔎 No encontré memes para **" + query.slice(0, 80) +
+            "** en los últimos 100 mensajes guardados de #" + channel.name + "."
+        });
+        return;
+      }
+      const lines = results.map((message, index) =>
+        (index + 1) + ". [Abrir meme](" + memeMessageLink(interaction.guild_id, channel.id, message.id) + ")" +
+        (message.content ? " · " + message.content.replace(/[\r\n]/g, " ").slice(0, 90) : "")
+      );
+      const imageUrl = memeImageUrl(results[0]);
+      await editOriginalResponse(APPLICATION_ID, interaction.token, {
+        content: "🔎 **Resultados para " + query.slice(0, 80) + "** · " + results.length +
+          " coincidencia(s) en #" + channel.name + "\n" + lines.join("\n"),
+        embeds: imageUrl ? [{ image: { url: imageUrl }, footer: { text: VAULT_MARKER } }] : []
+      });
+      return;
+    }
+
+    if (subcommandName === "guardar") {
+      const attachmentOption = getOption("archivo");
+      const attachment = attachmentOption?.value
+        ? interaction.data.resolved?.attachments?.[attachmentOption.value]
+        : null;
+      if (!attachment) throw new Error("Adjunta una imagen o GIF para guardar.");
+      if (Number(attachment.size || 0) > MEME_MAX_UPLOAD_BYTES) {
+        throw new Error("El meme debe pesar como máximo 8 MB.");
+      }
+      const filename = safeAttachmentName(attachment.filename);
+      const extension = filename.toLowerCase().split(".").pop();
+      if (!["png", "jpg", "jpeg", "webp", "gif"].includes(extension)) {
+        throw new Error("Formato no compatible. Usa PNG, JPG, WebP o GIF.");
+      }
+
+      const userId = userIdOf(interaction);
+      const now = Date.now();
+      for (const [id, until] of memeSaveCooldown) if (until <= now) memeSaveCooldown.delete(id);
+      const cooldownUntil = memeSaveCooldown.get(userId) || 0;
+      if (cooldownUntil > now) {
+        throw new Error("Espera " + Math.ceil((cooldownUntil - now) / 1000) + " segundos antes de guardar otro meme.");
+      }
+
+      const file = await downloadDiscordAttachment(attachment);
+      if (file.bytes.length > MEME_MAX_UPLOAD_BYTES) throw new Error("El meme debe pesar como máximo 8 MB.");
+      const extensionMime = {
+        png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif"
+      }[extension];
+      const contentType = String(file.contentType || attachment.content_type || extensionMime).split(";")[0].toLowerCase();
+      if (contentType !== extensionMime) throw new Error("El tipo de archivo no coincide con su extensión.");
+      file.contentType = contentType;
+
+      const tags = normalizeMemeTags(getOption("etiquetas")?.value || "");
+      const tagLine = tags.map(tag => "#" + tag).join(" ");
+      const payload = {
+        content: "🗂️ " + tagLine,
+        embeds: [{
+          title: "Meme añadido a RCC Meme Vault",
+          description: "Etiquetas: " + tagLine,
+          image: { url: "attachment://" + file.name },
+          footer: { text: VAULT_MARKER + " · guardado por " + String(interaction.member?.user?.username || interaction.user?.username || "miembro").slice(0, 50) }
+        }]
+      };
+      const saved = await discordApiUpload("/channels/" + channel.id + "/messages", payload, file);
+      memeSaveCooldown.set(userId, now + MEME_SAVE_COOLDOWN_MS);
+      await editOriginalResponse(APPLICATION_ID, interaction.token, {
+        content: "✅ Meme guardado en #" + channel.name + ". Etiquetas: " + tagLine +
+          "\n[Abrir meme](" + memeMessageLink(interaction.guild_id, channel.id, saved.id) + ")"
+      });
+      return;
+    }
+
+    throw new Error("Subcomando no reconocido. Usa /meme random, /meme buscar o /meme guardar.");
+  } catch (error) {
+    console.error("Error al procesar /meme:", error);
+    await editOriginalResponse(APPLICATION_ID, interaction.token, {
+      content: "No pude completar /meme: " + String(error.message || error).slice(0, 1500),
+      embeds: []
+    }).catch(editError => console.error("Error al responder /meme:", editError));
+  }
+}
+
 async function processApproval(interaction, customId) {
   const parts = customId.split(":");
   const decision = parts[1];
@@ -1111,6 +1286,17 @@ async function processApproval(interaction, customId) {
 async function handleInteraction(interaction, res) {
   if (interaction.type === 1) {
     jsonResponse(res, 200, { type: 1 });
+    return;
+  }
+
+
+  if (interaction.type === 2 && interaction.data?.name === "meme") {
+    const subcommand = (interaction.data.options || []).find(item => item.type === 1);
+    const isSave = subcommand?.name === "guardar";
+    deferReply(res, isSave);
+    void processMemeCommand(interaction).catch(error => {
+      console.error("[Meme Vault] Error inesperado:", error);
+    });
     return;
   }
 
