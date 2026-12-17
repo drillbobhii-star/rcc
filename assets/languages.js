@@ -262,11 +262,21 @@
     setStatus('Comprobando el idioma preferido y los idiomas compatibles… / Checking your preferred language and supported options…',group);
 
     try {
-      const [combo] = await Promise.all([loadGoogleTranslator(),waitForAutoFeedback()]);
+      const preferences = readBrowserLanguagePreferences();
+      // RCC's source language (Spanish) can be applied without Google Translate.
+      // Only the browser's first preference qualifies here; do not skip a preferred
+      // English/French/etc. just because Spanish appears later in the list.
+      const sourceLanguageMatch = preferences.length
+        ? findPreferredLanguage({options:[]},[preferences[0]])
+        : null;
+      const needsGoogle = !sourceLanguageMatch;
+      const [combo] = await Promise.all([
+        needsGoogle ? loadGoogleTranslator() : Promise.resolve(null),
+        waitForAutoFeedback()
+      ]);
       if (group.autoRunId !== runId || group.panel.hidden) return;
 
-      const preferences = readBrowserLanguagePreferences();
-      const match = findPreferredLanguage(combo,preferences);
+      const match = sourceLanguageMatch || findPreferredLanguage(combo,preferences);
       if (!match) {
         throw new Error('No encontré un idioma del navegador compatible con el traductor. Puedes elegirlo manualmente.');
       }
@@ -292,7 +302,8 @@
       group.yes.textContent = 'Reintentar detección · Retry';
       group.no.textContent = 'Cancelar y cerrar · Cancel';
       setAutoStatus(group,error && error.message ? error.message : 'No se pudo detectar el idioma.',{loading:false});
-      setStatus('No se cambió ni guardó ningún idioma. / No language was changed or saved.',group);
+      const reason = error && error.message ? ' '+error.message : '';
+      setStatus('No se cambió ni guardó ningún idioma. / No language was changed or saved.'+reason,group);
     } finally {
       if (group.autoRunId === runId) {
         setAutomaticDetectionBusy(group,false);
