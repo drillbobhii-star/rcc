@@ -81,3 +81,5 @@ assert.match(member,/publicBanner\.style\.backgroundRepeat='no-repeat'/,'Public 
 assert.match(memberCss,/\.rcc-instagram-cover\{[^}]*background-size:cover/,'Profile editor banner must keep the image inside its preview.');
 assert.match(glassCss,/\.language-picker--topbar \.language-panel\s*\{[^}]*position:\s*absolute/s,'Top-bar language dropdown must anchor to the selector.');
 console.log('RCC account preferences, full-language picker, Google Translate toolbar hiding, glass controls and GIF banner checks passed.');
+
+assert.match(language,/if \(code === 'es'\) \{\s*combo\.dispatchEvent\(new EventConstructor\('change'/,'Returning to the original language must dispatch the second Google Translate change event.');
