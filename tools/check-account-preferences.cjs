@@ -38,7 +38,15 @@ assert.match(language,/rcc:results/,'The selected language must be reapplied aft
 assert.match(language,/combo\.dispatchEvent\(new Event\('change'/,'Google Translate must be refreshed after RCC rebuilds content.');
 assert.match(language,/group\.confirmation\.hidden = false/,'Selecting a language must display an explicit yes/no confirmation.');
 assert.match(language,/group\.no\.addEventListener/,'The No action must cancel a pending language change.');
-assert.match(language,/group\.close\.addEventListener/,'Every picker must be closable.');
+assert.match(language,/group\.close\.addEventListener/,'Every picker must have a close control.');
+assert.match(language,/requestCloseGroup/,'A pending language choice must block dismissal until Apply or Cancel is pressed.');
+assert.match(language,/language-panel--shake/,'The picker must shake when dismissal is attempted with an unconfirmed choice.');
+assert.match(language,/beforeunload/,'Leaving the page with an unconfirmed language choice must request the browser confirmation.');
+assert.match(language,/Cancelar y cerrar/,'Cancel must be an explicit close action.');
+assert.match(language,/setGoogleLanguageCookie/,'Google Translate must persist its source/target language cookie.');
+assert.match(language,/if \(applicationError\) \{/,'A failed translation must be handled before saving the preference.');
+assert.match(language,/const confirmationCopy/,'The Apply and Cancel controls must be localized before translating the page.');
+assert.doesNotMatch(language,/const saved = await persistLanguage\(code,save\);\s*\n\s*if \(!quiet\)\s*\{\s*\n\s*let message;\s*\n\s*if \(applicationError\)/,'A failed translation must not be saved as an active language.');
 assert.match(index,/rcc:sectionrendered/,'Catalog section navigation must notify the language controller after rendering.');
 
 assert.doesNotMatch(html,/assets\/rcc-translations\.js[^\n]*defer/,'The partial first-party dictionary must not override full-page translation.');
