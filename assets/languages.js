@@ -26,10 +26,15 @@
       no:document.getElementById(config.noId),
       close:document.getElementById(config.closeId),
       status:document.getElementById(config.statusId),
+      autoButton:document.getElementById(config.autoButtonId),
+      autoStatus:document.getElementById(config.autoStatusId),
+      autoAction:null,
+      autoRunId:0,
       draft:'es'
     };
     return group.root && group.trigger && group.panel && group.search && group.list &&
-      group.confirmation && group.question && group.yes && group.no && group.close && group.status
+      group.confirmation && group.question && group.yes && group.no && group.close && group.status &&
+      group.autoButton && group.autoStatus
       ? group : null;
   }
 
@@ -38,7 +43,8 @@
       kind:'topbar',rootSelector:'.language-picker--topbar',
       triggerId:'languageTrigger',panelId:'languagePanel',searchId:'languageSearch',
       listId:'languageList',confirmationId:'languageConfirm',questionId:'languageConfirmText',
-      yesId:'languageAccept',noId:'languageCancel',closeId:'languageClose',statusId:'languageStatus'
+      yesId:'languageAccept',noId:'languageCancel',closeId:'languageClose',statusId:'languageStatus',
+      autoButtonId:'languageAutoDetect',autoStatusId:'languageAutoStatus'
     },
     {
       kind:'presentation',rootId:'presentationLanguagePicker',
@@ -46,7 +52,8 @@
       searchId:'presentationLanguageSearch',listId:'presentationLanguageList',
       confirmationId:'presentationLanguageConfirm',questionId:'presentationLanguageConfirmText',
       yesId:'presentationLanguageAccept',noId:'presentationLanguageCancel',
-      closeId:'presentationLanguageClose',statusId:'presentationLanguageStatus'
+      closeId:'presentationLanguageClose',statusId:'presentationLanguageStatus',
+      autoButtonId:'presentationLanguageAutoDetect',autoStatusId:'presentationLanguageAutoStatus'
     },
     {
       kind:'settings',rootId:'personalizationLanguagePicker',
@@ -54,7 +61,8 @@
       searchId:'personalizationLanguageSearch',listId:'personalizationLanguageList',
       confirmationId:'personalizationLanguageConfirm',questionId:'personalizationLanguageConfirmText',
       yesId:'personalizationLanguageAccept',noId:'personalizationLanguageCancel',
-      closeId:'personalizationLanguageClose',statusId:'personalizationLanguageStatus'
+      closeId:'personalizationLanguageClose',statusId:'personalizationLanguageStatus',
+      autoButtonId:'personalizationLanguageAutoDetect',autoStatusId:'personalizationLanguageAutoStatus'
     }
   ];
 
@@ -133,6 +141,177 @@
     return copy;
   }
 
+  function setAutoStatus(group,message,{loading=false}={}) {
+    group.autoStatus.hidden = !message;
+    group.autoStatus.textContent = message || '';
+    group.autoStatus.classList.toggle('is-loading',Boolean(message && loading));
+  }
+
+  function readBrowserLanguagePreferences() {
+    const raw = Array.isArray(navigator.languages) ? navigator.languages : [];
+    const primary = typeof navigator.language === 'string' ? [navigator.language] : [];
+    const seen = new Set();
+    return [...raw,...primary]
+      .filter(value => typeof value === 'string' && value.trim())
+      .map(value => value.trim())
+      .filter(value => {
+        const normalized = value.toLowerCase();
+        if (seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+      });
+  }
+
+  function findPreferredLanguage(combo,preferences=readBrowserLanguagePreferences()) {
+    const offered = Array.from(combo && combo.options || [])
+      .map(option => ({
+        code:String(option.value || '').trim(),
+        name:String(option.textContent || '').trim()
+      }))
+      .filter(item => item.code && item.name && isLanguageCode(item.code));
+
+    const aliases = {iw:'he',in:'id',ji:'yi'};
+    for (const preference of preferences) {
+      const candidates = [];
+      let preferredBase = '';
+      let allowFamilyFallback = true;
+      try {
+        const locale = new Intl.Locale(preference);
+        const language = aliases[locale.language.toLowerCase()] || locale.language.toLowerCase();
+        const script = locale.script;
+        const region = locale.region;
+        preferredBase = language;
+        if (language === 'zh' && (script || region)) allowFamilyFallback = false;
+        const add = value => {
+          if (value && !candidates.some(item => item.toLowerCase() === value.toLowerCase())) candidates.push(value);
+        };
+        add(locale.baseName);
+        if (script) add(language+'-'+script);
+        if (region) add(language+'-'+region);
+        if (language === 'zh') {
+          const traditional = script === 'Hant' || ['HK','MO','TW'].includes(region);
+          const simplified = script === 'Hans' || ['CN','SG'].includes(region);
+          if (traditional) {
+            add('zh-TW');
+            add('zh-HK');
+          } else if (simplified) {
+            add('zh-CN');
+          }
+        }
+        add(language);
+      } catch {
+        const parts = preference.replace(/_/g,'-').split('-').filter(Boolean);
+        const language = aliases[(parts[0] || '').toLowerCase()] || (parts[0] || '').toLowerCase();
+        if (parts.length > 1) addFallbackCandidate(candidates,parts.join('-'));
+        if (language) addFallbackCandidate(candidates,language);
+      }
+
+      for (const candidate of candidates) {
+        const option = offered.find(item => item.code.toLowerCase() === candidate.toLowerCase());
+        if (option) return {...option,requested:preference};
+        // Spanish is RCC's source language and does not need a target option in Google's list.
+        if (candidate.toLowerCase() === 'es') return {code:'es',name:'Español',requested:preference};
+      }
+      // If the browser reports only a language (for example "pt"), accept a regional
+      // Google option such as "pt-BR" instead of skipping to the next browser preference.
+      if (allowFamilyFallback && preferredBase && preferredBase !== 'zh') {
+        const familyOption = offered.find(item => item.code.toLowerCase().split('-')[0] === preferredBase);
+        if (familyOption) return {...familyOption,requested:preference};
+      }
+    }
+    return null;
+  }
+
+  function addFallbackCandidate(candidates,value) {
+    if (value && !candidates.some(item => item.toLowerCase() === value.toLowerCase())) candidates.push(value);
+  }
+
+  function requestAutomaticLanguage(group) {
+    group.autoRunId += 1;
+    group.autoAction = 'confirm';
+    setAutoStatus(group,'');
+    group.question.textContent = '¿Quieres que RCC detecte el idioma preferido de tu navegador y lo aplique? / Detect your browser’s preferred language and apply it?';
+    group.yes.textContent = 'Detectar y aplicar · Detect & apply';
+    group.no.textContent = 'Cancelar y cerrar · Cancel';
+    group.confirmation.hidden = false;
+    group.panel.dataset.pendingLanguage = 'auto';
+    syncLeaveGuard();
+    setStatus('RCC consultará las preferencias de idioma del dispositivo. No utiliza el micrófono. / Uses browser language preferences; no microphone.',group);
+    group.yes.focus({preventScroll:true});
+  }
+
+  function setAutomaticDetectionBusy(group,busy) {
+    group.autoButton.disabled = busy;
+    group.search.disabled = busy;
+    group.list.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+    group.yes.disabled = busy;
+    // Keep Cancel enabled so a slow provider request can be abandoned.
+    group.no.disabled = false;
+  }
+
+  const waitForAutoFeedback = () => new Promise(resolve => setTimeout(resolve,480));
+
+  async function runAutomaticLanguageDetection(group) {
+    if (!['confirm','retry'].includes(group.autoAction)) return;
+    const runId = ++group.autoRunId;
+    group.autoAction = 'loading';
+    setAutomaticDetectionBusy(group,true);
+    setAutoStatus(group,'Analizando las preferencias de idioma… / Checking preferred languages…',{loading:true});
+    group.question.textContent = 'Detectando idioma… / Detecting language…';
+    group.yes.textContent = 'Detectando… / Detecting…';
+    setStatus('Comprobando el idioma preferido y los idiomas compatibles… / Checking your preferred language and supported options…',group);
+
+    try {
+      const preferences = readBrowserLanguagePreferences();
+      // RCC's source language (Spanish) can be applied without Google Translate.
+      // Only the browser's first preference qualifies here; do not skip a preferred
+      // English/French/etc. just because Spanish appears later in the list.
+      const sourceLanguageMatch = preferences.length
+        ? findPreferredLanguage({options:[]},[preferences[0]])
+        : null;
+      const needsGoogle = !sourceLanguageMatch;
+      const [combo] = await Promise.all([
+        needsGoogle ? loadGoogleTranslator() : Promise.resolve(null),
+        waitForAutoFeedback()
+      ]);
+      if (group.autoRunId !== runId || group.panel.hidden) return;
+
+      const match = sourceLanguageMatch || findPreferredLanguage(combo,preferences);
+      if (!match) {
+        throw new Error('No encontré un idioma del navegador compatible con el traductor. Puedes elegirlo manualmente.');
+      }
+
+      group.draft = match.code;
+      setConfirmationCopy(group,match.code);
+      group.question.textContent = 'Detecté '+match.name+' ('+match.code+'). Aplicando… / Detected '+match.name+'. Applying…';
+      group.yes.textContent = 'Aplicando… / Applying…';
+      setAutoStatus(group,'Idioma detectado: '+match.name+' ('+match.requested+'). Aplicando a RCC… / Detected and applying…',{loading:true});
+      const result = await applyLanguage(match.code,{save:true});
+      if (group.autoRunId !== runId) return;
+      if (!result.applied) throw result.error || new Error('El traductor no pudo aplicar el idioma detectado.');
+
+      groups.forEach(item => closeGroup(item));
+      setStatus('Idioma detectado y guardado: '+match.name+' ('+match.code+'). / Detected and saved.',group);
+      setAutoStatus(group,'');
+    } catch (error) {
+      if (group.autoRunId !== runId || group.panel.hidden) return;
+      console.warn('No se pudo detectar o aplicar automáticamente el idioma:',error);
+      group.autoAction = 'retry';
+      group.confirmation.hidden = false;
+      group.question.textContent = 'No se pudo aplicar el idioma automáticamente. Puedes reintentar o elegirlo manualmente. / Automatic detection failed. Retry or choose manually.';
+      group.yes.textContent = 'Reintentar detección · Retry';
+      group.no.textContent = 'Cancelar y cerrar · Cancel';
+      setAutoStatus(group,error && error.message ? error.message : 'No se pudo detectar el idioma.',{loading:false});
+      const reason = error && error.message ? ' '+error.message : '';
+      setStatus('No se cambió ni guardó ningún idioma. / No language was changed or saved.'+reason,group);
+    } finally {
+      if (group.autoRunId === runId) {
+        setAutomaticDetectionBusy(group,false);
+        if (group.autoAction === 'loading') group.autoAction = null;
+      }
+    }
+  }
+
   function setStatus(message, onlyGroup) {
     (onlyGroup ? [onlyGroup] : groups).forEach(group => {
       group.status.textContent = message;
@@ -189,8 +368,13 @@
       button.setAttribute('role','option');
       button.setAttribute('aria-selected',String(language.code === group.draft));
       button.setAttribute('aria-pressed',String(language.code === group.draft));
+      if (group.autoAction === 'loading') button.disabled = true;
       button.textContent = language.name + '  ·  ' + language.code;
       button.addEventListener('click',() => {
+        if (group.autoAction === 'loading') return;
+        group.autoRunId += 1;
+        group.autoAction = null;
+        setAutoStatus(group,'');
         group.draft = language.code;
         renderGroup(group);
         setConfirmationCopy(group,language.code);
@@ -352,6 +536,9 @@
   }
 
   function openGroup(group) {
+    group.autoRunId += 1;
+    group.autoAction = null;
+    setAutoStatus(group,'');
     const otherPending = groups.find(item => item !== group && !item.panel.hidden && !item.confirmation.hidden);
     if (otherPending) {
       shakeGroup(otherPending);
@@ -372,6 +559,10 @@
   }
 
   function closeGroup(group,{restoreFocus=false}={}) {
+    group.autoRunId += 1;
+    group.autoAction = null;
+    setAutoStatus(group,'');
+    setAutomaticDetectionBusy(group,false);
     group.draft = currentLanguage;
     group.confirmation.hidden = true;
     group.panel.hidden = true;
@@ -389,8 +580,12 @@
       else requestCloseGroup(group,{restoreFocus:true});
     });
     group.search.addEventListener('input',() => renderGroup(group));
+    group.autoButton.addEventListener('click',() => requestAutomaticLanguage(group));
     group.close.addEventListener('click',() => requestCloseGroup(group,{restoreFocus:true}));
     group.no.addEventListener('click',() => {
+      group.autoRunId += 1;
+      group.autoAction = null;
+      setAutoStatus(group,'');
       group.draft = currentLanguage;
       group.confirmation.hidden = true;
       delete group.panel.dataset.pendingLanguage;
@@ -399,6 +594,10 @@
       setStatus('Cambio cancelado. Se mantiene '+getLanguage(currentLanguage).name+'. / Change cancelled.',group);
     });
     group.yes.addEventListener('click',async() => {
+      if (group.autoAction === 'confirm' || group.autoAction === 'retry') {
+        await runAutomaticLanguageDetection(group);
+        return;
+      }
       const choice = group.draft;
       if (!isLanguageCode(choice) || applying) return;
       const copy = getConfirmationCopy(choice,getLanguage(choice).name);
