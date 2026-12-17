@@ -83,7 +83,7 @@ body.ios-glass :is(.btn-free,.card-action,.load-more,.dev-btn,.games-nav,.btn-gh
     padding: 7px 9px;
   }
   .language-picker--topbar .language-panel {
-    right: -52px;
+    right: 0;
     width: min(260px, calc(100vw - 20px));
   }
 }
