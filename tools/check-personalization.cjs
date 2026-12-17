@@ -28,9 +28,9 @@ const {chromium} = require(path.join(path.resolve(process.argv[2]), 'playwright'
     await page.locator('#accentColor').evaluate(el=>{el.value='#f4cb88';el.dispatchEvent(new Event('input',{bubbles:true}));});
     assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).getPropertyValue('--accent').trim()),'#f4cb88');
     await page.locator('#density').selectOption('compact');
-    await page.locator('#glassBlur').fill('16');
-    await page.locator('#glassSaturation').fill('150');
-    await page.locator('#glassGlow').fill('24');
+    for (const [id,value] of [['glassBlur','16'],['glassSaturation','150'],['glassGlow','24']]) {
+      await page.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
+    }
     await page.locator('#saveAppearance').click();
     await page.waitForFunction(()=>document.getElementById('appearanceStatus').textContent.includes('guardada'));
     await page.reload();
