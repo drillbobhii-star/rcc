@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
 const html=read('index.html');
 const index=html;
@@ -85,7 +86,7 @@ assert.match(member,/publicBanner\.style\.backgroundRepeat='no-repeat'/,'Public 
 assert.match(memberCss,/\.rcc-instagram-cover\{[^}]*background-size:cover/,'Profile editor banner must keep the image inside its preview.');
 assert.match(glassCss,/\.language-picker--topbar \.language-panel\s*\{[^}]*position:\s*absolute/s,'Top-bar language dropdown must anchor to the selector.');
 assert.match(language,/if \(code === 'es'\) \{\s*combo\.dispatchEvent\(new EventConstructor\('change'/,'Returning to the original language must dispatch the second Google Translate change event.');
-console.log('RCC account preferences, full-language picker, Google Translate toolbar hiding, glass controls and GIF banner checks passed.');
+console.log('RCC account preferences, language picker, automatic language detection, Google Translate and GIF banner checks passed.');
 
 
 
@@ -103,6 +104,21 @@ assert.match(language,/requestAutomaticLanguage/,'Automatic detection must ask f
 assert.match(language,/runAutomaticLanguageDetection/,'Automatic detection must use a separate confirmed run.');
 assert.match(language,/waitForAutoFeedback/,'Automatic detection must show a short loading state.');
 assert.match(language,/applyLanguage\(match\.code,\{save:true\}\)/,'The detected language must be applied and saved through the shared preference flow.');
+const matcherStart=language.indexOf('  function findPreferredLanguage(');
+const matcherEnd=language.indexOf('\n\n  function requestAutomaticLanguage(',matcherStart);
+assert.ok(matcherStart>=0 && matcherEnd>matcherStart,'The preferred-language matcher must be present.');
+const matcherSource=language.slice(matcherStart,matcherEnd);
+const findPreferredLanguage=vm.runInNewContext(matcherSource+'\nfindPreferredLanguage',{
+  isLanguageCode:value=>typeof value==='string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(value)
+});
+const offered=(...items)=>({options:items.map(([value,textContent])=>({value,textContent}))});
+assert.equal(findPreferredLanguage(offered(['pt','Português'],['en','English']),['pt-BR','en-US']).code,'pt','The first preferred language must win with a base-language fallback.');
+assert.equal(findPreferredLanguage(offered(['fr','Français'],['en','English']),['fr-CA','en-US']).code,'fr','Regional preferences must fall back to the supported base language.');
+assert.equal(findPreferredLanguage(offered(['zh-TW','繁體中文'],['zh-CN','简体中文']),['zh-Hant-HK']).code,'zh-TW','Traditional Chinese preferences must match the traditional provider variant.');
+assert.equal(findPreferredLanguage(offered(['zh-CN','简体中文'],['en','English']),['zh-Hans-SG']).code,'zh-CN','Simplified Chinese preferences must match the simplified provider variant.');
+assert.equal(findPreferredLanguage(offered(['en','English']),['es-DO']).code,'es','Spanish can be selected as RCC source language even when it is not a Google target option.');
+assert.equal(findPreferredLanguage(offered(['en','English']),['xx-ZZ']),null,'Unsupported preferences must not silently select a different language.');
+
 assert.match(language,/No utiliza el micrófono/,'Automatic detection must explain that no microphone is used.');
 assert.doesNotMatch(language,/getUserMedia|SpeechRecognition/,'Automatic preference detection must not request or listen to microphone audio.');
 assert.match(glassCss,/\.language-auto-status\.is-loading::before/,'The automatic detection progress indicator must be styled.');
