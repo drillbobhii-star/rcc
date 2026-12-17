@@ -402,8 +402,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <link rel="stylesheet" href="assets/glass-controls.css?v=glass-2">
 <link rel="stylesheet" href="assets/catalog-ui.css?v=glass-2">
 <script src="assets/rcc-user-preferences.js?v=20261217-1" defer></script>
-<script src="assets/rcc-translations.js?v=20261217-1" defer></script>
-<script src="assets/languages.js?v=20261217-2" defer></script>
+<script src="assets/languages.js?v=20261217-google-picker-1" defer></script>
 <style>
 .help-link{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;padding:12px 20px;border:1px solid var(--border-glass);border-radius:12px}.help-link:hover{border-color:var(--accent)}body.web-mode .main{background:linear-gradient(135deg,rgba(94,75,31,.24),transparent 65%)}body.web-mode .section-tabs button[aria-pressed="true"]{background:#dfc79a;color:#382b17;border-color:#dfc79a}body.java-mode .main{background:linear-gradient(135deg,rgba(44,88,112,.24),transparent 65%)}body.java-mode .section-tabs button[aria-pressed="true"]{background:#a8cfe0;color:#172d39;border-color:#a8cfe0}body.fivem-mode .main{background:linear-gradient(135deg,rgba(43,122,93,.22),transparent 65%)}body.fivem-mode .section-tabs button[aria-pressed="true"]{background:#8bcbb1;color:#173d30;border-color:#8bcbb1}.source-attribution{font-size:.82rem;opacity:.8}.section-tabs a{font-size:.9rem}.games-nav{margin-bottom:8px}.actions a{color:inherit;text-decoration:none}
 </style>
@@ -623,6 +622,7 @@ header {
 <div class="rcc-watermark-stage" aria-hidden="true">
   <span class="rcc-watermark-text">RCC</span>
 </div>
+<div id="translationProvider" aria-hidden="true"></div>
 <script>
 (() => {
   const view = new URLSearchParams(window.location.search).get("view");
@@ -650,6 +650,16 @@ header {
       <div class="rcc-neo-info-mark" aria-hidden="true">RCC</div>
       <h2 id="rccNeoWelcomeStepTwoTitle">¿Qué es RCC realmente?</h2>
       <p><strong>RCC no es una inteligencia artificial.</strong> Es una biblioteca y plataforma comunitaria para descubrir recursos, ejemplos, herramientas e información relacionada con Roblox y otros entornos de programación.</p>
+      <div class="rcc-presentation-language" id="presentationLanguagePicker">
+        <button class="rcc-neo-secondary rcc-presentation-language-toggle" id="presentationLanguageToggle" type="button" aria-expanded="false" aria-controls="presentationLanguagePanel">🌐 Elegir idioma</button>
+        <div class="rcc-presentation-language-panel" id="presentationLanguagePanel" hidden>
+          <label for="presentationLanguageSearch">Buscar idioma</label>
+          <input id="presentationLanguageSearch" class="language-search" type="search" autocomplete="off" placeholder="Ej. English, Português, 日本語…">
+          <div id="presentationLanguageList" class="language-list notranslate" translate="no" role="listbox" aria-label="Idiomas disponibles"></div>
+          <button id="presentationLanguageAccept" class="language-accept" type="button">Aceptar y guardar</button>
+          <p id="presentationLanguageStatus" role="status" aria-live="polite">La preferencia se guarda en este navegador y, al iniciar sesión, en tu cuenta RCC.</p>
+        </div>
+      </div>
       <div class="rcc-neo-points">
         <div><b>Biblioteca abierta</b><span>Explora recursos y revisa sus descripciones, requisitos, origen y compatibilidad.</span></div>
         <div><b>Comunidad</b><span>Guarda tus favoritos, descubre proyectos y comparte experiencias con otros creadores.</span></div>
@@ -743,8 +753,11 @@ header {
           <button id="languageTrigger" class="language-trigger" type="button" aria-expanded="false" aria-controls="languagePanel" aria-label="Idioma actual: Español">🇪🇸 ES ▾</button>
           <section id="languagePanel" class="language-panel" aria-labelledby="languageHeading" hidden>
             <h2 id="languageHeading">Idioma / Language</h2>
-            <p>Elige español o inglés. RCC traduce su propia interfaz y sincroniza tu preferencia con la cuenta.</p>
-            <div id="languageList" class="language-list" role="group" aria-label="Select language"></div>
+            <p>Busca el idioma que quieras y pulsa Aceptar para traducir la interfaz completa.</p>
+            <label class="language-search-label" for="languageSearch">Buscar idioma</label>
+            <input id="languageSearch" class="language-search" type="search" autocomplete="off" placeholder="Ej. Français, 日本語, العربية…">
+            <div id="languageList" class="language-list notranslate" translate="no" role="listbox" aria-label="Idiomas disponibles"></div>
+            <button id="languageAccept" class="language-accept" type="button">Aceptar</button>
             <p id="languageStatus" role="status" aria-live="polite"></p>
           </section>
         </div>
