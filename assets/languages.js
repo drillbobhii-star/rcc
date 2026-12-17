@@ -66,7 +66,6 @@
   let currentLanguage = 'es';
   let translatorPromise = null;
   let reapplyTimer = null;
-  let lastReapplyAt = 0;
   let applying = false;
 
   const getLanguage = code =>
@@ -353,7 +352,7 @@
 
   function applyGoogleLanguage(combo,code) {
     const option = Array.from(combo.options).find(item => item.value === code);
-    if (!option) throw new Error('Google Translate no ofrece el idioma seleccionado.');
+    if (code !== 'es' && !option) throw new Error('Google Translate no ofrece el idioma seleccionado.');
     combo.value = code;
     combo.dispatchEvent(new Event('change',{bubbles:true}));
   }
@@ -377,7 +376,7 @@
       applying = false;
     }
 
-    updateCurrentLanguage(code);
+    if (!applicationError) updateCurrentLanguage(code);
     const saved = await persistLanguage(code,save);
 
     if (!quiet) {
@@ -441,7 +440,6 @@
         if (!Array.from(combo.options).some(option => option.value === target)) return;
         combo.value = target;
         combo.dispatchEvent(new Event('change',{bubbles:true}));
-        lastReapplyAt = Date.now();
       } catch (error) {
         console.warn('No se pudo restaurar la traducción tras actualizar la sección:',error);
       }
