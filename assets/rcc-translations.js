@@ -111,6 +111,7 @@
     'Idioma y apariencia':'Language and appearance',
     'Una interfaz que se siente tuya.':'An interface that feels like yours.',
     'Guardar personalización':'Save customization',
+    'para conservarlos en tu cuenta y sincronizarlos al iniciar sesión.':'to keep them in your account and sync them when you sign in.',
     'Cielo':'Sky',
     'Blanco, azul claro y tinta':'White, light blue and ink',
     'Azul':'Blue',
