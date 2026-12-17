@@ -138,7 +138,7 @@
     });
   }
 
-  function updateCurrentLanguage(code) {
+  function updateCurrentLanguage(code,{preservePending=false}={}) {
     currentLanguage = code;
     const language = getLanguage(code);
     document.documentElement.lang = code;
@@ -146,7 +146,8 @@
     document.documentElement.dir = rtlLanguages.has(code.split('-')[0].toLowerCase()) ? 'rtl' : 'ltr';
 
     groups.forEach(group => {
-      group.draft = code;
+      // Refreshing Google's option list must not erase a choice awaiting Apply or Cancel.
+      if (!preservePending || group.confirmation.hidden) group.draft = code;
       if (group.kind === 'topbar') {
         group.trigger.textContent = flagFor(code) + ' ' + code.toUpperCase() + ' ▾';
         group.trigger.setAttribute('aria-label','Idioma actual: ' + language.name);
@@ -157,7 +158,7 @@
         group.trigger.setAttribute('aria-label','Cambiar idioma. Idioma actual: ' + language.name);
         group.trigger.title = language.name;
       }
-      group.confirmation.hidden = true;
+      if (!preservePending) group.confirmation.hidden = true;
       renderGroup(group);
     });
   }
@@ -222,7 +223,7 @@
     availableLanguages = result;
     try { localStorage.setItem('rcc_language_catalog',JSON.stringify(result)); } catch {}
     renderAllGroups();
-    updateCurrentLanguage(currentLanguage);
+    updateCurrentLanguage(currentLanguage,{preservePending:true});
   }
 
   function getGoogleCombo() {
