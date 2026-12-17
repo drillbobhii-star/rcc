@@ -82,6 +82,56 @@
 
   const flagFor = code => code === 'es' ? '🇪🇸' : code === 'en' ? '🇬🇧' : '🌐';
 
+  // The decision controls are localized immediately, before the page translation runs.
+  // Spanish is retained beside each label so a first-time visitor can still identify both actions.
+  const confirmationCopy = {
+    es:{question:name=>'¿Aplicar '+name+' a toda la interfaz de RCC?',apply:'Aplicar idioma',cancel:'Cancelar y cerrar',applying:'Aplicando idioma…'},
+    en:{question:name=>'Apply '+name+' to the whole RCC interface?',apply:'Apply language',cancel:'Cancel and close',applying:'Applying language…'},
+    pt:{question:name=>'Aplicar '+name+' a toda a interface do RCC?',apply:'Aplicar idioma',cancel:'Cancelar e fechar',applying:'Aplicando idioma…'},
+    fr:{question:name=>'Appliquer '+name+' à toute l’interface RCC ?',apply:'Appliquer la langue',cancel:'Annuler et fermer',applying:'Application de la langue…'},
+    de:{question:name=>' '+name+' auf die gesamte RCC-Oberfläche anwenden?',apply:'Sprache anwenden',cancel:'Abbrechen und schließen',applying:'Sprache wird angewendet…'},
+    it:{question:name=>'Applicare '+name+' a tutta l’interfaccia RCC?',apply:'Applica lingua',cancel:'Annulla e chiudi',applying:'Applicazione della lingua…'},
+    nl:{question:name=>' '+name+' toepassen op de volledige RCC-interface?',apply:'Taal toepassen',cancel:'Annuleren en sluiten',applying:'Taal toepassen…'},
+    ru:{question:name=>'Применить язык '+name+' ко всему интерфейсу RCC?',apply:'Применить язык',cancel:'Отмена и закрыть',applying:'Применение языка…'},
+    tr:{question:name=>' '+name+' tüm RCC arayüzüne uygulansın mı?',apply:'Dili uygula',cancel:'İptal et ve kapat',applying:'Dil uygulanıyor…'},
+    ja:{question:name=>'RCC全体の表示言語を'+name+'に変更しますか？',apply:'言語を適用',cancel:'キャンセルして閉じる',applying:'言語を適用しています…'},
+    ko:{question:name=>'RCC 전체 인터페이스에 '+name+'을(를) 적용할까요?',apply:'언어 적용',cancel:'취소하고 닫기',applying:'언어 적용 중…'},
+    'zh-cn':{question:name=>'将整个 RCC 界面切换为'+name+'吗？',apply:'应用语言',cancel:'取消并关闭',applying:'正在应用语言…'},
+    'zh-tw':{question:name=>'將整個 RCC 介面切換為'+name+'嗎？',apply:'套用語言',cancel:'取消並關閉',applying:'正在套用語言…'},
+    ar:{question:name=>'هل تريد تطبيق '+name+' على واجهة RCC بالكامل؟',apply:'تطبيق اللغة',cancel:'إلغاء وإغلاق',applying:'جارٍ تطبيق اللغة…'},
+    hi:{question:name=>'क्या RCC के पूरे इंटरफ़ेस में '+name+' लागू करें?',apply:'भाषा लागू करें',cancel:'रद्द करें और बंद करें',applying:'भाषा लागू हो रही है…'},
+    id:{question:name=>'Terapkan '+name+' ke seluruh antarmuka RCC?',apply:'Terapkan bahasa',cancel:'Batal dan tutup',applying:'Menerapkan bahasa…'},
+    vi:{question:name=>'Áp dụng '+name+' cho toàn bộ giao diện RCC?',apply:'Áp dụng ngôn ngữ',cancel:'Hủy và đóng',applying:'Đang áp dụng ngôn ngữ…'},
+    th:{question:name=>'ใช้'+name+'กับอินเทอร์เฟซ RCC ทั้งหมดหรือไม่?',apply:'ใช้ภาษานี้',cancel:'ยกเลิกและปิด',applying:'กำลังใช้ภาษา…'},
+    pl:{question:name=>'Zastosować '+name+' w całym interfejsie RCC?',apply:'Zastosuj język',cancel:'Anuluj i zamknij',applying:'Stosowanie języka…'},
+    uk:{question:name=>'Застосувати '+name+' для всього інтерфейсу RCC?',apply:'Застосувати мову',cancel:'Скасувати й закрити',applying:'Застосування мови…'},
+    he:{question:name=>'להחיל את '+name+' על כל ממשק RCC?',apply:'החלפת שפה',cancel:'ביטול וסגירה',applying:'השפה מוחלת…'}
+  };
+
+  function getConfirmationCopy(code,name) {
+    const normalized = String(code || 'es').toLowerCase();
+    const base = normalized.split('-')[0];
+    const copy = confirmationCopy[normalized] || confirmationCopy[base] || confirmationCopy.en;
+    const spanishQuestion = '¿Aplicar '+name+' a toda la interfaz de RCC?';
+    const question = code === 'es' ? copy.question(name) : copy.question(name)+' / '+spanishQuestion;
+    return {
+      question,
+      apply:code === 'es' ? copy.apply : copy.apply+' · Aplicar',
+      cancel:code === 'es' ? copy.cancel : copy.cancel+' · Cancelar',
+      applying:code === 'es' ? copy.applying : copy.applying+' / Aplicando…'
+    };
+  }
+
+  function setConfirmationCopy(group,code) {
+    const language = getLanguage(code);
+    const copy = getConfirmationCopy(code,language.name);
+    group.question.textContent = copy.question;
+    group.yes.textContent = copy.apply;
+    group.no.textContent = copy.cancel;
+    group.close.setAttribute('aria-label',code === 'es' ? 'Cerrar selector' : 'Close picker / Cerrar selector');
+    return copy;
+  }
+
   function setStatus(message, onlyGroup) {
     (onlyGroup ? [onlyGroup] : groups).forEach(group => {
       group.status.textContent = message;
@@ -140,9 +190,10 @@
       button.addEventListener('click',() => {
         group.draft = language.code;
         renderGroup(group);
-        group.question.textContent = '¿Aplicar ' + language.name + ' a toda la interfaz de RCC?';
+        setConfirmationCopy(group,language.code);
         group.confirmation.hidden = false;
-        setStatus('Confirma con «Sí» para aplicar el idioma o «No» para cancelar.',group);
+        setStatus('Elige «Aplicar idioma» para confirmar o «Cancelar y cerrar» para mantener el idioma actual. / Choose Apply to continue or Cancel to keep the current language.',group);
+        group.panel.dataset.pendingLanguage = language.code;
         group.yes.focus({preventScroll:true});
       });
       fragment.append(button);
@@ -276,9 +327,39 @@
     }
   }
 
+  function shakeGroup(group) {
+    group.panel.classList.remove('language-panel--shake');
+    void group.panel.offsetWidth;
+    group.panel.classList.add('language-panel--shake');
+    if (navigator.vibrate) {
+      try { navigator.vibrate([35,25,35]); } catch {}
+    }
+    setStatus('Antes de cerrar, elige «Aplicar idioma» o «Cancelar y cerrar». / Choose Apply or Cancel before closing.',group);
+    group.yes.focus({preventScroll:true});
+  }
+
+  function requestCloseGroup(group,{restoreFocus=false}={}) {
+    if (!group.panel.hidden && !group.confirmation.hidden) {
+      shakeGroup(group);
+      return false;
+    }
+    closeGroup(group,{restoreFocus});
+    return true;
+  }
+
   function openGroup(group) {
+    const otherPending = groups.find(item => item !== group && !item.panel.hidden && !item.confirmation.hidden);
+    if (otherPending) {
+      shakeGroup(otherPending);
+      return;
+    }
+    groups.forEach(item => {
+      if (item !== group && !item.panel.hidden) closeGroup(item);
+    });
     group.draft = currentLanguage;
     group.confirmation.hidden = true;
+    delete group.panel.dataset.pendingLanguage;
+    group.panel.classList.remove('language-panel--shake');
     group.panel.hidden = false;
     group.trigger.setAttribute('aria-expanded','true');
     renderGroup(group);
@@ -291,6 +372,8 @@
     group.confirmation.hidden = true;
     group.panel.hidden = true;
     group.trigger.setAttribute('aria-expanded','false');
+    delete group.panel.dataset.pendingLanguage;
+    group.panel.classList.remove('language-panel--shake');
     renderGroup(group);
     if (restoreFocus) group.trigger.focus({preventScroll:true});
   }
@@ -298,47 +381,72 @@
   groups.forEach(group => {
     group.trigger.addEventListener('click',() => {
       if (group.panel.hidden) openGroup(group);
-      else closeGroup(group);
+      else requestCloseGroup(group,{restoreFocus:true});
     });
     group.search.addEventListener('input',() => renderGroup(group));
-    group.close.addEventListener('click',() => closeGroup(group,{restoreFocus:true}));
+    group.close.addEventListener('click',() => requestCloseGroup(group,{restoreFocus:true}));
     group.no.addEventListener('click',() => {
       group.draft = currentLanguage;
       group.confirmation.hidden = true;
+      delete group.panel.dataset.pendingLanguage;
       renderGroup(group);
-      setStatus('Cambio cancelado. Se mantiene ' + getLanguage(currentLanguage).name + '.',group);
-      group.search.focus({preventScroll:true});
+      closeGroup(group,{restoreFocus:true});
+      setStatus('Cambio cancelado. Se mantiene '+getLanguage(currentLanguage).name+'. / Change cancelled.',group);
     });
     group.yes.addEventListener('click',async() => {
       const choice = group.draft;
-      if (!isLanguageCode(choice)) return;
+      if (!isLanguageCode(choice) || applying) return;
+      const copy = getConfirmationCopy(choice,getLanguage(choice).name);
       groups.forEach(item => { item.yes.disabled = true; item.no.disabled = true; });
-      setStatus('Aplicando ' + getLanguage(choice).name + '…');
+      group.yes.textContent = copy.applying;
+      setStatus('Aplicando '+getLanguage(choice).name+'… / Applying '+getLanguage(choice).name+'…',group);
       try {
         const result = await applyLanguage(choice,{save:true});
-        if (result.applied) groups.forEach(item => closeGroup(item));
-        else {
+        if (result.applied) {
+          groups.forEach(item => closeGroup(item));
+        } else {
           group.confirmation.hidden = false;
-          setStatus('No se pudo aplicar el idioma. Puedes volver a intentarlo o pulsar «No».',group);
+          setConfirmationCopy(group,choice);
+          setStatus('No se aplicó el idioma y no se guardó el cambio. Comprueba la conexión o prueba otra vez. / The language was not applied or saved. Check your connection and try again.',group);
+          shakeGroup(group);
         }
+      } catch (error) {
+        console.error('Error inesperado al cambiar el idioma:',error);
+        group.confirmation.hidden = false;
+        setConfirmationCopy(group,choice);
+        setStatus('No se pudo aplicar el idioma. No se guardó el cambio. / The language could not be applied and was not saved.',group);
+        shakeGroup(group);
       } finally {
         groups.forEach(item => { item.yes.disabled = false; item.no.disabled = false; });
+        if (!group.confirmation.hidden) setConfirmationCopy(group,choice);
       }
     });
   });
 
   document.addEventListener('click',event => {
     groups.forEach(group => {
-      if (!group.root.contains(event.target) && !group.panel.hidden) closeGroup(group);
+      if (!group.panel.hidden && !group.root.contains(event.target)) {
+        requestCloseGroup(group);
+      }
     });
   });
 
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape') {
       groups.forEach(group => {
-        if (!group.panel.hidden) closeGroup(group,{restoreFocus:true});
+        if (!group.panel.hidden) requestCloseGroup(group,{restoreFocus:true});
       });
     }
+  });
+
+  // Browsers only allow their own leave-site prompt here; the page cannot replace it.
+  // The pending panel is shaken before the browser displays that native prompt.
+  window.addEventListener('beforeunload',event => {
+    const pending = groups.filter(group => !group.panel.hidden && !group.confirmation.hidden);
+    if (!pending.length) return;
+    pending.forEach(shakeGroup);
+    event.preventDefault();
+    event.returnValue = '';
   });
 
   async function persistLanguage(code,saveToAccount) {
@@ -363,58 +471,91 @@
     return {localSaved,accountResult,accountError};
   }
 
+  function setGoogleLanguageCookie(code) {
+    // Google Translate's widget uses this cookie to remember the source/target pair.
+    try {
+      document.cookie = 'googtrans=/es/'+code+'; path=/; SameSite=Lax';
+    } catch (error) {
+      console.warn('No se pudo escribir la cookie de Google Translate:',error);
+    }
+  }
+
   function applyGoogleLanguage(combo,code) {
-    const option = Array.from(combo.options).find(item => item.value === code);
-    if (code !== 'es' && !option) throw new Error('Google Translate no ofrece el idioma seleccionado.');
-    combo.value = code;
-    combo.dispatchEvent(new Event('change',{bubbles:true}));
+    if (!combo) throw new Error('El selector interno de Google Translate todavía no está disponible.');
+    const options = Array.from(combo.options || []);
+    let option = null;
+    if (code !== 'es') {
+      option = options.find(item => item.value === code) ||
+        options.find(item => String(item.value).toLowerCase() === String(code).toLowerCase());
+      if (!option) {
+        throw new Error('Google Translate no ofrece el código '+code+'. Actualiza la lista de idiomas e inténtalo de nuevo.');
+      }
+    }
+
+    const targetCode = code === 'es' ? 'es' : option.value;
+    setGoogleLanguageCookie(targetCode);
+    combo.value = code === 'es' ? (options.some(item => item.value === 'es') ? 'es' : '') : targetCode;
+
+    // Use the browser's own Event constructor so Google receives a bubbling native DOM event.
+    const EventConstructor = combo.ownerDocument.defaultView.Event;
+    combo.dispatchEvent(new EventConstructor('input',{bubbles:true}));
+    combo.dispatchEvent(new EventConstructor('change',{bubbles:true}));
+
+    if (code !== 'es' && combo.value !== targetCode) {
+      throw new Error('El navegador no aceptó el idioma '+code+' en el selector de Google Translate.');
+    }
   }
 
   async function applyLanguage(code,{save=true,quiet=false}={}) {
     if (!isLanguageCode(code)) throw new Error('El código de idioma no es válido.');
     let applicationError = null;
+    let saved = {localSaved:false,accountResult:null,accountError:null};
     applying = true;
     try {
-      if (code === 'es') {
-        const combo = getGoogleCombo();
-        if (combo) applyGoogleLanguage(combo,'es');
-      } else {
-        const combo = await loadGoogleTranslator();
-        applyGoogleLanguage(combo,code);
+      let combo = getGoogleCombo();
+      if (code !== 'es') combo = await loadGoogleTranslator();
+      if (code === 'es' && !combo && currentLanguage !== 'es') {
+        throw new Error('No se pudo restablecer el idioma original porque el selector de Google Translate no está disponible.');
       }
+      if (combo) applyGoogleLanguage(combo,code);
+      else if (code === 'es') setGoogleLanguageCookie('es');
+
+      // Let the change event enter Google's translation pipeline before marking the choice active.
+      await new Promise(resolve => setTimeout(resolve,0));
     } catch (error) {
       applicationError = error;
-      console.warn('No se pudo aplicar la traducción de Google:',error);
+      console.error('No se pudo aplicar la traducción de Google:',error);
     } finally {
       applying = false;
     }
 
-    if (!applicationError) updateCurrentLanguage(code);
-    const saved = await persistLanguage(code,save);
+    if (applicationError) {
+      if (!quiet) setStatus('No se pudo aplicar '+getLanguage(code).name+'. El idioma anterior sigue activo y el cambio no se guardó. / '+applicationError.message);
+      return {applied:false,error:applicationError,localSaved:false,accountResult:null,accountError:applicationError};
+    }
+
+    updateCurrentLanguage(code);
+    saved = await persistLanguage(code,save);
 
     if (!quiet) {
       let message;
-      if (applicationError) {
-        message = 'La preferencia se conservó, pero Google Translate no pudo aplicar la traducción. Se volverá a intentar al entrar.';
-      } else if (saved.accountResult && saved.accountResult.saved) {
-        message = 'Idioma guardado en tu cuenta RCC y en este navegador.';
+      if (saved.accountResult && saved.accountResult.saved) {
+        message = 'Idioma guardado en tu cuenta RCC y en este navegador. / Language saved.';
       } else if (saved.accountError) {
         message = saved.localSaved
-          ? 'Idioma guardado en este navegador; no se pudo sincronizar con tu cuenta.'
-          : 'No se pudo guardar el idioma. Comprueba tu conexión.';
+          ? 'Idioma guardado en este navegador; no se pudo sincronizar con tu cuenta. / Saved on this device; account sync failed.'
+          : 'No se pudo guardar el idioma. Comprueba tu conexión. / Could not save the language.';
       } else {
         message = saved.localSaved
-          ? 'Idioma guardado en este navegador. Inicia sesión para sincronizarlo con tu cuenta.'
-          : 'Idioma aplicado, pero el navegador no permitió guardar la preferencia.';
+          ? 'Idioma aplicado y guardado en este navegador. / Language applied and saved on this device.'
+          : 'Idioma aplicado, pero el navegador no permitió guardar la preferencia. / Applied, but browser storage was blocked.';
       }
       setStatus(message);
     }
 
-    if (!applicationError) {
-      scheduleReapply(180);
-      window.dispatchEvent(new CustomEvent('rcc:languageapplied',{detail:{language:code}}));
-    }
-    return {applied:!applicationError,...saved};
+    scheduleReapply(180);
+    window.dispatchEvent(new CustomEvent('rcc:languageapplied',{detail:{language:code}}));
+    return {applied:true,...saved};
   }
 
   async function restoreLanguage() {
@@ -451,8 +592,7 @@
         const combo = await loadGoogleTranslator();
         const target = currentLanguage;
         if (!Array.from(combo.options).some(option => option.value === target)) return;
-        combo.value = target;
-        combo.dispatchEvent(new Event('change',{bubbles:true}));
+        applyGoogleLanguage(combo,target);
       } catch (error) {
         console.warn('No se pudo restaurar la traducción tras actualizar la sección:',error);
       }
