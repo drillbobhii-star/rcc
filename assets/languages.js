@@ -74,6 +74,7 @@
   let translatorPromise = null;
   let reapplyTimer = null;
   let applying = false;
+  let leaveGuardActive = false;
 
   const getLanguage = code =>
     availableLanguages.find(item => item.code === code) ||
@@ -161,6 +162,7 @@
       if (!preservePending) group.confirmation.hidden = true;
       renderGroup(group);
     });
+    syncLeaveGuard();
   }
 
   function renderGroup(group) {
@@ -195,6 +197,7 @@
         group.confirmation.hidden = false;
         setStatus('Elige «Aplicar idioma» para confirmar o «Cancelar y cerrar» para mantener el idioma actual. / Choose Apply to continue or Cancel to keep the current language.',group);
         group.panel.dataset.pendingLanguage = language.code;
+        syncLeaveGuard();
         group.yes.focus({preventScroll:true});
       });
       fragment.append(button);
@@ -376,6 +379,7 @@
     delete group.panel.dataset.pendingLanguage;
     group.panel.classList.remove('language-panel--shake');
     renderGroup(group);
+    syncLeaveGuard();
     if (restoreFocus) group.trigger.focus({preventScroll:true});
   }
 
@@ -450,15 +454,23 @@
     }
   });
 
-  // Browsers only allow their own leave-site prompt here; the page cannot replace it.
-  // The pending panel is shaken before the browser displays that native prompt.
-  window.addEventListener('beforeunload',event => {
+  function syncLeaveGuard() {
+    const pending = groups.some(group => !group.panel.hidden && !group.confirmation.hidden);
+    if (pending === leaveGuardActive) return;
+    if (pending) window.addEventListener('beforeunload',handleBeforeUnload);
+    else window.removeEventListener('beforeunload',handleBeforeUnload);
+    leaveGuardActive = pending;
+  }
+
+  // Browsers only allow their own leave-site prompt; the page cannot replace it.
+  // Register this listener only while the user has an unconfirmed choice.
+  function handleBeforeUnload(event) {
     const pending = groups.filter(group => !group.panel.hidden && !group.confirmation.hidden);
     if (!pending.length) return;
     pending.forEach(shakeGroup);
     event.preventDefault();
     event.returnValue = '';
-  });
+  }
 
   async function persistLanguage(code,saveToAccount) {
     let localSaved = false;
