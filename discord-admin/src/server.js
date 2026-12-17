@@ -975,7 +975,8 @@ function startTyping(channelId) {
 
 function validateMemeGuild(interaction) {
   if (!interaction.guild_id) throw new Error("Usa /meme dentro del servidor, no por mensaje privado.");
-  if (ALLOWED_GUILD_ID && interaction.guild_id !== ALLOWED_GUILD_ID) {
+  if (!ALLOWED_GUILD_ID) throw new Error("Falta configurar DISCORD_GUILD_ID para limitar Meme Vault a tu servidor.");
+  if (interaction.guild_id !== ALLOWED_GUILD_ID) {
     throw new Error("RCC Meme Vault no está autorizado para este servidor.");
   }
   if (!BOT_TOKEN || !APPLICATION_ID) throw new Error("Falta completar la configuración del bot de Discord.");
@@ -1172,6 +1173,7 @@ async function processMemeCommand(interaction) {
       }
 
       const userId = userIdOf(interaction);
+      if (!userId) throw new Error("No pude identificar tu cuenta de Discord.");
       const now = Date.now();
       for (const [id, until] of memeSaveCooldown) if (until <= now) memeSaveCooldown.delete(id);
       const cooldownUntil = memeSaveCooldown.get(userId) || 0;
@@ -1184,7 +1186,9 @@ async function processMemeCommand(interaction) {
       const extensionMime = {
         png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif"
       }[extension];
-      const contentType = String(file.contentType || attachment.content_type || extensionMime).split(";")[0].toLowerCase();
+      const downloadedType = String(file.contentType || "").split(";")[0].toLowerCase();
+      const declaredType = String(attachment.content_type || "").split(";")[0].toLowerCase();
+      const contentType = downloadedType.startsWith("image/") ? downloadedType : (declaredType || extensionMime);
       if (contentType !== extensionMime) throw new Error("El tipo de archivo no coincide con su extensión.");
       file.contentType = contentType;
 
