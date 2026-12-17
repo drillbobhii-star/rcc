@@ -460,3 +460,10 @@ html body {
 @media(prefers-reduced-motion:reduce) {
   .language-auto-status.is-loading::before { animation:none; border-top-color:var(--accent); }
 }
+
+.language-auto-hint {
+  margin:0 2px 8px;
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.45;
+}
