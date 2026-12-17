@@ -375,3 +375,32 @@ html body {
   .language-confirm-actions .language-accept,
   .language-confirm-actions .language-cancel { min-width: 100%; }
 }
+
+
+/* Pending language decision: visible feedback when a visitor tries to dismiss the picker. */
+.language-panel--shake {
+  animation: rcc-language-panel-shake .42s cubic-bezier(.36,.07,.19,.97) both;
+  transform-origin: center;
+}
+@keyframes rcc-language-panel-shake {
+  0%,100% { transform: translateX(0); }
+  15%,45%,75% { transform: translateX(-7px); }
+  30%,60%,90% { transform: translateX(7px); }
+}
+.language-confirm-actions .language-accept,
+.language-confirm-actions .language-cancel {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.language-confirm-actions .language-cancel {
+  border-color: color-mix(in srgb,var(--accent) 38%,var(--border-glass));
+  background: color-mix(in srgb,var(--text) 5%,transparent);
+}
+.language-confirm-actions :is(.language-accept,.language-cancel):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .language-panel--shake { animation: none; outline: 2px solid var(--accent); }
+}

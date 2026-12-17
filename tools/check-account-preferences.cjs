@@ -35,10 +35,22 @@ assert.match(html,/id="presentationLanguageClose"/,'Presentation language select
 assert.match(html,/id="personalizationLanguageClose"/,'Personalization language selector must have a close button.');
 assert.match(language,/rcc:sectionrendered/,'The selected language must be reapplied after section navigation.');
 assert.match(language,/rcc:results/,'The selected language must be reapplied after dynamic catalog rendering.');
-assert.match(language,/combo\.dispatchEvent\(new Event\('change'/,'Google Translate must be refreshed after RCC rebuilds content.');
+assert.match(language,/combo\.dispatchEvent\(new EventConstructor\('change'/,'Google Translate must receive a bubbling change event.');
 assert.match(language,/group\.confirmation\.hidden = false/,'Selecting a language must display an explicit yes/no confirmation.');
 assert.match(language,/group\.no\.addEventListener/,'The No action must cancel a pending language change.');
-assert.match(language,/group\.close\.addEventListener/,'Every picker must be closable.');
+assert.match(language,/group\.close\.addEventListener/,'Every picker must have a close control.');
+assert.match(language,/requestCloseGroup/,'A pending language choice must block dismissal until Apply or Cancel is pressed.');
+assert.match(language,/event\.stopImmediatePropagation\(\)/,'Outside clicks must not activate controls underneath a pending language choice.');
+assert.match(language,/language-panel--shake/,'The picker must shake when dismissal is attempted with an unconfirmed choice.');
+assert.match(language,/beforeunload/,'Leaving the page with an unconfirmed language choice must request the browser confirmation.');
+assert.match(language,/function syncLeaveGuard\(\)/,'The leave-page guard must follow the pending-selection lifecycle.');
+assert.match(language,/removeEventListener\('beforeunload',handleBeforeUnload\)/,'The leave-page guard must be removed after Apply or Cancel.');
+assert.match(language,/Cancelar y cerrar/,'Cancel must be an explicit close action.');
+assert.match(language,/setGoogleLanguageCookie/,'Google Translate must persist its source/target language cookie.');
+assert.match(language,/if \(applicationError\) \{/,'A failed translation must be handled before saving the preference.');
+assert.match(language,/const confirmationCopy/,'The Apply and Cancel controls must be localized before translating the page.');
+assert.match(language,/updateCurrentLanguage\(currentLanguage,\{preservePending:true\}\)/,'Refreshing Google language options must preserve a pending user selection.');
+assert.doesNotMatch(language,/const saved = await persistLanguage\(code,save\);\s*\n\s*if \(!quiet\)\s*\{\s*\n\s*let message;\s*\n\s*if \(applicationError\)/,'A failed translation must not be saved as an active language.');
 assert.match(index,/rcc:sectionrendered/,'Catalog section navigation must notify the language controller after rendering.');
 
 assert.doesNotMatch(html,/assets\/rcc-translations\.js[^\n]*defer/,'The partial first-party dictionary must not override full-page translation.');
@@ -72,4 +84,6 @@ assert.match(member,/publicBanner\.style\.backgroundSize='cover'/,'Public banner
 assert.match(member,/publicBanner\.style\.backgroundRepeat='no-repeat'/,'Public banner must not tile.');
 assert.match(memberCss,/\.rcc-instagram-cover\{[^}]*background-size:cover/,'Profile editor banner must keep the image inside its preview.');
 assert.match(glassCss,/\.language-picker--topbar \.language-panel\s*\{[^}]*position:\s*absolute/s,'Top-bar language dropdown must anchor to the selector.');
+assert.match(language,/if \(code === 'es'\) \{\s*combo\.dispatchEvent\(new EventConstructor\('change'/,'Returning to the original language must dispatch the second Google Translate change event.');
 console.log('RCC account preferences, full-language picker, Google Translate toolbar hiding, glass controls and GIF banner checks passed.');
+
