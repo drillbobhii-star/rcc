@@ -173,11 +173,15 @@
     const aliases = {iw:'he',in:'id',ji:'yi'};
     for (const preference of preferences) {
       const candidates = [];
+      let preferredBase = '';
+      let allowFamilyFallback = true;
       try {
         const locale = new Intl.Locale(preference);
         const language = aliases[locale.language.toLowerCase()] || locale.language.toLowerCase();
         const script = locale.script;
         const region = locale.region;
+        preferredBase = language;
+        if (language === 'zh' && (script || region)) allowFamilyFallback = false;
         const add = value => {
           if (value && !candidates.some(item => item.toLowerCase() === value.toLowerCase())) candidates.push(value);
         };
@@ -207,6 +211,12 @@
         if (option) return {...option,requested:preference};
         // Spanish is RCC's source language and does not need a target option in Google's list.
         if (candidate.toLowerCase() === 'es') return {code:'es',name:'Español',requested:preference};
+      }
+      // If the browser reports only a language (for example "pt"), accept a regional
+      // Google option such as "pt-BR" instead of skipping to the next browser preference.
+      if (allowFamilyFallback && preferredBase && preferredBase !== 'zh') {
+        const familyOption = offered.find(item => item.code.toLowerCase().split('-')[0] === preferredBase);
+        if (familyOption) return {...familyOption,requested:preference};
       }
     }
     return null;
