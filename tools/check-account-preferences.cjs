@@ -17,8 +17,8 @@ assert.match(html,/class="language-picker language-picker--topbar/,'Language sel
 assert.doesNotMatch(html,/class="language-picker notranslate"/,'The old full-size language picker must not remain in the personalization panel.');
 assert.match(html,/id="saveAppearance"/,'Appearance settings must have a visible Save control.');
 for(const id of ['glassBlur','glassSaturation','glassGlow'])assert.match(html,new RegExp('id="'+id+'"'),'Missing glass control '+id+'.');
-assert.match(language,/\['es','🇪🇸','ES','Español'\]/,'Spanish must be available.');
-assert.match(language,/\['en','🇬🇧','EN','English'\]/,'English must be available.');
+assert.match(language,/code:'es',flag:'🇪🇸',short:'ES',name:'Español'/,'Spanish must be available.');
+assert.match(language,/code:'en',flag:'🇬🇧',short:'EN',name:'English'/,'English must be available.');
 assert.match(language,/preferred_language:language\.code/,'Language changes must save to the account.');
 assert.match(language,/rcc_language/,'Language must persist locally for signed-out browsing.');
 assert.match(language,/onAuthStateChange/,'Language must reload from the account after sign-in.');
