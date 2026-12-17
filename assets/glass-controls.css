@@ -86,3 +86,126 @@ body.ios-glass :is(.btn-free,.card-action,.load-more,.dev-btn,.games-nav,.btn-gh
     width: min(260px, calc(100vw - 20px));
   }
 }
+
+
+/* RCC language picker: searchable full Google Translate catalogue. */
+.language-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-glass);
+  border-radius: 11px;
+  background: var(--bg, #101a26);
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 12px;
+}
+.language-search-label,
+.rcc-presentation-language-panel > label {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+}
+.language-picker--topbar .language-panel {
+  width: min(310px, calc(100vw - 24px));
+}
+.language-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  max-height: 220px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+.language-list button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.language-list button[aria-selected="true"],
+.language-list button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb,var(--accent) 18%,var(--surface));
+  color: var(--text);
+}
+.language-empty {
+  padding: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.language-accept {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border: 1px solid color-mix(in srgb,var(--accent) 65%,transparent);
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.language-accept:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.language-picker--topbar #languageStatus,
+#presentationLanguageStatus {
+  min-height: 1.2em;
+  overflow-wrap: anywhere;
+}
+@media(max-width:700px) {
+  .language-picker--topbar .language-panel {
+    width: min(290px, calc(100vw - 20px));
+  }
+}
+
+/* Keep Google's injected toolbar out of the RCC header without disabling translation. */
+#translationProvider {
+  position: fixed !important;
+  left: -10000px !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+iframe.skiptranslate,
+.goog-te-menu-frame,
+.goog-te-balloon-frame,
+.goog-te-gadget-icon,
+#goog-gt-tt,
+.goog-tooltip {
+  display: none !important;
+  visibility: hidden !important;
+}
+body > .skiptranslate {
+  display: none !important;
+  visibility: hidden !important;
+}
+html,
+html body {
+  top: 0 !important;
+  margin-top: 0 !important;
+}
+.goog-te-gadget {
+  color: transparent !important;
+  font-size: 0 !important;
+}
+.goog-text-highlight {
+  background: transparent !important;
+  box-shadow: none !important;
+}
