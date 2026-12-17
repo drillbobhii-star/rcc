@@ -209,3 +209,127 @@ html body {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* Consistent headers, close controls and explicit yes/no confirmation for every picker. */
+.language-panel-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:8px;
+}
+.language-panel-head h2,
+.language-panel-head h3 {
+  min-width:0;
+  margin:0;
+  color:var(--text);
+  font:750 14px/1.3 'Manrope',sans-serif;
+}
+.language-close {
+  display:grid;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  place-items:center;
+  border:1px solid var(--border-glass);
+  border-radius:50%;
+  background:color-mix(in srgb,var(--text) 5%,transparent);
+  color:var(--text);
+  font:500 20px/1 sans-serif;
+  cursor:pointer;
+}
+.language-close:hover {
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.language-confirm {
+  margin-top:12px;
+  padding:12px;
+  border:1px solid color-mix(in srgb,var(--accent) 46%,transparent);
+  border-radius:13px;
+  background:color-mix(in srgb,var(--accent) 9%,var(--surface));
+}
+.language-confirm[hidden] { display:none !important; }
+.language-confirm p {
+  margin:0 0 10px;
+  color:var(--text);
+  font-size:12px;
+  font-weight:750;
+}
+.language-confirm-actions {
+  display:flex;
+  gap:8px;
+}
+.language-confirm-actions .language-accept,
+.language-confirm-actions .language-cancel {
+  width:auto;
+  flex:1 1 0;
+  min-height:38px;
+  margin:0;
+}
+.language-cancel {
+  border:1px solid var(--border-glass);
+  border-radius:11px;
+  background:transparent;
+  color:var(--text);
+  font:inherit;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+.language-cancel:hover { border-color:var(--accent); }
+.language-accept:disabled,
+.language-cancel:disabled { opacity:.6; cursor:wait; }
+
+.language-picker--settings {
+  flex:0 1 340px;
+  width:100%;
+  max-width:340px;
+  margin:0;
+  color:var(--text);
+}
+.language-picker--settings > .language-trigger {
+  min-height:42px;
+  padding:10px 14px;
+  border-radius:12px;
+  border-color:var(--border-glass);
+  background:var(--card-glass,var(--surface));
+  color:var(--text);
+  font-size:12px;
+  font-weight:800;
+  text-align:left;
+}
+.language-picker--settings .language-panel {
+  position:relative;
+  width:100%;
+  margin-top:9px;
+  border-radius:15px;
+  border-color:var(--border-glass);
+  background:var(--card-glass,var(--surface));
+  color:var(--text);
+}
+.language-picker--settings .language-list {
+  max-height:190px;
+}
+.language-picker--settings .language-list button {
+  text-align:left;
+  color:var(--text);
+}
+.language-picker--presentation {
+  width:100%;
+}
+#presentationLanguagePanel {
+  text-align:left;
+}
+#presentationLanguagePanel .language-list {
+  max-height:160px;
+}
+#presentationLanguagePanel .language-list button {
+  color:var(--text);
+  text-align:left;
+}
+@media(max-width:700px) {
+  .language-picker--settings { max-width:none; }
+  .language-confirm-actions { flex-direction:row; }
+}

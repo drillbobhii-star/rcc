@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
 const html=read('index.html');
+const index=html;
 const language=read('assets/languages.js');
 const appearance=read('assets/personalization.js');
 const preferenceStore=read('assets/rcc-user-preferences.js');
@@ -25,6 +26,21 @@ assert.match(html,/id="languageAccept"/,'Top-bar language picker must require ex
 assert.match(html,/id="presentationLanguageSearch"/,'RCC presentation must include language search.');
 assert.match(html,/id="presentationLanguageAccept"/,'RCC presentation must include an Accept button.');
 assert.match(html,/id="translationProvider"/,'A hidden Google Translate host must exist.');
+
+assert.match(html,/id="personalizationLanguagePicker"/,'Personalization must reuse the shared language selector.');
+assert.match(html,/id="personalizationLanguageSearch"/,'Personalization language selector must include search.');
+assert.match(html,/id="personalizationLanguageAccept"/,'Personalization language selector must include explicit confirmation.');
+assert.match(html,/id="languageClose"/,'Top-bar language selector must have a close button.');
+assert.match(html,/id="presentationLanguageClose"/,'Presentation language selector must have a close button.');
+assert.match(html,/id="personalizationLanguageClose"/,'Personalization language selector must have a close button.');
+assert.match(language,/rcc:sectionrendered/,'The selected language must be reapplied after section navigation.');
+assert.match(language,/rcc:results/,'The selected language must be reapplied after dynamic catalog rendering.');
+assert.match(language,/combo\.dispatchEvent\(new Event\('change'/,'Google Translate must be refreshed after RCC rebuilds content.');
+assert.match(language,/group\.confirmation\.hidden = false/,'Selecting a language must display an explicit yes/no confirmation.');
+assert.match(language,/group\.no\.addEventListener/,'The No action must cancel a pending language change.');
+assert.match(language,/group\.close\.addEventListener/,'Every picker must be closable.');
+assert.match(index,/rcc:sectionrendered/,'Catalog section navigation must notify the language controller after rendering.');
+
 assert.doesNotMatch(html,/assets\/rcc-translations\.js[^\n]*defer/,'The partial first-party dictionary must not override full-page translation.');
 assert.match(language,/new window\.google\.translate\.TranslateElement/,'Google Translate must initialize lazily.');
 assert.doesNotMatch(language,/includedLanguages\s*:/,'The widget must expose its full available language list.');

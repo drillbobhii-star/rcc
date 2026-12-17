@@ -399,14 +399,14 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   }
 
 </style>
-<link rel="stylesheet" href="assets/glass-controls.css?v=google-translate-1">
+<link rel="stylesheet" href="assets/glass-controls.css?v=language-confirm-2">
 <link rel="stylesheet" href="assets/catalog-ui.css?v=glass-2">
 <script src="assets/rcc-user-preferences.js?v=20261217-1" defer></script>
-<script src="assets/languages.js?v=20261217-google-picker-1" defer></script>
+<script src="assets/languages.js?v=20261217-language-confirm-2" defer></script>
 <style>
 .help-link{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;padding:12px 20px;border:1px solid var(--border-glass);border-radius:12px}.help-link:hover{border-color:var(--accent)}body.web-mode .main{background:linear-gradient(135deg,rgba(94,75,31,.24),transparent 65%)}body.web-mode .section-tabs button[aria-pressed="true"]{background:#dfc79a;color:#382b17;border-color:#dfc79a}body.java-mode .main{background:linear-gradient(135deg,rgba(44,88,112,.24),transparent 65%)}body.java-mode .section-tabs button[aria-pressed="true"]{background:#a8cfe0;color:#172d39;border-color:#a8cfe0}body.fivem-mode .main{background:linear-gradient(135deg,rgba(43,122,93,.22),transparent 65%)}body.fivem-mode .section-tabs button[aria-pressed="true"]{background:#8bcbb1;color:#173d30;border-color:#8bcbb1}.source-attribution{font-size:.82rem;opacity:.8}.section-tabs a{font-size:.9rem}.games-nav{margin-bottom:8px}.actions a{color:inherit;text-decoration:none}
 </style>
-<link rel="stylesheet" href="assets/personalization.css">
+<link rel="stylesheet" href="assets/personalization.css?v=language-confirm-2">
 <link rel="stylesheet" href="assets/liquid-glass.css?v=clean-1">
 <link rel="stylesheet" href="assets/welcome.css?v=language-picker-1">
 
@@ -650,13 +650,17 @@ header {
       <div class="rcc-neo-info-mark" aria-hidden="true">RCC</div>
       <h2 id="rccNeoWelcomeStepTwoTitle">¿Qué es RCC realmente?</h2>
       <p><strong>RCC no es una inteligencia artificial.</strong> Es una biblioteca y plataforma comunitaria para descubrir recursos, ejemplos, herramientas e información relacionada con Roblox y otros entornos de programación.</p>
-      <div class="rcc-presentation-language" id="presentationLanguagePicker">
-        <button class="rcc-neo-secondary rcc-presentation-language-toggle" id="presentationLanguageToggle" type="button" aria-expanded="false" aria-controls="presentationLanguagePanel">🌐 Elegir idioma</button>
-        <div class="rcc-presentation-language-panel" id="presentationLanguagePanel" hidden>
+      <div class="rcc-presentation-language language-picker" id="presentationLanguagePicker">
+        <button class="rcc-neo-secondary rcc-presentation-language-toggle" id="presentationLanguageToggle" type="button" aria-expanded="false" aria-controls="presentationLanguagePanel">🌐 Cambiar idioma</button>
+        <div class="rcc-presentation-language-panel language-panel" id="presentationLanguagePanel" hidden>
+          <div class="language-panel-head"><h3>Idioma / Language</h3><button id="presentationLanguageClose" class="language-close" type="button" aria-label="Cerrar selector">×</button></div>
           <label for="presentationLanguageSearch">Buscar idioma</label>
           <input id="presentationLanguageSearch" class="language-search" type="search" autocomplete="off" placeholder="Ej. English, Português, 日本語…">
           <div id="presentationLanguageList" class="language-list notranslate" translate="no" role="listbox" aria-label="Idiomas disponibles"></div>
-          <button id="presentationLanguageAccept" class="language-accept" type="button">Aceptar y guardar</button>
+          <div id="presentationLanguageConfirm" class="language-confirm" hidden>
+            <p id="presentationLanguageConfirmText"></p>
+            <div class="language-confirm-actions"><button id="presentationLanguageAccept" class="language-accept" type="button">Sí, aplicar</button><button id="presentationLanguageCancel" class="language-cancel" type="button">No</button></div>
+          </div>
           <p id="presentationLanguageStatus" role="status" aria-live="polite">La preferencia se guarda en este navegador y, al iniciar sesión, en tu cuenta RCC.</p>
         </div>
       </div>
@@ -749,15 +753,18 @@ header {
 
         <a class="roblox-follow" href="https://www.roblox.com/share?code=86b2c3c1d4ef024fafa196db62dac9a6&amp;type=Profile&amp;source=ProfileShare&amp;stamp=1793551063604" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1 31 8 24 31 1 24Zm5 10-2 8 8 2 2-8Z"/></svg>Seguime en Roblox<span aria-hidden="true">↗</span></a>
         <button class="quick-help" id="welcomeHelp" type="button">Presentación RCC</button>
-        <div class="language-picker language-picker--topbar">
+        <div class="language-picker language-picker--topbar" id="topbarLanguagePicker">
           <button id="languageTrigger" class="language-trigger" type="button" aria-expanded="false" aria-controls="languagePanel" aria-label="Idioma actual: Español">🇪🇸 ES ▾</button>
           <section id="languagePanel" class="language-panel" aria-labelledby="languageHeading" hidden>
-            <h2 id="languageHeading">Idioma / Language</h2>
-            <p>Busca el idioma que quieras y pulsa Aceptar para traducir la interfaz completa.</p>
+            <div class="language-panel-head"><h2 id="languageHeading">Idioma / Language</h2><button id="languageClose" class="language-close" type="button" aria-label="Cerrar selector">×</button></div>
+            <p>Busca un idioma, selecciónalo y confirma con Sí o cancela con No.</p>
             <label class="language-search-label" for="languageSearch">Buscar idioma</label>
             <input id="languageSearch" class="language-search" type="search" autocomplete="off" placeholder="Ej. Français, 日本語, العربية…">
             <div id="languageList" class="language-list notranslate" translate="no" role="listbox" aria-label="Idiomas disponibles"></div>
-            <button id="languageAccept" class="language-accept" type="button">Aceptar</button>
+            <div id="languageConfirm" class="language-confirm" hidden>
+              <p id="languageConfirmText"></p>
+              <div class="language-confirm-actions"><button id="languageAccept" class="language-accept" type="button">Sí, aplicar</button><button id="languageCancel" class="language-cancel" type="button">No</button></div>
+            </div>
             <p id="languageStatus" role="status" aria-live="polite"></p>
           </section>
         </div>
@@ -834,6 +841,23 @@ header {
 <details id="personalization" class="personalization">
       <summary><span><small>AJUSTES DE RCC</small>Idioma y apariencia</span><span aria-hidden="true">＋</span></summary>
       <div class="personalization-body">
+        <section class="settings-language-section" aria-labelledby="settingsLanguageTitle">
+          <div class="settings-language-copy"><strong id="settingsLanguageTitle">Idioma de RCC</strong><p>Elige el idioma de toda la interfaz. Se recuerda en este navegador y se sincroniza con tu cuenta cuando inicias sesión.</p></div>
+          <div class="language-picker language-picker--settings" id="personalizationLanguagePicker">
+            <button id="personalizationLanguageToggle" class="language-trigger" type="button" aria-expanded="false" aria-controls="personalizationLanguagePanel">🌐 Cambiar idioma</button>
+            <div id="personalizationLanguagePanel" class="language-panel" hidden>
+              <div class="language-panel-head"><h3>Idioma / Language</h3><button id="personalizationLanguageClose" class="language-close" type="button" aria-label="Cerrar selector">×</button></div>
+              <label for="personalizationLanguageSearch">Buscar idioma</label>
+              <input id="personalizationLanguageSearch" class="language-search" type="search" autocomplete="off" placeholder="Ej. English, Português, 日本語…">
+              <div id="personalizationLanguageList" class="language-list notranslate" translate="no" role="listbox" aria-label="Idiomas disponibles"></div>
+              <div id="personalizationLanguageConfirm" class="language-confirm" hidden>
+                <p id="personalizationLanguageConfirmText"></p>
+                <div class="language-confirm-actions"><button id="personalizationLanguageAccept" class="language-accept" type="button">Sí, aplicar</button><button id="personalizationLanguageCancel" class="language-cancel" type="button">No</button></div>
+              </div>
+              <p id="personalizationLanguageStatus" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
         <div class="personalization-intro"><h2>Una interfaz que se siente tuya.</h2><p>Negro glass con textura de grafito y detalles azul claro; también Naranja y blanco, Cielo, Azul glass, Android, HyperOS y Nothing. Ajusta el cristal, el desenfoque, el brillo, la saturación, las formas, el texto y los sonidos. Los cambios se previsualizan al instante. Pulsa <strong>Guardar personalización</strong> para conservarlos en tu cuenta y sincronizarlos al iniciar sesión.</p></div>
         <div class="theme-options" role="group" aria-label="Estilo de interfaz"><button type="button" data-theme="sky" aria-pressed="false"><span class="theme-art art-sky" aria-hidden="true">RCC</span><strong>Cielo</strong><small>Blanco, azul claro y tinta</small></button><button type="button" data-theme="blue" aria-pressed="false"><span class="theme-art art-blue" aria-hidden="true">RCC</span><strong>Azul</strong><small>Cristal azul profundo</small></button><button type="button" data-theme="black" aria-pressed="true"><span class="theme-art art-black" aria-hidden="true">RCC</span><strong>Negro</strong><small>Grafito, textura y azul claro</small></button>
           <button type="button" data-theme="orange" aria-pressed="false"><span class="theme-art art-orange" aria-hidden="true">RCC</span><strong>Naranja y blanco</strong><small>Papel cálido y naranja terracota</small></button>
@@ -1789,7 +1813,9 @@ function selectSection(section, options={}){
     document.getElementById('javaTools').hidden=catalogSection!=='java';
     document.getElementById('fivemTools').hidden=catalogSection!=='fivem';
     if(showRecent){document.getElementById('heroTitle').textContent='Tus scripts recientes';document.getElementById('heroSubtitle').textContent='Los últimos scripts que has copiado.';}
-    buildSidebar();render();closeSidebar();document.getElementById('heroTitle').focus({preventScroll:true});
+    buildSidebar();render();
+    window.dispatchEvent(new CustomEvent('rcc:sectionrendered',{detail:{section:catalogSection,studio:studioOnly,view:releaseView}}));
+    closeSidebar();document.getElementById('heroTitle').focus({preventScroll:true});
   };
 
   const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

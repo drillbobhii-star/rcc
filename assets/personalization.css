@@ -67,3 +67,21 @@ body[data-ui] :is(header,.sidebar,.catalog-tools,.modal-box,.personalization,.rc
     box-shadow: none;
   }
 }
+
+
+/* Keep the shared language selector aligned with the existing appearance controls. */
+.settings-language-section {
+  align-items:center;
+  flex-wrap:wrap;
+}
+.settings-language-section .settings-language-copy {
+  min-width:min(240px,100%);
+}
+.settings-language-section .language-picker--settings {
+  margin-left:auto;
+}
+@media(max-width:600px) {
+  .settings-language-section .language-picker--settings {
+    margin-left:0;
+  }
+}
