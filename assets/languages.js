@@ -184,6 +184,16 @@
         add(locale.baseName);
         if (script) add(language+'-'+script);
         if (region) add(language+'-'+region);
+        if (language === 'zh') {
+          const traditional = script === 'Hant' || ['HK','MO','TW'].includes(region);
+          const simplified = script === 'Hans' || ['CN','SG'].includes(region);
+          if (traditional) {
+            add('zh-TW');
+            add('zh-HK');
+          } else if (simplified) {
+            add('zh-CN');
+          }
+        }
         add(language);
       } catch {
         const parts = preference.replace(/_/g,'-').split('-').filter(Boolean);
