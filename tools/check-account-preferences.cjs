@@ -47,6 +47,7 @@ assert.match(language,/Cancelar y cerrar/,'Cancel must be an explicit close acti
 assert.match(language,/setGoogleLanguageCookie/,'Google Translate must persist its source/target language cookie.');
 assert.match(language,/if \(applicationError\) \{/,'A failed translation must be handled before saving the preference.');
 assert.match(language,/const confirmationCopy/,'The Apply and Cancel controls must be localized before translating the page.');
+assert.match(language,/updateCurrentLanguage\(currentLanguage,\{preservePending:true\}\)/,'Refreshing Google language options must preserve a pending user selection.');
 assert.doesNotMatch(language,/const saved = await persistLanguage\(code,save\);\s*\n\s*if \(!quiet\)\s*\{\s*\n\s*let message;\s*\n\s*if \(applicationError\)/,'A failed translation must not be saved as an active language.');
 assert.match(index,/rcc:sectionrendered/,'Catalog section navigation must notify the language controller after rendering.');
 
