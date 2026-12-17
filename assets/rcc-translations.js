@@ -5,6 +5,8 @@
 
   const esToEn = {
     'RCC — Lua, juegos y JavaScript':'RCC — Lua, games and JavaScript',
+    '🇪🇸  Español':'🇪🇸  Spanish',
+    'Idioma actual: Español':'Current language: Spanish',
     'TU BIBLIOTECA · TU COMUNIDAD':'YOUR LIBRARY · YOUR COMMUNITY',
     '¡Hola, soy RCC!':'Hi, I’m RCC!',
     'Una biblioteca para explorar, aprender y descubrir recursos de la comunidad. ¿Listo para entrar?':'A library to explore, learn and discover community resources. Ready to come in?',
@@ -362,6 +364,7 @@
   const attributeState = new WeakMap();
   let activeLanguage = 'es';
   let observer = null;
+  const originalTitle = document.title;
 
   function isIgnored(node) {
     const parent = node.nodeType === 1 ? node : node.parentElement;
@@ -424,6 +427,7 @@
   function setLanguage(code) {
     activeLanguage = code === 'en' ? 'en' : 'es';
     document.documentElement.lang = activeLanguage;
+    document.title = activeLanguage === 'en' ? (esToEn[originalTitle] || originalTitle) : originalTitle;
     visit(document.documentElement);
     document.documentElement.dataset.rccLanguage = activeLanguage;
     return activeLanguage;
