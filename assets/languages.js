@@ -42,7 +42,6 @@
   let currentLanguage = 'es';
   let draftLanguage = 'es';
   let translatorPromise = null;
-  let translatorFailed = false;
 
   const getLanguage = code =>
     availableLanguages.find(item => item.code === code) ||
@@ -71,6 +70,7 @@
     topbar.root.dataset.language = code;
     document.documentElement.lang = code;
     document.documentElement.dataset.rccLanguage = code;
+    document.documentElement.dir = ['ar','fa','he','iw','ur','ps','sd','ug','yi'].includes(code.split('-')[0]) ? 'rtl' : 'ltr';
     groups.forEach(group => renderGroup(group));
   }
 
@@ -207,8 +207,9 @@
         pollApi();
       }
     }).catch(error => {
-      translatorFailed = true;
       translatorPromise = null;
+      const failedScript = document.querySelector('script[data-rcc-google-translate]');
+      if (failedScript && !(window.google && window.google.translate && window.google.translate.TranslateElement)) failedScript.remove();
       throw error;
     });
     return translatorPromise;
@@ -218,7 +219,6 @@
     setStatus('Cargando idiomas disponibles…');
     try {
       await loadGoogleTranslator();
-      translatorFailed = false;
       setStatus('Lista completa de idiomas disponible.');
     } catch (error) {
       console.warn('No se pudo cargar el selector de Google Translate:',error);
