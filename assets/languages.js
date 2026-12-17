@@ -424,12 +424,22 @@
   });
 
   document.addEventListener('click',event => {
+    const pendingGroup = groups.find(group =>
+      !group.panel.hidden && !group.confirmation.hidden && !group.root.contains(event.target)
+    );
+    if (pendingGroup) {
+      // Stop the outside control from also activating beneath the pending picker.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      shakeGroup(pendingGroup);
+      return;
+    }
     groups.forEach(group => {
       if (!group.panel.hidden && !group.root.contains(event.target)) {
         requestCloseGroup(group);
       }
     });
-  });
+  },true);
 
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape') {
