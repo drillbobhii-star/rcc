@@ -147,11 +147,17 @@
       const localSaved=persistAppearance();
       try{
         const result=await window.RCCUserPreferences?.save({appearance:{...state,paletteVersion:2}});
-        dirty=false;
-        saveButton.dataset.dirty='false';
-        if(result?.saved)appearanceStatus.textContent='Personalización guardada en tu cuenta RCC y en este dispositivo.';
-        else if(localSaved)appearanceStatus.textContent='Personalización guardada en este dispositivo. Inicia sesión para sincronizarla con tu cuenta.';
-        else appearanceStatus.textContent='No se pudo guardar la personalización en este dispositivo.';
+        if(result?.saved){
+          dirty=false;
+          appearanceStatus.textContent='Personalización guardada en tu cuenta RCC y en este dispositivo.';
+        }else if(localSaved){
+          dirty=false;
+          appearanceStatus.textContent='Personalización guardada en este dispositivo. Inicia sesión para sincronizarla con tu cuenta.';
+        }else{
+          dirty=true;
+          appearanceStatus.textContent='No se pudo guardar. Tus cambios siguen aplicados solo como vista previa.';
+        }
+        saveButton.dataset.dirty=String(dirty);
       }catch(error){
         console.warn('No se pudo sincronizar la apariencia con Supabase:',error);
         dirty=!localSaved;
