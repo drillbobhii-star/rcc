@@ -333,3 +333,45 @@ html body {
   .language-picker--settings { max-width:none; }
   .language-confirm-actions { flex-direction:row; }
 }
+
+
+/* Mobile-safe language picker: keep every panel inside the visible viewport. */
+@media (max-width: 700px) {
+  .language-picker--topbar .language-panel,
+  .language-picker--settings .language-panel,
+  #presentationLanguagePanel {
+    position: fixed !important;
+    inset: max(10px, env(safe-area-inset-top)) 10px auto !important;
+    width: min(430px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - max(20px, env(safe-area-inset-top)) - env(safe-area-inset-bottom)) !important;
+    margin: 0 auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    z-index: 99999 !important;
+    box-sizing: border-box;
+    box-shadow: 0 18px 50px rgba(0,0,0,.48);
+  }
+  .language-picker--topbar .language-list,
+  .language-picker--settings .language-list,
+  #presentationLanguagePanel .language-list {
+    max-height: min(34dvh, 260px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .language-panel-head {
+    position: sticky;
+    top: -12px;
+    z-index: 2;
+    padding: 4px 0 8px;
+    background: var(--card-glass, var(--surface));
+  }
+  .language-search {
+    font-size: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .language-confirm-actions { flex-wrap: wrap; }
+  .language-confirm-actions .language-accept,
+  .language-confirm-actions .language-cancel { min-width: 100%; }
+}
