@@ -137,7 +137,12 @@
       ['cornerAmount','corners'],['textScale','scale'],['soundVolume','volume'],
       ['glassBlur','blur'],['glassSaturation','saturation'],['glassGlow','glow']
     ]){
-      document.getElementById(id).addEventListener('input',event=>{state[key]=Number(event.target.value);apply();});
+      const control=document.getElementById(id);
+      if(!control){
+        console.warn(`[RCC appearance] Missing optional control #${id}; its listener was skipped.`);
+        continue;
+      }
+      control.addEventListener('input',event=>{state[key]=Number(event.target.value);apply();});
     }
     document.getElementById('soundEnabled').addEventListener('change',event=>{state.sound=event.target.checked;apply();});
 
