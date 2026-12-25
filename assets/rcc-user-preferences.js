@@ -7,6 +7,11 @@
   async function getClientAndUser() {
     if (!window.rccSupabaseReady) return {supabase:null,user:null};
     const supabase = await window.rccSupabaseReady;
+    // Avoid getUser() when signed out: Supabase throws AuthSessionMissingError
+    // instead of returning a null user when no local session exists.
+    const {data:sessionData,error:sessionError} = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData?.session) return {supabase,user:null};
     const {data,error} = await supabase.auth.getUser();
     if (error) throw error;
     return {supabase,user:data?.user||null};
