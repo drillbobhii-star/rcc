@@ -172,6 +172,7 @@ assert.match(get('#executorConfirmHeading').textContent,/Corestrap/);
 const corestrapDetails=get('#executorDestination');
 assert.match(corestrapDetails.textContent,/v2\.12\.0/);
 assert.match(corestrapDetails.textContent,/Microsoft \.NET 6 Desktop Runtime/);
+assert.match(corestrapDetails.textContent,/fuera de soporte desde el 12 de noviembre de 2024/);
 assert.match(corestrapDetails.textContent,/Roblox Studio debe estar instalado/);
 assert.match(corestrapDetails.textContent,/modo de mantenimiento/);
 assert.equal(corestrapDetails.children[0].href,'https://dotnet.microsoft.com/en-us/download/dotnet/6.0');
