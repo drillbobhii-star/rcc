@@ -161,7 +161,7 @@
       if(executor.description)destinationLines.push(executor.description);
       if(executor.requirements)destinationLines.push('Requisitos: '+executor.requirements);
       if(executor.notice)destinationLines.push('Aviso: '+executor.notice);
-      destination.textContent=destinationLines.join('\\n');
+      destination.textContent=destinationLines.join('\n');
       if(executor.requirementsUrl){const runtimeLink=document.createElement('a');runtimeLink.href=executor.requirementsUrl;runtimeLink.target='_blank';runtimeLink.rel='noopener noreferrer';runtimeLink.textContent='Descargar .NET 6 Desktop Runtime desde Microsoft ↗';destination.append(runtimeLink);}
       const platformSummary=drawer.querySelector('#executorConfirmPlatforms');platformSummary.innerHTML='';platformSummary.append(platformBadges(executor));
       adStatus.textContent='Publicidad patrocinada · independiente de la descarga';
