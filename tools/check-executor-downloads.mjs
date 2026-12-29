@@ -65,9 +65,9 @@ vm.runInNewContext(source,{
 
 const get=selector=>nodes.get(selector);
 const buttons=get('.executor-options').children;
-assert.equal(buttons.length,8);
+assert.equal(buttons.length,9);
 
-const declaredPlatforms=[['PC · Windows'],['PC · Windows'],[],['PC · Windows'],['Móvil · Android'],['Móvil · Android'],[],['PC · Windows']];
+const declaredPlatforms=[['PC · Windows'],['PC · Windows'],[],['PC · Windows'],['Móvil · Android'],['Móvil · Android'],[],['PC · Windows'],['PC · Windows']];
 buttons.forEach((button,index)=>{
   const badges=button.children[2].children[2].children;
   assert.equal(badges.length,3);
@@ -77,6 +77,9 @@ buttons.forEach((button,index)=>{
     assert.match(badge.children[1].textContent,/^(Indicado por la fuente|Por confirmar)$/);
   }
 });
+const corestrapOption=buttons[8];
+assert.match(corestrapOption.children[2].children[3].textContent,/Launcher · no ejecutor/);
+assert.match(corestrapOption.children[2].children[4].textContent,/Launcher alternativo de Roblox/);
 for(const button of buttons)assert(fs.existsSync(button.children[0].src));
 
 const trigger=new Element('button');
@@ -88,7 +91,7 @@ assert(dialog.open&&prevented&&stopped);
 assert.equal(typeof visibilityHandler,'function');
 
 buttons[0].click();
-assert.match(get('#executorConfirmHeading').textContent,/Verificando el enlace de Solara/);
+assert.match(get('#executorConfirmHeading').textContent,/Verificando la fuente de Solara/);
 assert.match(get('#executorCountdown').textContent,/10 segundos/);
 assert.equal(get('#executorProceed').disabled,true);
 assert.equal(stored.get('rcc.executor.pendingUrl'),'https://getsolara.dev/download/');
@@ -162,6 +165,21 @@ assert(image.hidden&&!fallback.hidden);
 dialog.close();
 assert.equal(intervals.size,0);
 assert.equal(stored.size,0);
+
+open();
+corestrapOption.click();
+assert.match(get('#executorConfirmHeading').textContent,/Corestrap/);
+const corestrapDetails=get('#executorDestination');
+assert.match(corestrapDetails.textContent,/v2\.12\.0/);
+assert.match(corestrapDetails.textContent,/Microsoft \.NET 6 Desktop Runtime/);
+assert.match(corestrapDetails.textContent,/fuera de soporte desde el 12 de noviembre de 2024/);
+assert.match(corestrapDetails.textContent,/Roblox Studio debe estar instalado/);
+assert.match(corestrapDetails.textContent,/modo de mantenimiento/);
+assert.equal(corestrapDetails.children[0].href,'https://dotnet.microsoft.com/en-us/download/dotnet/6.0');
+assert.equal(get('#executorProceed').disabled,true);
+assert.match(get('#executorAdStatus').textContent,/independiente de la descarga/);
+assert.equal(get('#executorAdFrame').children.length,2);
+get('#executorCancel').click();
 
 get('#executorAdFrame').children[1].dispatch('error');
 assert.equal(get('#executorAdFrame').hidden,true);
