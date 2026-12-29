@@ -79,7 +79,8 @@ buttons.forEach((button,index)=>{
 });
 const corestrapOption=buttons[8];
 assert.match(corestrapOption.children[2].children[3].textContent,/Launcher · no ejecutor/);
-assert.match(corestrapOption.children[2].children[4].textContent,/Launcher alternativo de Roblox/);
+assert.match(corestrapOption.children[2].children[4].textContent,/Funciona como launcher alternativo de Roblox/);
+assert.match(corestrapOption.children[2].children[4].textContent,/No ejecuta scripts/);
 for(const button of buttons)assert(fs.existsSync(button.children[0].src));
 
 const trigger=new Element('button');
@@ -174,7 +175,9 @@ assert.match(corestrapDetails.textContent,/v2\.12\.0/);
 assert.match(corestrapDetails.textContent,/Microsoft \.NET 6 Desktop Runtime/);
 assert.match(corestrapDetails.textContent,/fuera de soporte desde el 12 de noviembre de 2024/);
 assert.match(corestrapDetails.textContent,/Roblox Studio debe estar instalado/);
-assert.match(corestrapDetails.textContent,/modo de mantenimiento/);
+assert.match(corestrapDetails.textContent,/Funciona como launcher de Roblox/);
+assert.match(corestrapDetails.textContent,/no es un executor y no ejecuta scripts/);
+assert.match(corestrapDetails.textContent,/no significan que el launcher esté roto/);
 assert.equal(corestrapDetails.children[0].href,'https://dotnet.microsoft.com/en-us/download/dotnet/6.0');
 assert.equal(get('#executorProceed').disabled,true);
 assert.match(get('#executorAdStatus').textContent,/independiente de la descarga/);
