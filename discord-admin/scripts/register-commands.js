@@ -65,7 +65,54 @@ const commands = [
         description: "Genera un anuncio con los últimos cambios y pide tu aprobación"
       }
     ]
+  },
+  {
+    name: "meme",
+    description: "Busca, guarda y comparte memes del servidor",
+    type: 1,
+    options: [
+      {
+        type: 1,
+        name: "random",
+        description: "Comparte un meme aleatorio de la biblioteca"
+      },
+      {
+        type: 1,
+        name: "buscar",
+        description: "Busca memes por palabra o etiqueta",
+        options: [
+          {
+            type: 3,
+            name: "termino",
+            description: "Palabra o etiqueta que quieres encontrar",
+            required: true,
+            max_length: 80
+          }
+        ]
+      },
+      {
+        type: 1,
+        name: "guardar",
+        description: "Añade una imagen o GIF a la biblioteca de memes",
+        options: [
+          {
+            type: 11,
+            name: "archivo",
+            description: "Imagen o GIF del meme",
+            required: true
+          },
+          {
+            type: 3,
+            name: "etiquetas",
+            description: "Palabras separadas por comas, por ejemplo gato, xd, bruh",
+            required: false,
+            max_length: 100
+          }
+        ]
+      }
+    ]
   }
+
 ];
 
 const api = "https://discord.com/api/v10";
@@ -107,8 +154,8 @@ try { registered = responseText ? JSON.parse(responseText) : []; } catch { regis
 if (!response.ok) {
   throw new Error("Discord rechazó el registro de comandos: HTTP " + response.status + " " + responseText);
 }
-if (!Array.isArray(registered) || !registered.some(command => command.name === "rcc")) {
-  throw new Error("Discord respondió correctamente, pero no confirmó el comando /rcc.");
+if (!Array.isArray(registered) || !registered.some(command => command.name === "rcc") || !registered.some(command => command.name === "meme")) {
+  throw new Error("Discord respondió correctamente, pero no confirmó los comandos /rcc y /meme.");
 }
 
 console.log("[Discord Commands] Registro confirmado: " +

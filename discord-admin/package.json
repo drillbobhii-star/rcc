@@ -10,8 +10,9 @@
   "scripts": {
     "start": "node src/server.js",
     "register": "node scripts/register-commands.js",
-    "check": "node --check src/server.js && node --check scripts/register-commands.js",
-    "register:global": "node scripts/register-commands.js --global"
+    "check": "node --check src/server.js && node --check src/meme-vault.js && node --check scripts/register-commands.js && node test/meme-vault.test.js",
+    "register:global": "node scripts/register-commands.js --global",
+    "test:meme": "node test/meme-vault.test.js"
   },
   "dependencies": {
     "openai": "^7.43.0",
